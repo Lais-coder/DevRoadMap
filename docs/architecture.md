@@ -22,10 +22,14 @@ docs/
 ### Mobile
 
 - Apresentar Dashboard, Minha Semana, Checklist e Assistente.
+- Usar Expo Router em `apps/mobile/src/app/`; manter componentes compartilhados, funcionalidades e tema fora das rotas.
+- Centralizar os tokens visuais em `apps/mobile/src/theme/`.
 - Reutilizar uma única fonte de dados de tarefas em todas as telas.
 - Conter componentes visuais, estado de interface e chamadas a serviços.
 - Usar armazenamento local no MVP inicial, atrás de uma camada de serviço para permitir uma futura troca por API.
 - Não conter credenciais privadas nem ser a autoridade final para operações remotas.
+
+O primeiro incremento visual do Dashboard apresenta estados vazios e métricas sem dados de exemplo. O modelo de tarefas e a persistência serão implementados em uma etapa própria antes de conectar os indicadores a dados reais.
 
 ### Backend futuro
 
