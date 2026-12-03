@@ -1,5 +1,5 @@
 import { TrendingUp } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { colors } from '../../../theme/colors';
 
@@ -16,23 +16,27 @@ export function ProgressCard({
     totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
 
   return (
-    <View style={styles.card}>
-      <View style={styles.header}>
+    <View className="overflow-hidden rounded-[20px] border border-dev-border bg-dev-surface p-[18px]">
+      <View className="flex-row items-center justify-between">
         <View>
-          <Text style={styles.eyebrow}>SEU RITMO DE APRENDIZAGEM</Text>
-          <Text style={styles.title}>Progresso geral</Text>
+          <Text className="mb-[5px] text-[9px] font-bold tracking-[1.2px] text-dev-primaryLight">
+            SEU RITMO DE APRENDIZAGEM
+          </Text>
+          <Text className="text-[16px] font-semibold text-dev-text">
+            Progresso geral
+          </Text>
         </View>
-        <View style={styles.iconContainer}>
+        <View className="h-[38px] w-[38px] items-center justify-center rounded-[13px] bg-dev-secondary">
           <TrendingUp color={colors.primaryLight} size={19} />
         </View>
       </View>
 
-      <View style={styles.progressSummary}>
-        <Text style={styles.percentage}>
+      <View className="mb-[14px] mt-[18px]">
+        <Text className="text-[38px] font-extrabold -tracking-[1.5px] text-dev-text">
           {percentage}
-          <Text style={styles.percentSign}>%</Text>
+          <Text className="text-[22px] font-bold text-dev-primaryLight">%</Text>
         </Text>
-        <Text style={styles.summary}>
+        <Text className="mt-0.5 text-[13px] text-dev-textSecondary">
           {totalCount === 0
             ? 'Seu próximo passo começa com um plano.'
             : `${completedCount} de ${totalCount} atividades concluídas`}
@@ -43,117 +47,28 @@ export function ProgressCard({
         accessibilityLabel={`Progresso geral: ${percentage}%`}
         accessibilityRole="progressbar"
         accessibilityValue={{ min: 0, max: 100, now: percentage }}
-        style={styles.progressTrack}
+        className="h-[7px] overflow-hidden rounded-[4px] bg-dev-secondary"
       >
         <View
-          style={[styles.progressFill, { width: `${percentage}%` }]}
+          className="h-full rounded-[4px] bg-dev-primary"
+          style={{ width: `${percentage}%` }}
         />
       </View>
 
-      <View style={styles.footer}>
-        <View style={styles.metric}>
-          <View style={[styles.metricDot, styles.completedDot]} />
-          <Text style={styles.metricText}>
+      <View className="mt-[15px] flex-row gap-[18px]">
+        <View className="flex-row items-center gap-[7px]">
+          <View className="h-[7px] w-[7px] rounded-full bg-dev-success" />
+          <Text className="text-[11px] text-dev-textSecondary">
             {completedCount} concluídas
           </Text>
         </View>
-        <View style={styles.metric}>
-          <View style={[styles.metricDot, styles.plannedDot]} />
-          <Text style={styles.metricText}>{totalCount} planejadas</Text>
+        <View className="flex-row items-center gap-[7px]">
+          <View className="h-[7px] w-[7px] rounded-full bg-dev-blue" />
+          <Text className="text-[11px] text-dev-textSecondary">
+            {totalCount} planejadas
+          </Text>
         </View>
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    padding: 18,
-    borderRadius: 20,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  eyebrow: {
-    color: colors.primaryLight,
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    marginBottom: 5,
-  },
-  title: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  iconContainer: {
-    width: 38,
-    height: 38,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 13,
-    backgroundColor: colors.surfaceSecondary,
-  },
-  progressSummary: {
-    marginTop: 18,
-    marginBottom: 14,
-  },
-  percentage: {
-    color: colors.text,
-    fontSize: 38,
-    fontWeight: '800',
-    letterSpacing: -1.5,
-  },
-  percentSign: {
-    color: colors.primaryLight,
-    fontSize: 22,
-    fontWeight: '700',
-  },
-  summary: {
-    color: colors.textSecondary,
-    fontSize: 13,
-    marginTop: 2,
-  },
-  progressTrack: {
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: colors.surfaceSecondary,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: 4,
-    backgroundColor: colors.primary,
-  },
-  footer: {
-    flexDirection: 'row',
-    gap: 18,
-    marginTop: 15,
-  },
-  metric: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  metricDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-  },
-  completedDot: {
-    backgroundColor: colors.success,
-  },
-  plannedDot: {
-    backgroundColor: colors.blue,
-  },
-  metricText: {
-    color: colors.textSecondary,
-    fontSize: 11,
-  },
-});

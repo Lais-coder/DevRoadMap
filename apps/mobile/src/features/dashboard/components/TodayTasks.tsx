@@ -1,5 +1,5 @@
 import { ArrowRight, CalendarPlus } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { colors } from '../../../theme/colors';
 
@@ -25,25 +25,27 @@ export function TodayTasks({
   const isToday = selectedDate.toDateString() === new Date().toDateString();
 
   return (
-    <View style={styles.container}>
-      <View style={styles.sectionHeader}>
+    <View className="gap-[14px]">
+      <View className="flex-row items-center justify-between">
         <View>
-          <Text style={styles.title}>
+          <Text className="text-[18px] font-bold text-dev-text">
             {isToday ? 'Atividades de hoje' : 'Atividades do dia'}
           </Text>
-          <Text style={styles.subtitle}>
+          <Text className="mt-[3px] text-[12px] text-dev-textSecondary">
             {isToday ? 'Seu foco para o dia' : getDateLabel(selectedDate)}
           </Text>
         </View>
-        <Text style={styles.count}>0 atividades</Text>
+        <Text className="text-[11px] text-dev-textSecondary">0 atividades</Text>
       </View>
 
-      <View style={styles.emptyCard}>
-        <View style={styles.emptyIcon}>
+      <View className="items-center rounded-[20px] border border-dev-border bg-dev-surface px-[18px] py-[22px]">
+        <View className="mb-3 h-[48px] w-[48px] items-center justify-center rounded-[16px] bg-dev-secondary">
           <CalendarPlus color={colors.primaryLight} size={23} />
         </View>
-        <Text style={styles.emptyTitle}>Seu dia está livre</Text>
-        <Text style={styles.emptyDescription}>
+        <Text className="text-[15px] font-bold text-dev-text">
+          Seu dia está livre
+        </Text>
+        <Text className="mt-1.5 max-w-[250px] text-center text-[12px] leading-[18px] text-dev-textSecondary">
           {`Ainda não há atividades planejadas para ${
             isToday ? 'hoje' : 'este dia'
           }. Planeje uma sessão de estudo e comece a construir sua rotina.`}
@@ -52,90 +54,14 @@ export function TodayTasks({
           accessibilityRole="button"
           accessibilityLabel="Planejar estudo com o assistente"
           onPress={onPlanPress}
-          style={({ pressed }) => [
-            styles.action,
-            pressed && styles.pressed,
-          ]}
+          className="mt-[17px] min-h-[44px] flex-row items-center justify-center gap-[9px] rounded-[14px] bg-dev-primary px-4 active:opacity-80"
         >
-          <Text style={styles.actionText}>Planejar com o assistente</Text>
+          <Text className="text-[12px] font-bold text-dev-text">
+            Planejar com o assistente
+          </Text>
           <ArrowRight color={colors.text} size={16} />
         </Pressable>
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    gap: 14,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  title: {
-    color: colors.text,
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  subtitle: {
-    color: colors.textSecondary,
-    fontSize: 12,
-    marginTop: 3,
-  },
-  count: {
-    color: colors.textSecondary,
-    fontSize: 11,
-  },
-  emptyCard: {
-    alignItems: 'center',
-    paddingHorizontal: 18,
-    paddingVertical: 22,
-    borderRadius: 20,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  emptyIcon: {
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 16,
-    backgroundColor: colors.surfaceSecondary,
-    marginBottom: 12,
-  },
-  emptyTitle: {
-    color: colors.text,
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  emptyDescription: {
-    color: colors.textSecondary,
-    fontSize: 12,
-    lineHeight: 18,
-    textAlign: 'center',
-    marginTop: 6,
-    maxWidth: 250,
-  },
-  action: {
-    minHeight: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 9,
-    paddingHorizontal: 16,
-    borderRadius: 14,
-    backgroundColor: colors.primary,
-    marginTop: 17,
-  },
-  actionText: {
-    color: colors.text,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  pressed: {
-    opacity: 0.8,
-  },
-});

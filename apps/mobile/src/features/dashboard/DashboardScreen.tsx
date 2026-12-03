@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -15,9 +15,9 @@ export function DashboardScreen() {
   const [selectedDate, setSelectedDate] = useState(() => new Date());
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView className="flex-1 bg-dev-background" edges={['top']}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerClassName="gap-6 px-5 pb-[92px] pt-3"
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader />
@@ -36,48 +36,17 @@ export function DashboardScreen() {
         accessibilityRole="button"
         accessibilityLabel="Abrir assistente"
         onPress={() => router.push('/assistant')}
-        style={({ pressed }) => [
-          styles.assistantButton,
-          pressed && styles.pressed,
-        ]}
+        className="absolute bottom-[18px] right-5 h-[54px] w-[54px] items-center justify-center rounded-[20px] border border-dev-primaryLight bg-dev-primary active:opacity-80"
+        style={{
+          shadowColor: colors.primary,
+          shadowOpacity: 0.3,
+          shadowRadius: 14,
+          shadowOffset: { width: 0, height: 5 },
+          elevation: 8,
+        }}
       >
         <Sparkles color={colors.text} size={22} />
       </Pressable>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 92,
-    gap: 24,
-  },
-  assistantButton: {
-    position: 'absolute',
-    right: 20,
-    bottom: 18,
-    width: 54,
-    height: 54,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 20,
-    backgroundColor: colors.primary,
-    borderWidth: 1,
-    borderColor: colors.primaryLight,
-    shadowColor: colors.primary,
-    shadowOpacity: 0.3,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 8,
-  },
-  pressed: {
-    opacity: 0.8,
-    transform: [{ scale: 0.97 }],
-  },
-});
