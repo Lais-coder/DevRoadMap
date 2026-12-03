@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { Sparkles } from 'lucide-react-native';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,6 +12,8 @@ import { TodayTasks } from './components/TodayTasks';
 import { WeekOverview } from './components/WeekOverview';
 
 export function DashboardScreen() {
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView
@@ -19,8 +22,14 @@ export function DashboardScreen() {
       >
         <ScreenHeader />
         <ProgressCard completedCount={0} totalCount={0} />
-        <WeekOverview />
-        <TodayTasks onPlanPress={() => router.push('/assistant')} />
+        <WeekOverview
+          selectedDate={selectedDate}
+          onSelectDate={setSelectedDate}
+        />
+        <TodayTasks
+          selectedDate={selectedDate}
+          onPlanPress={() => router.push('/assistant')}
+        />
       </ScrollView>
 
       <Pressable
