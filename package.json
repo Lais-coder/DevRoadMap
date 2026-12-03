@@ -1,0 +1,20 @@
+{
+  "name": "devroadmap",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/mobile"
+  ],
+  "scripts": {
+    "start": "npm run start --workspace @devroadmap/mobile",
+    "android": "npm run android --workspace @devroadmap/mobile",
+    "ios": "npm run ios --workspace @devroadmap/mobile",
+    "web": "npm run web --workspace @devroadmap/mobile",
+    "typecheck": "npm run typecheck --workspace @devroadmap/mobile",
+    "lint": "expo lint"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4"
+  }
+}
