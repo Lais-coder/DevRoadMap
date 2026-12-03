@@ -5,8 +5,6 @@ import {
   ListChecks,
   MessageCircle,
 } from 'lucide-react-native';
-import { StyleSheet } from 'react-native';
-
 import { colors } from '../../theme/colors';
 
 export default function TabLayout() {
@@ -17,8 +15,17 @@ export default function TabLayout() {
         tabBarActiveTintColor: colors.primaryLight,
         tabBarInactiveTintColor: colors.textSecondary,
         tabBarHideOnKeyboard: true,
-        tabBarStyle: styles.tabBar,
-        tabBarLabelStyle: styles.tabBarLabel,
+        tabBarStyle: {
+          backgroundColor: colors.background,
+          borderTopColor: colors.border,
+          borderTopWidth: 1,
+          paddingTop: 8,
+          paddingBottom: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontWeight: '600',
+        },
       }}
     >
       <Tabs.Screen
@@ -58,17 +65,3 @@ export default function TabLayout() {
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  tabBar: {
-    backgroundColor: colors.background,
-    borderTopColor: colors.border,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: 8,
-    paddingBottom: 8,
-  },
-  tabBarLabel: {
-    fontSize: 10,
-    fontWeight: '600',
-  },
-});

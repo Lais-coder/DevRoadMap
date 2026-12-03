@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { colors } from '../../../theme/colors';
 
@@ -60,23 +60,20 @@ export function WeekOverview({
   const days = getWeekDays(selectedDate);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.sectionHeader}>
-        <View style={styles.heading}>
-          <Text style={styles.title}>Sua semana</Text>
-          <Text style={styles.subtitle}>
+    <View className="gap-[14px]">
+      <View className="flex-row items-center justify-between">
+        <View className="gap-[3px]">
+          <Text className="text-[18px] font-bold text-dev-text">Sua semana</Text>
+          <Text className="text-[11px] text-dev-textSecondary">
             {getWeekRangeLabel(selectedDate)}
           </Text>
         </View>
-        <View style={styles.weekControls}>
+        <View className="flex-row gap-2">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Semana anterior"
             onPress={() => onSelectDate(addDays(selectedDate, -7))}
-            style={({ pressed }) => [
-              styles.weekButton,
-              pressed && styles.pressed,
-            ]}
+            className="h-[34px] w-[34px] items-center justify-center rounded-full border border-dev-border bg-dev-surface active:opacity-75"
           >
             <ChevronLeft color={colors.textSecondary} size={19} />
           </Pressable>
@@ -84,17 +81,14 @@ export function WeekOverview({
             accessibilityRole="button"
             accessibilityLabel="Próxima semana"
             onPress={() => onSelectDate(addDays(selectedDate, 7))}
-            style={({ pressed }) => [
-              styles.weekButton,
-              pressed && styles.pressed,
-            ]}
+            className="h-[34px] w-[34px] items-center justify-center rounded-full border border-dev-border bg-dev-surface active:opacity-75"
           >
             <ChevronRight color={colors.textSecondary} size={19} />
           </Pressable>
         </View>
       </View>
 
-      <View style={styles.daysRow}>
+      <View className="flex-row justify-between gap-1">
         {days.map(({ date, isSelected, label }) => (
           <Pressable
             key={date.toISOString()}
@@ -102,18 +96,24 @@ export function WeekOverview({
             accessibilityLabel={`${label}, ${date.getDate()} ${new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(date)}`}
             accessibilityState={{ selected: isSelected }}
             onPress={() => onSelectDate(date)}
-            style={({ pressed }) => [
-              styles.day,
-              pressed && styles.pressed,
-            ]}
+            className="min-w-0 flex-1 items-center justify-center gap-[7px] py-1 active:opacity-75"
           >
-            <Text style={styles.dayLabel}>{label}</Text>
-            <View style={[styles.dayCircle, isSelected && styles.selectedDay]}>
+            <Text className="text-[10px] font-bold text-dev-textSecondary">
+              {label}
+            </Text>
+            <View
+              className={
+                isSelected
+                  ? 'h-[38px] w-[38px] items-center justify-center rounded-full border-2 border-dev-primaryLight bg-dev-primary/15'
+                  : 'h-[38px] w-[38px] items-center justify-center rounded-full border-2 border-dev-border bg-dev-surface'
+              }
+            >
               <Text
-                style={[
-                  styles.dayNumber,
-                  isSelected && styles.selectedDayText,
-                ]}
+                className={
+                  isSelected
+                    ? 'text-[13px] font-bold text-dev-primaryLight'
+                    : 'text-[13px] font-bold text-dev-textSecondary'
+                }
               >
                 {date.getDate()}
               </Text>
@@ -124,83 +124,3 @@ export function WeekOverview({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    gap: 14,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  heading: {
-    gap: 3,
-  },
-  title: {
-    color: colors.text,
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  subtitle: {
-    color: colors.textSecondary,
-    fontSize: 11,
-  },
-  weekControls: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  weekButton: {
-    width: 34,
-    height: 34,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 17,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  daysRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 4,
-  },
-  day: {
-    flex: 1,
-    minWidth: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-    paddingVertical: 4,
-  },
-  dayLabel: {
-    color: colors.textSecondary,
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  dayCircle: {
-    width: 38,
-    height: 38,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 19,
-    borderWidth: 2,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  selectedDay: {
-    borderColor: colors.primaryLight,
-    backgroundColor: 'rgba(167, 139, 250, 0.16)',
-  },
-  dayNumber: {
-    color: colors.textSecondary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  selectedDayText: {
-    color: colors.primaryLight,
-  },
-  pressed: {
-    opacity: 0.75,
-  },
-});
