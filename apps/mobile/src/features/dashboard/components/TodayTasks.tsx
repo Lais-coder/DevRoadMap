@@ -4,16 +4,36 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../../theme/colors';
 
 interface TodayTasksProps {
+  selectedDate: Date;
   onPlanPress: () => void;
 }
 
-export function TodayTasks({ onPlanPress }: TodayTasksProps) {
+function getDateLabel(date: Date) {
+  const label = new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(date);
+
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+export function TodayTasks({
+  selectedDate,
+  onPlanPress,
+}: TodayTasksProps) {
+  const isToday = selectedDate.toDateString() === new Date().toDateString();
+
   return (
     <View style={styles.container}>
       <View style={styles.sectionHeader}>
         <View>
-          <Text style={styles.title}>Atividades de hoje</Text>
-          <Text style={styles.subtitle}>Seu foco para o dia</Text>
+          <Text style={styles.title}>
+            {isToday ? 'Atividades de hoje' : 'Atividades do dia'}
+          </Text>
+          <Text style={styles.subtitle}>
+            {isToday ? 'Seu foco para o dia' : getDateLabel(selectedDate)}
+          </Text>
         </View>
         <Text style={styles.count}>0 atividades</Text>
       </View>
@@ -24,7 +44,9 @@ export function TodayTasks({ onPlanPress }: TodayTasksProps) {
         </View>
         <Text style={styles.emptyTitle}>Seu dia está livre</Text>
         <Text style={styles.emptyDescription}>
-          Planeje uma sessão de estudo e comece a construir sua rotina.
+          {`Ainda não há atividades planejadas para ${
+            isToday ? 'hoje' : 'este dia'
+          }. Planeje uma sessão de estudo e comece a construir sua rotina.`}
         </Text>
         <Pressable
           accessibilityRole="button"
