@@ -28,7 +28,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { LucideIcon } from 'lucide-react-native';
 import { colors } from '../theme/colors';
 
-type AppPath = '/' | '/week' | '/assistant';
+type AppPath = '/' | '/calendar' | '/week' | '/assistant';
 type SectionId = 'principal' | 'studies' | 'tracking' | 'preferences';
 
 interface NavigationItem {
@@ -39,7 +39,7 @@ interface NavigationItem {
 
 const principalItems: NavigationItem[] = [
   { label: 'Visão geral', icon: House, path: '/' },
-  { label: 'Calendário', icon: CalendarRange },
+  { label: 'Calendário', icon: CalendarRange, path: '/calendar' },
   { label: 'Cronograma de estudos', icon: CalendarDays, path: '/week' },
 ];
 
