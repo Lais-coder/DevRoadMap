@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { StudyTask } from './taskTypes';
+import type { StudyTask, StudyTaskStatus } from './taskTypes';
 
 const STORAGE_KEY = '@devroadmap/tasks/v1';
 
@@ -28,7 +28,15 @@ function isValidTime(value: unknown): value is string {
   return match !== null;
 }
 
-function isStudyTask(value: unknown): value is StudyTask {
+function isStudyTaskStatus(value: unknown): value is StudyTaskStatus {
+  return value === 'todo' || value === 'doing' || value === 'done';
+}
+
+interface StoredStudyTask extends Omit<StudyTask, 'status'> {
+  status?: StudyTaskStatus;
+}
+
+function isStudyTask(value: unknown): value is StoredStudyTask {
   return (
     isRecord(value) &&
     typeof value.id === 'string' &&
@@ -43,7 +51,8 @@ function isStudyTask(value: unknown): value is StudyTask {
     (value.description === undefined ||
       typeof value.description === 'string') &&
     (value.studyLink === undefined || typeof value.studyLink === 'string') &&
-    typeof value.completed === 'boolean'
+    typeof value.completed === 'boolean' &&
+    (value.status === undefined || isStudyTaskStatus(value.status))
   );
 }
 
@@ -62,7 +71,14 @@ export async function loadStudyTasks(): Promise<StudyTask[]> {
     throw new Error('Os dados salvos das atividades têm um formato inválido.');
   }
 
-  return parsedValue;
+  return parsedValue.map((task) => {
+    const status = task.status ?? (task.completed ? 'done' : 'todo');
+    return {
+      ...task,
+      status,
+      completed: status === 'done',
+    };
+  });
 }
 
 export async function saveStudyTasks(tasks: StudyTask[]) {
