@@ -1,5 +1,5 @@
-import { MoreHorizontal, Route } from 'lucide-react-native';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Route } from 'lucide-react-native';
+import { Text, View } from 'react-native';
 
 import { colors } from '../theme/colors';
 
@@ -39,19 +39,6 @@ export function ScreenHeader() {
             PLANEJE · ESTUDE · EVOLUA
           </Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Abrir menu"
-          onPress={() =>
-            Alert.alert(
-              'Menu',
-              'As opções de perfil e configurações serão adicionadas em uma próxima etapa.',
-            )
-          }
-          className="h-[42px] w-[42px] items-center justify-center rounded-[15px] border border-dev-border bg-dev-surface active:opacity-75"
-        >
-          <MoreHorizontal color={colors.textSecondary} size={22} />
-        </Pressable>
       </View>
 
       <View className="gap-1">

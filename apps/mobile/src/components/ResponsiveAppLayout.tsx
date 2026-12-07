@@ -1,29 +1,22 @@
 import { router, Slot, usePathname } from 'expo-router';
 import {
   BookOpen,
-  BriefcaseBusiness,
-  CalendarCheck,
   CalendarDays,
   CalendarRange,
-  ChartNoAxesColumnIncreasing,
   ChevronDown,
   ChevronRight,
-  CircleDashed,
-  FileText,
-  GitCompare,
   GraduationCap,
   House,
-  Library,
-  ListChecks,
+  Menu,
   MessageCircle,
-  RotateCcw,
   Route,
-  Sparkles,
+  Settings,
   Target,
-  Trophy,
+  X,
 } from 'lucide-react-native';
 import { useState } from 'react';
 import {
+  Modal,
   Pressable,
   ScrollView,
   Text,
@@ -35,8 +28,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { LucideIcon } from 'lucide-react-native';
 import { colors } from '../theme/colors';
 
-type AppPath = '/' | '/week' | '/checklist' | '/assistant';
-type SectionId = 'planning' | 'studies' | 'career';
+type AppPath = '/' | '/week' | '/assistant';
+type SectionId = 'principal' | 'studies' | 'tracking' | 'preferences';
 
 interface NavigationItem {
   label: string;
@@ -44,36 +37,75 @@ interface NavigationItem {
   path?: AppPath;
 }
 
-const planningItems: NavigationItem[] = [
-  { label: 'Minha semana', icon: CalendarDays, path: '/week' },
+const principalItems: NavigationItem[] = [
+  { label: 'Visão geral', icon: House, path: '/' },
   { label: 'Calendário', icon: CalendarRange },
-  { label: 'O ano', icon: CalendarCheck },
-  { label: 'Minha rotina', icon: RotateCcw },
+  { label: 'Cronograma de estudos', icon: CalendarDays, path: '/week' },
 ];
 
 const studyItems: NavigationItem[] = [
-  { label: 'Checklist', icon: ListChecks, path: '/checklist' },
-  { label: 'Editais e trilhas', icon: GraduationCap },
-  { label: 'Revisões', icon: RotateCcw },
-  { label: 'Provas e simulados', icon: FileText },
+  { label: 'Disciplinas e conteúdos', icon: BookOpen },
+  { label: 'Cursinho', icon: GraduationCap },
+  { label: 'Revisões', icon: CalendarDays },
   { label: 'Caderno de erros', icon: BookOpen },
-  { label: 'Anki', icon: CircleDashed },
-  { label: 'Materiais', icon: Library },
-  { label: 'Comparativo', icon: GitCompare },
+  { label: 'Redações', icon: BookOpen },
+  { label: 'Assistente', icon: MessageCircle, path: '/assistant' },
 ];
 
-const careerItems: NavigationItem[] = [
-  { label: 'Plano de carreira', icon: BriefcaseBusiness },
-  { label: 'Metas', icon: Target },
+const trackingItems: NavigationItem[] = [
+  { label: 'Desempenho', icon: Target },
+  { label: 'Metas de estudos', icon: Target },
+];
+
+const preferenceItems: NavigationItem[] = [
+  { label: 'Configurações', icon: Settings },
+];
+
+const sections: {
+  id: SectionId;
+  title: string;
+  icon: LucideIcon;
+  items: NavigationItem[];
+}[] = [
+  {
+    id: 'principal',
+    title: 'Principal',
+    icon: House,
+    items: principalItems,
+  },
+  {
+    id: 'studies',
+    title: 'Estudos',
+    icon: BookOpen,
+    items: studyItems,
+  },
+  {
+    id: 'tracking',
+    title: 'Acompanhamento',
+    icon: Target,
+    items: trackingItems,
+  },
+  {
+    id: 'preferences',
+    title: 'Preferências',
+    icon: Settings,
+    items: preferenceItems,
+  },
 ];
 
 interface SidebarItemProps {
   item: NavigationItem;
   pathname: string;
   nested?: boolean;
+  onNavigate?: () => void;
 }
 
-function SidebarItem({ item, pathname, nested = false }: SidebarItemProps) {
+function SidebarItem({
+  item,
+  pathname,
+  nested = false,
+  onNavigate,
+}: SidebarItemProps) {
   const isSelected = item.path === pathname;
   const Icon = item.icon;
 
@@ -92,6 +124,7 @@ function SidebarItem({ item, pathname, nested = false }: SidebarItemProps) {
         if (item.path && item.path !== pathname) {
           router.replace(item.path);
         }
+        onNavigate?.();
       }}
       className={[
         'min-h-10 flex-row items-center gap-3 rounded-xl px-3 active:opacity-75',
@@ -130,6 +163,7 @@ interface SidebarSectionProps {
   pathname: string;
   expanded: boolean;
   onToggle: (id: SectionId) => void;
+  onNavigate?: () => void;
 }
 
 function SidebarSection({
@@ -140,6 +174,7 @@ function SidebarSection({
   pathname,
   expanded,
   onToggle,
+  onNavigate,
 }: SidebarSectionProps) {
   return (
     <View className="gap-1">
@@ -167,6 +202,7 @@ function SidebarSection({
               item={item}
               pathname={pathname}
               nested
+              onNavigate={onNavigate}
             />
           ))}
         </View>
@@ -175,19 +211,46 @@ function SidebarSection({
   );
 }
 
-function TabletSidebar({ pathname }: { pathname: string }) {
+function NavigationSections({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string;
+  onNavigate?: () => void;
+}) {
   const [expandedSections, setExpandedSections] = useState<
     Record<SectionId, boolean>
-  >({
-    planning: true,
-    studies: true,
-    career: true,
-  });
+  >(() => ({
+    principal: true,
+    studies: pathname === '/assistant',
+    tracking: false,
+    preferences: false,
+  }));
 
   function toggleSection(id: SectionId) {
     setExpandedSections((current) => ({ ...current, [id]: !current[id] }));
   }
 
+  return (
+    <View className="gap-2">
+      {sections.map((section) => (
+        <SidebarSection
+          key={section.id}
+          id={section.id}
+          title={section.title}
+          icon={section.icon}
+          items={section.items}
+          pathname={pathname}
+          expanded={expandedSections[section.id]}
+          onToggle={toggleSection}
+          onNavigate={onNavigate}
+        />
+      ))}
+    </View>
+  );
+}
+
+function TabletSidebar({ pathname }: { pathname: string }) {
   return (
     <SafeAreaView
       edges={['top', 'bottom']}
@@ -211,53 +274,7 @@ function TabletSidebar({ pathname }: { pathname: string }) {
         contentContainerClassName="gap-2 px-3 py-4"
         showsVerticalScrollIndicator={false}
       >
-        <SidebarItem
-          item={{ label: 'Início', icon: House, path: '/' }}
-          pathname={pathname}
-        />
-        <View className="my-1 h-px bg-dev-border" />
-
-        <SidebarSection
-          id="planning"
-          title="Planejamento"
-          icon={CalendarDays}
-          items={planningItems}
-          pathname={pathname}
-          expanded={expandedSections.planning}
-          onToggle={toggleSection}
-        />
-        <SidebarSection
-          id="studies"
-          title="Estudos"
-          icon={BookOpen}
-          items={studyItems}
-          pathname={pathname}
-          expanded={expandedSections.studies}
-          onToggle={toggleSection}
-        />
-
-        <SidebarItem
-          item={{ label: 'Paideia', icon: Sparkles, path: '/assistant' }}
-          pathname={pathname}
-        />
-
-        <SidebarSection
-          id="career"
-          title="Carreira"
-          icon={BriefcaseBusiness}
-          items={careerItems}
-          pathname={pathname}
-          expanded={expandedSections.career}
-          onToggle={toggleSection}
-        />
-        <SidebarItem
-          item={{ label: 'Concursos', icon: Trophy }}
-          pathname={pathname}
-        />
-        <SidebarItem
-          item={{ label: 'Relatórios', icon: ChartNoAxesColumnIncreasing }}
-          pathname={pathname}
-        />
+        <NavigationSections key={pathname} pathname={pathname} />
       </ScrollView>
 
       <View className="border-t border-dev-border px-5 py-4">
@@ -270,13 +287,18 @@ function TabletSidebar({ pathname }: { pathname: string }) {
 }
 
 const mobileItems: NavigationItem[] = [
-  { label: 'Início', icon: House, path: '/' },
-  { label: 'Minha semana', icon: CalendarDays, path: '/week' },
-  { label: 'Checklist', icon: ListChecks, path: '/checklist' },
+  { label: 'Visão geral', icon: House, path: '/' },
+  { label: 'Cronograma', icon: CalendarDays, path: '/week' },
   { label: 'Assistente', icon: MessageCircle, path: '/assistant' },
 ];
 
-function MobileTabBar({ pathname }: { pathname: string }) {
+function MobileTabBar({
+  pathname,
+  onMorePress,
+}: {
+  pathname: string;
+  onMorePress: () => void;
+}) {
   return (
     <SafeAreaView
       edges={['bottom']}
@@ -320,8 +342,78 @@ function MobileTabBar({ pathname }: { pathname: string }) {
             </Pressable>
           );
         })}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Mais opções de navegação"
+          onPress={onMorePress}
+          className="h-full min-w-[64px] flex-1 items-center justify-center gap-1 active:opacity-75"
+        >
+          <Menu color={colors.textSecondary} size={23} />
+          <Text className="text-[10px] text-dev-textSecondary">Mais</Text>
+        </Pressable>
       </View>
     </SafeAreaView>
+  );
+}
+
+function MobileNavigationMenu({
+  visible,
+  pathname,
+  onClose,
+}: {
+  visible: boolean;
+  pathname: string;
+  onClose: () => void;
+}) {
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <View className="flex-1 justify-end bg-black/60">
+        <SafeAreaView
+          accessibilityViewIsModal
+          className="max-h-[90%] rounded-t-[28px] border border-dev-border bg-dev-surface"
+          edges={['top', 'bottom']}
+        >
+          <View className="flex-row items-center justify-between border-b border-dev-border px-5 py-4">
+            <View>
+              <Text className="text-lg font-bold text-dev-text">
+                Meu espaço de estudos
+              </Text>
+              <Text className="mt-1 text-xs text-dev-textSecondary">
+                Acesse seus módulos
+              </Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Fechar menu"
+              onPress={onClose}
+              className="h-10 w-10 items-center justify-center rounded-full bg-dev-secondary"
+            >
+              <X color={colors.textSecondary} size={19} />
+            </Pressable>
+          </View>
+          <ScrollView
+            contentContainerClassName="gap-2 px-3 py-4"
+            showsVerticalScrollIndicator={false}
+          >
+            <NavigationSections
+              key={pathname}
+              pathname={pathname}
+              onNavigate={onClose}
+            />
+          </ScrollView>
+          <View className="border-t border-dev-border px-5 py-4">
+            <Text className="text-[10px] text-dev-textSecondary">
+              Os itens “Em breve” serão liberados em próximas etapas.
+            </Text>
+          </View>
+        </SafeAreaView>
+      </View>
+    </Modal>
   );
 }
 
@@ -329,14 +421,27 @@ export function ResponsiveAppLayout() {
   const { width } = useWindowDimensions();
   const pathname = usePathname();
   const isTablet = width >= 768;
+  const [isMobileMenuVisible, setIsMobileMenuVisible] = useState(false);
 
   return (
     <View className="flex-1 flex-row bg-dev-background">
       {isTablet && <TabletSidebar pathname={pathname} />}
       <View className="min-w-0 flex-1">
         <Slot />
-        {!isTablet && <MobileTabBar pathname={pathname} />}
+        {!isTablet && (
+          <MobileTabBar
+            pathname={pathname}
+            onMorePress={() => setIsMobileMenuVisible(true)}
+          />
+        )}
       </View>
+      {!isTablet && (
+        <MobileNavigationMenu
+          visible={isMobileMenuVisible}
+          pathname={pathname}
+          onClose={() => setIsMobileMenuVisible(false)}
+        />
+      )}
     </View>
   );
 }

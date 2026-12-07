@@ -17,6 +17,7 @@ interface TasksContextValue {
   loadError: string | null;
   reload: () => Promise<void>;
   addTask: (task: NewStudyTask) => Promise<void>;
+  addTasks: (tasks: NewStudyTask[]) => Promise<void>;
   updateTask: (id: string, changes: NewStudyTask) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
   toggleTask: (id: string) => Promise<void>;
@@ -110,6 +111,19 @@ export function TasksProvider({ children }: React.PropsWithChildren) {
     [mutate],
   );
 
+  const addTasks = useCallback(
+    (newTasks: NewStudyTask[]) =>
+      mutate((currentTasks) => [
+        ...currentTasks,
+        ...newTasks.map((newTask) => ({
+          ...newTask,
+          id: createTaskId(),
+          completed: false,
+        })),
+      ]),
+    [mutate],
+  );
+
   const updateTask = useCallback(
     (id: string, changes: NewStudyTask) =>
       mutate((currentTasks) => {
@@ -149,6 +163,7 @@ export function TasksProvider({ children }: React.PropsWithChildren) {
       loadError,
       reload,
       addTask,
+      addTasks,
       updateTask,
       deleteTask,
       toggleTask,
@@ -159,6 +174,7 @@ export function TasksProvider({ children }: React.PropsWithChildren) {
       loadError,
       reload,
       addTask,
+      addTasks,
       updateTask,
       deleteTask,
       toggleTask,

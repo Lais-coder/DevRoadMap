@@ -1,12 +1,17 @@
+import palette from './palette.json';
+
 export const colors = {
-  background: '#0D0D18',
-  surface: '#171729',
-  surfaceSecondary: '#202039',
-  primary: '#8B5CF6',
-  primaryLight: '#A78BFA',
-  blue: '#60A5FA',
-  text: '#F5F3FF',
-  textSecondary: '#9997B5',
-  border: '#2C2B45',
-  success: '#34D399',
+  background: palette.background,
+  surface: palette.surface,
+  surfaceSecondary: palette.secondary,
+  primary: palette.primary,
+  primaryLight: palette.primaryLight,
+  lavender: palette.lavender,
+  text: palette.text,
+  textSecondary: palette.textSecondary,
+  border: palette.border,
+  success: palette.success,
+  onPrimary: palette['on-primary'],
+  danger: palette.danger,
+  onDanger: palette['on-danger'],
 } as const;

@@ -10,6 +10,7 @@ interface TodayTasksProps {
   isLoading: boolean;
   onToggleTask: (id: string) => void;
   onPlanPress: () => void;
+  onSchedulePress: () => void;
 }
 
 function getDateLabel(date: Date) {
@@ -28,6 +29,7 @@ export function TodayTasks({
   isLoading,
   onToggleTask,
   onPlanPress,
+  onSchedulePress,
 }: TodayTasksProps) {
   const isToday = selectedDate.toDateString() === new Date().toDateString();
 
@@ -40,13 +42,23 @@ export function TodayTasks({
           </Text>
           <Text className="mt-[3px] text-[12px] text-dev-textSecondary">
             {isToday ? 'Seu foco para o dia' : getDateLabel(selectedDate)}
+            {' · '}
+            {isLoading
+              ? 'Carregando atividades'
+              : `${tasks.length} ${tasks.length === 1 ? 'atividade' : 'atividades'}`}
           </Text>
         </View>
-        <Text className="text-[11px] text-dev-textSecondary">
-          {isLoading
-            ? 'Carregando...'
-            : `${tasks.length} ${tasks.length === 1 ? 'atividade' : 'atividades'}`}
-        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Ver cronograma completo"
+          onPress={onSchedulePress}
+          className="min-h-10 flex-row items-center gap-1 px-1 active:opacity-75"
+        >
+          <Text className="text-xs font-semibold text-dev-primaryLight">
+            Ver agenda
+          </Text>
+          <ArrowRight color={colors.primaryLight} size={14} />
+        </Pressable>
       </View>
 
       {tasks.length > 0 ? (
@@ -72,7 +84,7 @@ export function TodayTasks({
                 }
               >
                 {task.completed ? (
-                  <Check color={colors.text} size={18} />
+                  <Check color={colors.onPrimary} size={18} />
                 ) : (
                   <Clock3 color={colors.primaryLight} size={18} />
                 )}
@@ -115,10 +127,10 @@ export function TodayTasks({
               onPress={onPlanPress}
               className="mt-[17px] min-h-11 flex-row items-center justify-center gap-[9px] rounded-[14px] bg-dev-primary px-4 active:opacity-80"
             >
-              <Text className="text-xs font-bold text-dev-text">
+              <Text className="text-xs font-bold text-dev-on-primary">
                 Planejar com o assistente
               </Text>
-              <ArrowRight color={colors.text} size={16} />
+              <ArrowRight color={colors.onPrimary} size={16} />
             </Pressable>
           )}
         </View>

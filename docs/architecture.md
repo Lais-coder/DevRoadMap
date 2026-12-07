@@ -9,7 +9,7 @@ O DevRoadmap começa como um aplicativo mobile. A implementação será incremen
 ```text
 apps/
   mobile/       Aplicativo Expo, React Native e TypeScript
-  api/          Futuro backend; criar quando houver uma funcionalidade de servidor
+  api/          Backend próprio futuro, se regras de negócio exigirem
 packages/
   contracts/    Futuras definições compartilhadas, somente se mobile e API precisarem delas
 docs/
@@ -21,21 +21,52 @@ docs/
 
 ### Mobile
 
-- Apresentar Dashboard, Minha Semana, Checklist e Assistente.
+- Apresentar Visão geral, Cronograma de estudos e Assistente, além dos módulos futuros.
 - Usar Expo Router em `apps/mobile/src/app/`; manter componentes compartilhados, funcionalidades e tema fora das rotas.
 - Centralizar os tokens visuais em `apps/mobile/src/theme/`.
 - Usar NativeWind com Tailwind CSS para os estilos dos componentes React Native.
 - Reutilizar uma única fonte de dados de tarefas em todas as telas.
-- Persistir atividades localmente atrás de um serviço tipado, sem acoplar as telas ao mecanismo de armazenamento.
+- No MVP, permitir descrever atividades, associar um link de estudo e criar ocorrências independentes nos dias escolhidos da semana selecionada.
+- Manter as telas desacopladas da persistência por meio de serviços e repositórios tipados.
 - Conter componentes visuais, estado de interface e chamadas a serviços.
-- Usar armazenamento local no MVP inicial, atrás de uma camada de serviço para permitir uma futura troca por API.
+- O MVP atual persiste atividades localmente com AsyncStorage.
+- A persistência remota planejada deverá acessar Supabase por uma camada de serviço, sem expor chaves privilegiadas no cliente.
 - Não conter credenciais privadas nem ser a autoridade final para operações remotas.
 
-O primeiro incremento visual do Dashboard apresenta estados vazios e métricas sem dados de exemplo. O modelo de tarefas e a persistência serão implementados em uma etapa própria antes de conectar os indicadores a dados reais.
+### Persistência remota planejada
 
-### Backend futuro
+- Supabase foi escolhido como plataforma PostgreSQL gerenciada, com autenticação e armazenamento privado.
+- `auth.users` será a fonte de identidade; não duplicar credenciais em `public.users`.
+- Dados privados devem estar vinculados ao usuário autenticado e protegidos por políticas RLS.
+- A chave `service_role` nunca pode ser incluída no aplicativo mobile.
+- Criar migrações graduais conforme cada módulo entrar em desenvolvimento.
+- Usar uma API própria somente quando regras de negócio ou integrações futuras justificarem sua manutenção.
 
-- Ser criado quando entrar em escopo a sincronização remota ou a integração real de IA.
+Inventário de entidades solicitado para o banco, a ser implementado em etapas:
+
+| Entidade | Responsabilidade |
+| --- | --- |
+| `auth.users` | Identidade e autenticação gerenciadas pelo Supabase (substitui `public.users`) |
+| `user_settings` | Preferências individuais |
+| `subjects` | Disciplinas |
+| `topics` | Assuntos, conteúdos e hierarquia de tópicos |
+| `courses` | Cursinhos cadastrados, sem dependência de fornecedor |
+| `lessons` | Aulas dos cursinhos |
+| `study_tasks` | Atividades do cronograma |
+| `calendar_events` | Compromissos adicionais, sem duplicar tarefas ou revisões |
+| `study_sessions` | Sessões e tempo de estudo realizado |
+| `reviews` | Revisões programadas |
+| `error_questions` | Questões do caderno de erros |
+| `error_categories` | Catálogo de categorias de erros |
+| `essays` | Redações |
+| `goals` | Metas de estudos |
+| `attachments` | Metadados e referências de arquivos no Storage privado |
+| `notes` | Anotações associadas a entidades por relações explícitas |
+| `notifications` | Notificações, quando as regras e canais forem definidos |
+| `study_materials` | Materiais complementares |
+
+### Backend próprio futuro
+
 - Validar entradas e aplicar regras de negócio antes de criar, editar ou excluir tarefas.
 - Ser a única camada autorizada a usar chaves privadas de provedores de IA.
 - Retornar resultados estruturados ao mobile; o modelo de IA não terá acesso direto ao banco de dados.
@@ -50,7 +81,7 @@ O primeiro incremento visual do Dashboard apresenta estados vazios e métricas s
 
 - Nunca incluir chaves de IA, senhas ou tokens privados no aplicativo.
 - Variáveis `EXPO_PUBLIC_*` são incorporadas ao cliente e não são adequadas para segredos.
-- Validar no servidor qualquer operação remota, mesmo que o mobile também valide para melhorar a experiência.
+- Proteger operações remotas com autenticação e políticas RLS; validações de interface não substituem regras de acesso no banco.
 - Não tratar mensagens ou saídas do modelo como comandos confiáveis.
 - Revisar a necessidade de proteção e retenção dos dados antes de sincronizar informações pessoais.
 
