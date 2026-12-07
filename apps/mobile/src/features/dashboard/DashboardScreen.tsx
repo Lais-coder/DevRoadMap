@@ -1,35 +1,93 @@
 import { router } from 'expo-router';
 import { Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView } from 'react-native';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { WeekSelector } from '../../components/WeekSelector';
 import { colors } from '../../theme/colors';
+import { useTasks } from '../tasks/TasksProvider';
 
 import { ProgressCard } from './components/ProgressCard';
 import { TodayTasks } from './components/TodayTasks';
-import { WeekOverview } from './components/WeekOverview';
+import { getDateKey } from '../tasks/taskTypes';
 
 export function DashboardScreen() {
+  const { width } = useWindowDimensions();
+  const isWideTablet = width >= 1280;
   const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const { tasks, isLoading, loadError, reload, toggleTask } = useTasks();
+  const completedCount = tasks.filter((task) => task.completed).length;
+  const selectedDateTasks = tasks.filter(
+    (task) => task.date === getDateKey(selectedDate),
+  );
+
+  async function handleToggleTask(id: string) {
+    try {
+      await toggleTask(id);
+    } catch (error) {
+      Alert.alert(
+        'Não foi possível atualizar',
+        error instanceof Error ? error.message : 'Tente novamente.',
+      );
+    }
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-dev-background" edges={['top']}>
       <ScrollView
-        contentContainerClassName="gap-6 px-5 pb-[92px] pt-3"
+        contentContainerClassName="gap-6 px-5 pb-[92px] pt-3 md:mx-auto md:w-full md:max-w-[1200px] md:px-8 md:pt-8"
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader />
-        <ProgressCard completedCount={0} totalCount={0} />
-        <WeekOverview
-          selectedDate={selectedDate}
-          onSelectDate={setSelectedDate}
-        />
-        <TodayTasks
-          selectedDate={selectedDate}
-          onPlanPress={() => router.push('/assistant')}
-        />
+        {loadError && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void reload()}
+            className="rounded-2xl border border-red-400/40 bg-dev-surface px-4 py-3"
+          >
+            <Text className="text-sm text-red-300">
+              Não foi possível carregar as atividades. Toque para tentar
+              novamente.
+            </Text>
+          </Pressable>
+        )}
+        <View className={isWideTablet ? 'flex-row items-start gap-8' : 'gap-6'}>
+          <View
+            className={
+              isWideTablet ? 'min-w-0 flex-[1.15] gap-6' : 'gap-6'
+            }
+          >
+            <ProgressCard
+              completedCount={completedCount}
+              totalCount={tasks.length}
+              isLoading={isLoading}
+              hasLoadError={Boolean(loadError)}
+            />
+            <TodayTasks
+              selectedDate={selectedDate}
+              tasks={selectedDateTasks}
+              isLoading={isLoading}
+              onToggleTask={(id) => void handleToggleTask(id)}
+              onPlanPress={() => router.push('/assistant')}
+            />
+          </View>
+          <View className={isWideTablet ? 'min-w-0 flex-1' : ''}>
+            <WeekSelector
+              selectedDate={selectedDate}
+              tasks={tasks}
+              onSelectDate={setSelectedDate}
+            />
+          </View>
+        </View>
       </ScrollView>
 
       <Pressable

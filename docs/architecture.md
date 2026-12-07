@@ -26,6 +26,7 @@ docs/
 - Centralizar os tokens visuais em `apps/mobile/src/theme/`.
 - Usar NativeWind com Tailwind CSS para os estilos dos componentes React Native.
 - Reutilizar uma única fonte de dados de tarefas em todas as telas.
+- Persistir atividades localmente atrás de um serviço tipado, sem acoplar as telas ao mecanismo de armazenamento.
 - Conter componentes visuais, estado de interface e chamadas a serviços.
 - Usar armazenamento local no MVP inicial, atrás de uma camada de serviço para permitir uma futura troca por API.
 - Não conter credenciais privadas nem ser a autoridade final para operações remotas.
