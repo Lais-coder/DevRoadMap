@@ -6,11 +6,15 @@ import { colors } from '../../../theme/colors';
 interface ProgressCardProps {
   completedCount: number;
   totalCount: number;
+  isLoading: boolean;
+  hasLoadError: boolean;
 }
 
 export function ProgressCard({
   completedCount,
   totalCount,
+  isLoading,
+  hasLoadError,
 }: ProgressCardProps) {
   const percentage =
     totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
@@ -37,7 +41,11 @@ export function ProgressCard({
           <Text className="text-[22px] font-bold text-dev-primaryLight">%</Text>
         </Text>
         <Text className="mt-0.5 text-[13px] text-dev-textSecondary">
-          {totalCount === 0
+          {hasLoadError
+            ? 'Não foi possível carregar suas atividades.'
+            : isLoading
+            ? 'Carregando suas atividades...'
+            : totalCount === 0
             ? 'Seu próximo passo começa com um plano.'
             : `${completedCount} de ${totalCount} atividades concluídas`}
         </Text>
@@ -59,13 +67,17 @@ export function ProgressCard({
         <View className="flex-row items-center gap-[7px]">
           <View className="h-[7px] w-[7px] rounded-full bg-dev-success" />
           <Text className="text-[11px] text-dev-textSecondary">
-            {completedCount} concluídas
+            {isLoading || hasLoadError
+              ? '— concluídas'
+              : `${completedCount} concluídas`}
           </Text>
         </View>
         <View className="flex-row items-center gap-[7px]">
           <View className="h-[7px] w-[7px] rounded-full bg-dev-blue" />
           <Text className="text-[11px] text-dev-textSecondary">
-            {totalCount} planejadas
+            {isLoading || hasLoadError
+              ? '— planejadas'
+              : `${totalCount} planejadas`}
           </Text>
         </View>
       </View>

@@ -1,0 +1,335 @@
+import { CalendarDays, CalendarPlus, Plus, RotateCw, X } from 'lucide-react-native';
+import { useMemo, useState } from 'react';
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { WeekSelector } from '../../components/WeekSelector';
+import { colors } from '../../theme/colors';
+import { useTasks } from '../tasks/TasksProvider';
+import type { StudyTask } from '../tasks/taskTypes';
+import { getDateKey } from '../tasks/taskTypes';
+import { StudyTaskCard } from './components/StudyTaskCard';
+import { TaskFormModal } from './components/TaskFormModal';
+
+function getSelectedDateLabel(date: Date) {
+  const label = new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(date);
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+export function WeekScreen() {
+  const {
+    tasks,
+    isLoading,
+    loadError,
+    reload,
+    addTask,
+    updateTask,
+    deleteTask,
+    toggleTask,
+  } = useTasks();
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const [formVisible, setFormVisible] = useState(false);
+  const [editingTask, setEditingTask] = useState<StudyTask | undefined>();
+  const [taskToDelete, setTaskToDelete] = useState<StudyTask | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const selectedDateKey = getDateKey(selectedDate);
+  const dayTasks = useMemo(
+    () =>
+      tasks
+        .filter((task) => task.date === selectedDateKey)
+        .sort((first, second) =>
+          first.startTime.localeCompare(second.startTime),
+        ),
+    [tasks, selectedDateKey],
+  );
+  const completedCount = dayTasks.filter((task) => task.completed).length;
+  const totalMinutes = dayTasks.reduce(
+    (total, task) => total + task.durationMinutes,
+    0,
+  );
+
+  function openCreateForm() {
+    setEditingTask(undefined);
+    setFormVisible(true);
+  }
+
+  function openEditForm(task: StudyTask) {
+    setEditingTask(task);
+    setFormVisible(true);
+  }
+
+  async function handleSave(
+    changes: Omit<StudyTask, 'id' | 'completed'>,
+  ) {
+    if (editingTask) {
+      await updateTask(editingTask.id, changes);
+    } else {
+      await addTask(changes);
+    }
+    setActionError(null);
+  }
+
+  async function handleToggle(task: StudyTask) {
+    setActionError(null);
+    try {
+      await toggleTask(task.id);
+    } catch (error) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível atualizar a atividade.',
+      );
+    }
+  }
+
+  async function handleDelete() {
+    if (!taskToDelete) return;
+    setIsDeleting(true);
+    setActionError(null);
+    try {
+      await deleteTask(taskToDelete.id);
+      setTaskToDelete(null);
+    } catch (error) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível excluir a atividade.',
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+  return (
+    <SafeAreaView className="flex-1 bg-dev-background" edges={['top']}>
+      <ScrollView
+        contentContainerClassName="gap-6 px-5 pb-8 pt-5 md:mx-auto md:w-full md:max-w-[1150px] md:px-8 md:pt-8"
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center gap-3">
+            <View className="h-11 w-11 items-center justify-center rounded-2xl border border-dev-border bg-dev-secondary">
+              <CalendarDays color={colors.primaryLight} size={22} />
+            </View>
+            <View>
+              <Text className="text-[22px] font-bold text-dev-text">
+                Minha semana
+              </Text>
+              <Text className="text-xs text-dev-textSecondary">
+                Organize seu ritmo de estudos
+              </Text>
+            </View>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Adicionar atividade"
+            onPress={openCreateForm}
+            disabled={isLoading || Boolean(loadError)}
+            className="h-11 w-11 items-center justify-center rounded-2xl bg-dev-primary active:opacity-80 disabled:opacity-50"
+          >
+            <Plus color={colors.text} size={22} />
+          </Pressable>
+        </View>
+
+        {loadError ? (
+          <View className="gap-3 rounded-2xl border border-red-400/40 bg-dev-surface p-4">
+            <Text accessibilityRole="alert" className="text-sm text-red-300">
+              Não foi possível carregar suas atividades: {loadError}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void reload()}
+              className="min-h-11 flex-row items-center justify-center gap-2 rounded-xl bg-dev-secondary"
+            >
+              <RotateCw color={colors.primaryLight} size={17} />
+              <Text className="font-semibold text-dev-text">Tentar novamente</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <>
+            <View className="gap-6 xl:flex-row">
+            <View className="gap-6 xl:min-w-0 xl:flex-[0.9]">
+              <WeekSelector
+                selectedDate={selectedDate}
+                tasks={tasks}
+                title="Dias da semana"
+                onSelectDate={setSelectedDate}
+              />
+
+              {actionError && (
+                <Text
+                  accessibilityRole="alert"
+                  className="rounded-xl border border-red-400/40 bg-dev-surface px-4 py-3 text-sm text-red-300"
+                >
+                  {actionError}
+                </Text>
+              )}
+
+              <View className="gap-3 rounded-[20px] border border-dev-border bg-dev-surface p-4">
+                <View className="flex-row items-start justify-between gap-3">
+                  <View className="flex-1 gap-1">
+                    <Text className="text-[16px] font-bold text-dev-text">
+                      {getSelectedDateLabel(selectedDate)}
+                    </Text>
+                    <Text className="text-xs text-dev-textSecondary">
+                      {dayTasks.length === 1
+                        ? '1 atividade planejada'
+                        : `${dayTasks.length} atividades planejadas`}
+                    </Text>
+                  </View>
+                  <View className="rounded-full bg-dev-secondary px-3 py-1.5">
+                    <Text className="text-xs font-semibold text-dev-primaryLight">
+                      {completedCount}/{dayTasks.length} concluídas
+                    </Text>
+                  </View>
+                </View>
+                <View className="h-px bg-dev-border" />
+                <Text className="text-xs text-dev-textSecondary">
+                  {totalMinutes === 0
+                    ? 'Nenhum tempo de estudo planejado'
+                    : `${totalMinutes} minutos de estudo planejados`}
+                </Text>
+                </View>
+            </View>
+
+            <View className="gap-3 xl:min-w-0 xl:flex-1">
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[18px] font-bold text-dev-text">
+                  Agenda do dia
+                </Text>
+                {dayTasks.length > 0 && (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={openCreateForm}
+                    className="flex-row items-center gap-1.5 py-2"
+                  >
+                    <Plus color={colors.primaryLight} size={16} />
+                    <Text className="text-xs font-semibold text-dev-primaryLight">
+                      Adicionar
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+
+              {isLoading ? (
+                <View className="items-center rounded-[20px] border border-dev-border bg-dev-surface px-5 py-8">
+                  <Text className="text-sm text-dev-textSecondary">
+                    Carregando suas atividades...
+                  </Text>
+                  </View>
+              ) : dayTasks.length > 0 ? (
+                <View className="gap-3">
+                  {dayTasks.map((task) => (
+                    <StudyTaskCard
+                      key={task.id}
+                      task={task}
+                      onToggle={() => void handleToggle(task)}
+                      onEdit={() => openEditForm(task)}
+                      onDelete={() => setTaskToDelete(task)}
+                    />
+                  ))}
+                </View>
+              ) : (
+                <View className="items-center rounded-[20px] border border-dev-border bg-dev-surface px-5 py-7">
+                  <View className="mb-3 h-12 w-12 items-center justify-center rounded-2xl bg-dev-secondary">
+                    <CalendarPlus color={colors.primaryLight} size={23} />
+                  </View>
+                  <Text className="text-[15px] font-bold text-dev-text">
+                    Dia livre
+                  </Text>
+                  <Text className="mt-1.5 max-w-[250px] text-center text-xs leading-[18px] text-dev-textSecondary">
+                    Ainda não há estudos planejados para este dia. Adicione
+                    uma atividade para organizar sua rotina.
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={openCreateForm}
+                    disabled={isLoading}
+                    className="mt-4 min-h-11 flex-row items-center justify-center gap-2 rounded-xl bg-dev-primary px-4 active:opacity-80"
+                  >
+                    <Plus color={colors.text} size={17} />
+                    <Text className="text-xs font-bold text-dev-text">
+                      Adicionar atividade
+                    </Text>
+                  </Pressable>
+                </View>
+              )}
+            </View>
+            </View>
+          </>
+        )}
+      </ScrollView>
+
+      {formVisible && (
+        <TaskFormModal
+          key={editingTask?.id ?? 'new-task'}
+          visible
+          selectedDate={selectedDate}
+          task={editingTask}
+          onClose={() => setFormVisible(false)}
+          onSave={handleSave}
+        />
+      )}
+
+      <Modal
+        visible={taskToDelete !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setTaskToDelete(null)}
+      >
+        <View className="flex-1 items-center justify-center bg-black/70 px-6">
+          <View className="w-full gap-4 rounded-[24px] border border-dev-border bg-dev-surface p-5">
+            <View className="flex-row items-center justify-between">
+              <Text className="text-lg font-bold text-dev-text">
+                Excluir atividade?
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Fechar confirmação"
+                onPress={() => setTaskToDelete(null)}
+                className="h-9 w-9 items-center justify-center rounded-full bg-dev-secondary"
+              >
+                <X color={colors.textSecondary} size={18} />
+              </Pressable>
+            </View>
+            <Text className="text-sm leading-5 text-dev-textSecondary">
+              {`“${taskToDelete?.title ?? ''}” será removida da sua semana.`}
+            </Text>
+            <View className="flex-row gap-3">
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setTaskToDelete(null)}
+                disabled={isDeleting}
+                className="min-h-11 flex-1 items-center justify-center rounded-xl bg-dev-secondary"
+              >
+                <Text className="font-semibold text-dev-text">Cancelar</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void handleDelete()}
+                disabled={isDeleting}
+                className="min-h-11 flex-1 items-center justify-center rounded-xl bg-red-500 active:opacity-80"
+              >
+                <Text className="font-bold text-white">
+                  {isDeleting ? 'Excluindo...' : 'Excluir'}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaView>
+  );
+}
