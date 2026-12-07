@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { WeekSelector } from '../../components/WeekSelector';
 import { colors } from '../../theme/colors';
 import { useTasks } from '../tasks/TasksProvider';
-import type { StudyTask } from '../tasks/taskTypes';
+import type { NewStudyTask, StudyTask } from '../tasks/taskTypes';
 import { getDateKey } from '../tasks/taskTypes';
 import { StudyTaskCard } from './components/StudyTaskCard';
 import { StudyTaskDetailModal } from './components/StudyTaskDetailModal';
@@ -76,7 +76,7 @@ export function WeekScreen() {
   }
 
   async function handleSave(
-    changes: Omit<StudyTask, 'id' | 'completed'>[],
+    changes: NewStudyTask[],
   ) {
     if (changes.length === 0) {
       throw new Error('Selecione pelo menos um dia da semana.');
