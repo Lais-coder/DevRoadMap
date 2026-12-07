@@ -4,6 +4,8 @@ export interface StudyTask {
   date: string;
   startTime: string;
   durationMinutes: number;
+  description?: string;
+  studyLink?: string;
   completed: boolean;
 }
 

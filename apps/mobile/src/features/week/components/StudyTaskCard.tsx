@@ -1,4 +1,11 @@
-import { Check, Clock3, Pencil, Trash2 } from 'lucide-react-native';
+import {
+  Check,
+  ChevronRight,
+  Clock3,
+  ExternalLink,
+  Pencil,
+  Trash2,
+} from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 
 import { colors } from '../../../theme/colors';
@@ -6,9 +13,11 @@ import type { StudyTask } from '../../tasks/taskTypes';
 
 interface StudyTaskCardProps {
   task: StudyTask;
+  onView: () => void;
   onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onOpenLink: (url: string) => void;
 }
 
 function formatDuration(minutes: number) {
@@ -22,9 +31,11 @@ function formatDuration(minutes: number) {
 
 export function StudyTaskCard({
   task,
+  onView,
   onToggle,
   onEdit,
   onDelete,
+  onOpenLink,
 }: StudyTaskCardProps) {
   return (
     <View className="flex-row items-center gap-3 rounded-[20px] border border-dev-border bg-dev-surface p-4">
@@ -44,26 +55,59 @@ export function StudyTaskCard({
         }
       >
         {task.completed ? (
-          <Check color={colors.text} size={21} />
+          <Check color={colors.onPrimary} size={21} />
         ) : (
           <Clock3 color={colors.primaryLight} size={20} />
         )}
       </Pressable>
 
-      <View className="min-w-0 flex-1 gap-1">
-        <Text
-          numberOfLines={2}
-          className={
-            task.completed
-              ? 'text-[15px] font-semibold text-dev-textSecondary line-through'
-              : 'text-[15px] font-semibold text-dev-text'
-          }
+      <View className="min-w-0 flex-1 self-stretch justify-center gap-1">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Ver detalhes de ${task.title}`}
+          onPress={onView}
+          className="gap-1"
         >
-          {task.title}
-        </Text>
-        <Text className="text-xs text-dev-textSecondary">
-          {task.startTime} · {formatDuration(task.durationMinutes)}
-        </Text>
+          <View className="flex-row items-center justify-between gap-1">
+            <Text
+              numberOfLines={2}
+              className={`min-w-0 flex-1 ${
+                task.completed
+                  ? 'text-[15px] font-semibold text-dev-textSecondary line-through'
+                  : 'text-[15px] font-semibold text-dev-text'
+              }`}
+            >
+              {task.title}
+            </Text>
+            <ChevronRight color={colors.textSecondary} size={16} />
+          </View>
+          <Text className="text-xs text-dev-textSecondary">
+            {task.startTime} · {formatDuration(task.durationMinutes)}
+          </Text>
+          {task.description ? (
+            <Text
+              numberOfLines={2}
+              className="text-xs leading-5 text-dev-textSecondary"
+            >
+              {task.description}
+            </Text>
+          ) : null}
+        </Pressable>
+        {task.studyLink ? (
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={`Abrir material de estudo de ${task.title}`}
+            onPress={() => {
+              if (task.studyLink) onOpenLink(task.studyLink);
+            }}
+            className="mt-1 flex-row items-center gap-1 self-start"
+          >
+            <ExternalLink color={colors.primaryLight} size={14} />
+            <Text className="text-xs font-semibold text-dev-primaryLight">
+              Abrir material
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <View className="flex-row gap-1">

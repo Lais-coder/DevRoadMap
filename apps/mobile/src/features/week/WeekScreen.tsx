@@ -1,6 +1,7 @@
 import { CalendarDays, CalendarPlus, Plus, RotateCw, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import {
+  Linking,
   Modal,
   Pressable,
   ScrollView,
@@ -15,6 +16,7 @@ import { useTasks } from '../tasks/TasksProvider';
 import type { StudyTask } from '../tasks/taskTypes';
 import { getDateKey } from '../tasks/taskTypes';
 import { StudyTaskCard } from './components/StudyTaskCard';
+import { StudyTaskDetailModal } from './components/StudyTaskDetailModal';
 import { TaskFormModal } from './components/TaskFormModal';
 
 function getSelectedDateLabel(date: Date) {
@@ -32,7 +34,7 @@ export function WeekScreen() {
     isLoading,
     loadError,
     reload,
-    addTask,
+    addTasks,
     updateTask,
     deleteTask,
     toggleTask,
@@ -40,6 +42,7 @@ export function WeekScreen() {
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [formVisible, setFormVisible] = useState(false);
   const [editingTask, setEditingTask] = useState<StudyTask | undefined>();
+  const [viewingTaskId, setViewingTaskId] = useState<string | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<StudyTask | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -54,6 +57,8 @@ export function WeekScreen() {
         ),
     [tasks, selectedDateKey],
   );
+  const viewingTask =
+    tasks.find((task) => task.id === viewingTaskId) ?? null;
   const completedCount = dayTasks.filter((task) => task.completed).length;
   const totalMinutes = dayTasks.reduce(
     (total, task) => total + task.durationMinutes,
@@ -71,14 +76,26 @@ export function WeekScreen() {
   }
 
   async function handleSave(
-    changes: Omit<StudyTask, 'id' | 'completed'>,
+    changes: Omit<StudyTask, 'id' | 'completed'>[],
   ) {
+    if (changes.length === 0) {
+      throw new Error('Selecione pelo menos um dia da semana.');
+    }
+
     if (editingTask) {
-      await updateTask(editingTask.id, changes);
+      await updateTask(editingTask.id, changes[0]);
     } else {
-      await addTask(changes);
+      await addTasks(changes);
     }
     setActionError(null);
+  }
+
+  async function handleOpenStudyLink(url: string) {
+    try {
+      await Linking.openURL(url);
+    } catch {
+      setActionError('Não foi possível abrir o link de estudo.');
+    }
   }
 
   async function handleToggle(task: StudyTask) {
@@ -124,8 +141,11 @@ export function WeekScreen() {
               <CalendarDays color={colors.primaryLight} size={22} />
             </View>
             <View>
-              <Text className="text-[22px] font-bold text-dev-text">
-                Minha semana
+              <Text
+                numberOfLines={1}
+                className="text-[18px] font-bold text-dev-text md:text-[22px]"
+              >
+                Cronograma de estudos
               </Text>
               <Text className="text-xs text-dev-textSecondary">
                 Organize seu ritmo de estudos
@@ -139,13 +159,13 @@ export function WeekScreen() {
             disabled={isLoading || Boolean(loadError)}
             className="h-11 w-11 items-center justify-center rounded-2xl bg-dev-primary active:opacity-80 disabled:opacity-50"
           >
-            <Plus color={colors.text} size={22} />
+            <Plus color={colors.onPrimary} size={22} />
           </Pressable>
         </View>
 
         {loadError ? (
-          <View className="gap-3 rounded-2xl border border-red-400/40 bg-dev-surface p-4">
-            <Text accessibilityRole="alert" className="text-sm text-red-300">
+          <View className="gap-3 rounded-2xl border border-dev-danger/40 bg-dev-surface p-4">
+            <Text accessibilityRole="alert" className="text-sm text-dev-danger">
               Não foi possível carregar suas atividades: {loadError}
             </Text>
             <Pressable
@@ -171,7 +191,7 @@ export function WeekScreen() {
               {actionError && (
                 <Text
                   accessibilityRole="alert"
-                  className="rounded-xl border border-red-400/40 bg-dev-surface px-4 py-3 text-sm text-red-300"
+                  className="rounded-xl border border-dev-danger/40 bg-dev-surface px-4 py-3 text-sm text-dev-danger"
                 >
                   {actionError}
                 </Text>
@@ -235,9 +255,11 @@ export function WeekScreen() {
                     <StudyTaskCard
                       key={task.id}
                       task={task}
+                      onView={() => setViewingTaskId(task.id)}
                       onToggle={() => void handleToggle(task)}
                       onEdit={() => openEditForm(task)}
                       onDelete={() => setTaskToDelete(task)}
+                      onOpenLink={(url) => void handleOpenStudyLink(url)}
                     />
                   ))}
                 </View>
@@ -259,8 +281,8 @@ export function WeekScreen() {
                     disabled={isLoading}
                     className="mt-4 min-h-11 flex-row items-center justify-center gap-2 rounded-xl bg-dev-primary px-4 active:opacity-80"
                   >
-                    <Plus color={colors.text} size={17} />
-                    <Text className="text-xs font-bold text-dev-text">
+                    <Plus color={colors.onPrimary} size={17} />
+                    <Text className="text-xs font-bold text-dev-on-primary">
                       Adicionar atividade
                     </Text>
                   </Pressable>
@@ -271,6 +293,23 @@ export function WeekScreen() {
           </>
         )}
       </ScrollView>
+
+      {viewingTask && (
+        <StudyTaskDetailModal
+          task={viewingTask}
+          onClose={() => setViewingTaskId(null)}
+          onEdit={() => {
+            setViewingTaskId(null);
+            openEditForm(viewingTask);
+          }}
+          onDelete={() => {
+            setViewingTaskId(null);
+            setTaskToDelete(viewingTask);
+          }}
+          onToggle={() => void handleToggle(viewingTask)}
+          onOpenLink={(url) => void handleOpenStudyLink(url)}
+        />
+      )}
 
       {formVisible && (
         <TaskFormModal
@@ -320,9 +359,9 @@ export function WeekScreen() {
                 accessibilityRole="button"
                 onPress={() => void handleDelete()}
                 disabled={isDeleting}
-                className="min-h-11 flex-1 items-center justify-center rounded-xl bg-red-500 active:opacity-80"
+                className="min-h-11 flex-1 items-center justify-center rounded-xl bg-dev-danger active:opacity-80"
               >
-                <Text className="font-bold text-white">
+                <Text className="font-bold text-dev-on-danger">
                   {isDeleting ? 'Excluindo...' : 'Excluir'}
                 </Text>
               </Pressable>

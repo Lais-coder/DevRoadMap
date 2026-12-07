@@ -52,9 +52,9 @@ export function DashboardScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => void reload()}
-            className="rounded-2xl border border-red-400/40 bg-dev-surface px-4 py-3"
+            className="rounded-2xl border border-dev-danger/40 bg-dev-surface px-4 py-3"
           >
-            <Text className="text-sm text-red-300">
+            <Text className="text-sm text-dev-danger">
               Não foi possível carregar as atividades. Toque para tentar
               novamente.
             </Text>
@@ -66,18 +66,19 @@ export function DashboardScreen() {
               isWideTablet ? 'min-w-0 flex-[1.15] gap-6' : 'gap-6'
             }
           >
-            <ProgressCard
-              completedCount={completedCount}
-              totalCount={tasks.length}
-              isLoading={isLoading}
-              hasLoadError={Boolean(loadError)}
-            />
             <TodayTasks
               selectedDate={selectedDate}
               tasks={selectedDateTasks}
               isLoading={isLoading}
               onToggleTask={(id) => void handleToggleTask(id)}
               onPlanPress={() => router.push('/assistant')}
+              onSchedulePress={() => router.push('/week')}
+            />
+            <ProgressCard
+              completedCount={completedCount}
+              totalCount={tasks.length}
+              isLoading={isLoading}
+              hasLoadError={Boolean(loadError)}
             />
           </View>
           <View className={isWideTablet ? 'min-w-0 flex-1' : ''}>
@@ -103,7 +104,7 @@ export function DashboardScreen() {
           elevation: 8,
         }}
       >
-        <Sparkles color={colors.text} size={22} />
+        <Sparkles color={colors.onPrimary} size={22} />
       </Pressable>
     </SafeAreaView>
   );

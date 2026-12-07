@@ -40,6 +40,9 @@ function isStudyTask(value: unknown): value is StudyTask {
     typeof value.durationMinutes === 'number' &&
     Number.isInteger(value.durationMinutes) &&
     value.durationMinutes > 0 &&
+    (value.description === undefined ||
+      typeof value.description === 'string') &&
+    (value.studyLink === undefined || typeof value.studyLink === 'string') &&
     typeof value.completed === 'boolean'
   );
 }

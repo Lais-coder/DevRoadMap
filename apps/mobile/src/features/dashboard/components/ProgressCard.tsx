@@ -73,7 +73,7 @@ export function ProgressCard({
           </Text>
         </View>
         <View className="flex-row items-center gap-[7px]">
-          <View className="h-[7px] w-[7px] rounded-full bg-dev-blue" />
+          <View className="h-[7px] w-[7px] rounded-full bg-dev-lavender" />
           <Text className="text-[11px] text-dev-textSecondary">
             {isLoading || hasLoadError
               ? '— planejadas'
