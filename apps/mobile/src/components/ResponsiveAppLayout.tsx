@@ -4,6 +4,7 @@ import {
   CalendarDays,
   CalendarRange,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   GraduationCap,
   House,
@@ -98,6 +99,7 @@ const sections: {
 interface SidebarItemProps {
   item: NavigationItem;
   pathname: string;
+  collapsed?: boolean;
   nested?: boolean;
   onNavigate?: () => void;
 }
@@ -105,6 +107,7 @@ interface SidebarItemProps {
 function SidebarItem({
   item,
   pathname,
+  collapsed = false,
   nested = false,
   onNavigate,
 }: SidebarItemProps) {
@@ -129,8 +132,9 @@ function SidebarItem({
         onNavigate?.();
       }}
       className={[
-        'min-h-10 flex-row items-center gap-3 rounded-xl px-3 active:opacity-75',
-        nested ? 'ml-3' : '',
+        'min-h-10 flex-row items-center rounded-xl active:opacity-75',
+        collapsed ? 'justify-center px-2' : 'gap-3 px-3',
+        nested && !collapsed ? 'ml-3' : '',
         isSelected ? 'bg-dev-primary/20' : '',
         item.path ? '' : 'opacity-55',
       ].join(' ')}
@@ -139,19 +143,25 @@ function SidebarItem({
         color={isSelected ? colors.primaryLight : colors.textSecondary}
         size={17}
       />
-      <Text
-        numberOfLines={1}
-        className={[
-          'min-w-0 flex-1 text-[13px]',
-          isSelected
-            ? 'font-semibold text-dev-primaryLight'
-            : 'text-dev-textSecondary',
-        ].join(' ')}
-      >
-        {item.label}
-      </Text>
-      {!item.path && (
-        <Text className="text-[9px] text-dev-textSecondary">Em breve</Text>
+      {!collapsed && (
+        <>
+          <Text
+            numberOfLines={1}
+            className={[
+              'min-w-0 flex-1 text-[13px]',
+              isSelected
+                ? 'font-semibold text-dev-primaryLight'
+                : 'text-dev-textSecondary',
+            ].join(' ')}
+          >
+            {item.label}
+          </Text>
+          {!item.path && (
+            <Text className="text-[9px] text-dev-textSecondary">
+              Em breve
+            </Text>
+          )}
+        </>
       )}
     </Pressable>
   );
@@ -164,6 +174,7 @@ interface SidebarSectionProps {
   items: NavigationItem[];
   pathname: string;
   expanded: boolean;
+  collapsed?: boolean;
   onToggle: (id: SectionId) => void;
   onNavigate?: () => void;
 }
@@ -175,6 +186,7 @@ function SidebarSection({
   items,
   pathname,
   expanded,
+  collapsed = false,
   onToggle,
   onNavigate,
 }: SidebarSectionProps) {
@@ -184,16 +196,23 @@ function SidebarSection({
         accessibilityRole="button"
         accessibilityLabel={`${expanded ? 'Recolher' : 'Expandir'} ${title}`}
         onPress={() => onToggle(id)}
-        className="min-h-10 flex-row items-center gap-3 rounded-xl px-3 active:bg-dev-secondary"
+        className={[
+          'min-h-10 flex-row items-center rounded-xl active:bg-dev-secondary',
+          collapsed ? 'justify-center px-2' : 'gap-3 px-3',
+        ].join(' ')}
       >
         <Icon color={colors.textSecondary} size={17} />
-        <Text className="flex-1 text-[11px] font-bold tracking-[1px] text-dev-textSecondary">
-          {title.toUpperCase()}
-        </Text>
-        {expanded ? (
-          <ChevronDown color={colors.textSecondary} size={16} />
-        ) : (
-          <ChevronRight color={colors.textSecondary} size={16} />
+        {!collapsed && (
+          <>
+            <Text className="flex-1 text-[11px] font-bold tracking-[1px] text-dev-textSecondary">
+              {title.toUpperCase()}
+            </Text>
+            {expanded ? (
+              <ChevronDown color={colors.textSecondary} size={16} />
+            ) : (
+              <ChevronRight color={colors.textSecondary} size={16} />
+            )}
+          </>
         )}
       </Pressable>
       {expanded && (
@@ -203,6 +222,7 @@ function SidebarSection({
               key={item.label}
               item={item}
               pathname={pathname}
+              collapsed={collapsed}
               nested
               onNavigate={onNavigate}
             />
@@ -215,9 +235,11 @@ function SidebarSection({
 
 function NavigationSections({
   pathname,
+  collapsed = false,
   onNavigate,
 }: {
   pathname: string;
+  collapsed?: boolean;
   onNavigate?: () => void;
 }) {
   const [expandedSections, setExpandedSections] = useState<
@@ -244,6 +266,7 @@ function NavigationSections({
           items={section.items}
           pathname={pathname}
           expanded={expandedSections[section.id]}
+          collapsed={collapsed}
           onToggle={toggleSection}
           onNavigate={onNavigate}
         />
@@ -252,38 +275,86 @@ function NavigationSections({
   );
 }
 
-function TabletSidebar({ pathname }: { pathname: string }) {
+function TabletSidebar({
+  pathname,
+  collapsed,
+  onToggle,
+}: {
+  pathname: string;
+  collapsed: boolean;
+  onToggle: () => void;
+}) {
   return (
     <SafeAreaView
       edges={['top', 'bottom']}
-      className="w-[270px] shrink-0 border-r border-dev-border bg-dev-surface"
+      className={[
+        'shrink-0 border-r border-dev-border bg-dev-surface',
+        collapsed ? 'w-[72px]' : 'w-[270px]',
+      ].join(' ')}
     >
-      <View className="flex-row items-center gap-3 border-b border-dev-border px-5 py-5">
-        <View className="h-10 w-10 items-center justify-center rounded-xl bg-dev-secondary">
-          <Route color={colors.primaryLight} size={21} />
-        </View>
-        <View className="flex-1">
-          <Text className="text-[17px] font-extrabold text-dev-text">
-            Dev<Text className="text-dev-primaryLight">Roadmap</Text>
-          </Text>
-          <Text className="mt-0.5 text-[8px] font-semibold tracking-[1.2px] text-dev-textSecondary">
-            PLANEJE · ESTUDE · EVOLUA
-          </Text>
-        </View>
+      <View
+        className={[
+          'border-b border-dev-border py-5',
+          collapsed
+            ? 'items-center px-2'
+            : 'flex-row items-center gap-3 px-5',
+        ].join(' ')}
+      >
+        {collapsed ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Expandir barra lateral"
+            onPress={onToggle}
+            className="h-10 w-10 items-center justify-center rounded-xl bg-dev-secondary active:opacity-75"
+          >
+            <ChevronRight color={colors.primaryLight} size={21} />
+          </Pressable>
+        ) : (
+          <>
+            <View className="h-10 w-10 items-center justify-center rounded-xl bg-dev-secondary">
+              <Route color={colors.primaryLight} size={21} />
+            </View>
+            <View className="flex-1">
+              <Text className="text-[17px] font-extrabold text-dev-text">
+                Dev<Text className="text-dev-primaryLight">Roadmap</Text>
+              </Text>
+              <Text className="mt-0.5 text-[8px] font-semibold tracking-[1.2px] text-dev-textSecondary">
+                PLANEJE · ESTUDE · EVOLUA
+              </Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Recolher barra lateral"
+              onPress={onToggle}
+              className="h-10 w-10 items-center justify-center rounded-xl active:bg-dev-secondary"
+            >
+              <ChevronLeft color={colors.textSecondary} size={21} />
+            </Pressable>
+          </>
+        )}
       </View>
 
       <ScrollView
-        contentContainerClassName="gap-2 px-3 py-4"
+        contentContainerClassName={[
+          'gap-2 py-4',
+          collapsed ? 'px-2' : 'px-3',
+        ].join(' ')}
         showsVerticalScrollIndicator={false}
       >
-        <NavigationSections key={pathname} pathname={pathname} />
+        <NavigationSections
+          key={pathname}
+          pathname={pathname}
+          collapsed={collapsed}
+        />
       </ScrollView>
 
-      <View className="border-t border-dev-border px-5 py-4">
-        <Text className="text-[10px] text-dev-textSecondary">
-          Os itens “Em breve” serão liberados em próximas etapas.
-        </Text>
-      </View>
+      {!collapsed && (
+        <View className="border-t border-dev-border px-5 py-4">
+          <Text className="text-[10px] text-dev-textSecondary">
+            Os itens “Em breve” serão liberados em próximas etapas.
+          </Text>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -424,10 +495,20 @@ export function ResponsiveAppLayout() {
   const pathname = usePathname();
   const isTablet = width >= 768;
   const [isMobileMenuVisible, setIsMobileMenuVisible] = useState(false);
+  const [isTabletSidebarCollapsed, setIsTabletSidebarCollapsed] =
+    useState(false);
 
   return (
     <View className="flex-1 flex-row bg-dev-background">
-      {isTablet && <TabletSidebar pathname={pathname} />}
+      {isTablet && (
+        <TabletSidebar
+          pathname={pathname}
+          collapsed={isTabletSidebarCollapsed}
+          onToggle={() =>
+            setIsTabletSidebarCollapsed((collapsed) => !collapsed)
+          }
+        />
+      )}
       <View className="min-w-0 flex-1">
         <Slot />
         {!isTablet && (
