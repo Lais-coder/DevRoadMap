@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronDown, X } from 'lucide-react-native';
 
 import { colors } from '../../../theme/colors';
-import type { StudyTask } from '../../tasks/taskTypes';
+import type { NewStudyTask, StudyTask } from '../../tasks/taskTypes';
 import { getDateKey } from '../../tasks/taskTypes';
 import { WheelPicker } from './WheelPicker';
 
@@ -37,9 +37,7 @@ interface TaskFormModalProps {
   selectedDate: Date;
   task?: StudyTask;
   onClose: () => void;
-  onSave: (
-    tasks: Omit<StudyTask, 'id' | 'completed'>[],
-  ) => Promise<void>;
+  onSave: (tasks: NewStudyTask[]) => Promise<void>;
 }
 
 function formatSelectedDate(date: Date) {

@@ -6,10 +6,18 @@ export interface StudyTask {
   durationMinutes: number;
   description?: string;
   studyLink?: string;
+  status: StudyTaskStatus;
   completed: boolean;
 }
 
-export type NewStudyTask = Omit<StudyTask, 'id' | 'completed'>;
+export type StudyTaskStatus = 'todo' | 'doing' | 'done';
+
+export type NewStudyTask = Omit<
+  StudyTask,
+  'id' | 'completed' | 'status'
+> & {
+  status?: StudyTaskStatus;
+};
 
 export function getDateKey(date: Date) {
   const year = date.getFullYear();

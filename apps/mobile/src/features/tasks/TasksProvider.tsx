@@ -104,10 +104,18 @@ export function TasksProvider({ children }: React.PropsWithChildren) {
 
   const addTask = useCallback(
     (newTask: NewStudyTask) =>
-      mutate((currentTasks) => [
-        ...currentTasks,
-        { ...newTask, id: createTaskId(), completed: false },
-      ]),
+      mutate((currentTasks) => {
+        const status = newTask.status ?? 'todo';
+        return [
+          ...currentTasks,
+          {
+            ...newTask,
+            id: createTaskId(),
+            status,
+            completed: status === 'done',
+          },
+        ];
+      }),
     [mutate],
   );
 
@@ -115,11 +123,15 @@ export function TasksProvider({ children }: React.PropsWithChildren) {
     (newTasks: NewStudyTask[]) =>
       mutate((currentTasks) => [
         ...currentTasks,
-        ...newTasks.map((newTask) => ({
-          ...newTask,
-          id: createTaskId(),
-          completed: false,
-        })),
+        ...newTasks.map((newTask) => {
+          const status = newTask.status ?? 'todo';
+          return {
+            ...newTask,
+            id: createTaskId(),
+            status,
+            completed: status === 'done',
+          };
+        }),
       ]),
     [mutate],
   );
@@ -130,9 +142,16 @@ export function TasksProvider({ children }: React.PropsWithChildren) {
         if (!currentTasks.some((task) => task.id === id)) {
           throw new Error('A atividade que você tentou editar não foi encontrada.');
         }
-        return currentTasks.map((task) =>
-          task.id === id ? { ...task, ...changes } : task,
-        );
+        return currentTasks.map((task) => {
+          if (task.id !== id) return task;
+          const updatedTask = { ...task, ...changes };
+          const status = changes.status ?? task.status;
+          return {
+            ...updatedTask,
+            status,
+            completed: status === 'done',
+          };
+        });
       }),
     [mutate],
   );
@@ -149,9 +168,11 @@ export function TasksProvider({ children }: React.PropsWithChildren) {
         if (!currentTasks.some((task) => task.id === id)) {
           throw new Error('A atividade que você tentou atualizar não foi encontrada.');
         }
-        return currentTasks.map((task) =>
-          task.id === id ? { ...task, completed: !task.completed } : task,
-        );
+        return currentTasks.map((task) => {
+          if (task.id !== id) return task;
+          const status = task.status === 'done' ? 'todo' : 'done';
+          return { ...task, status, completed: status === 'done' };
+        });
       }),
     [mutate],
   );

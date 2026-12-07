@@ -133,20 +133,28 @@ export function StudyTaskDetailModal({
                 <View className="flex-row items-center justify-between gap-2">
                   <View
                     className={`flex-row items-center gap-2 rounded-xl px-3 py-2 ${
-                      task.completed ? 'bg-dev-primary/20' : 'bg-dev-background'
+                      task.status === 'done'
+                        ? 'bg-dev-primary/20'
+                        : task.status === 'doing'
+                          ? 'bg-dev-secondary'
+                          : 'bg-dev-background'
                     }`}
                   >
-                    {task.completed ? (
+                    {task.status === 'done' ? (
                       <Check color={colors.primaryLight} size={16} />
                     ) : (
                       <Clock3 color={colors.textSecondary} size={16} />
                     )}
                     <Text className="text-sm font-semibold text-dev-text">
-                      {task.completed ? 'Concluída' : 'Pendente'}
+                      {task.status === 'done'
+                        ? 'Feito'
+                        : task.status === 'doing'
+                          ? 'Fazendo'
+                          : 'A fazer'}
                     </Text>
                   </View>
                   <Text className="text-xs text-dev-textSecondary">
-                    {task.completed ? 'Feita' : 'A fazer'}
+                    Status
                   </Text>
                 </View>
                 <Pressable
@@ -155,9 +163,9 @@ export function StudyTaskDetailModal({
                   className="min-h-10 items-center justify-center rounded-xl border border-dev-border bg-dev-surface px-3 active:opacity-80"
                 >
                   <Text className="text-xs font-semibold text-dev-text">
-                    {task.completed
-                      ? 'Marcar como não concluída'
-                      : 'Marcar como concluída'}
+                    {task.status === 'done'
+                      ? 'Voltar para a fazer'
+                      : 'Marcar como feito'}
                   </Text>
                 </Pressable>
               </View>

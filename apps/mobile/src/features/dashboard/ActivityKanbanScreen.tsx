@@ -1,0 +1,240 @@
+import { router } from 'expo-router';
+import { Sparkles } from 'lucide-react-native';
+import { useState } from 'react';
+import {
+  Alert,
+  Linking,
+  Pressable,
+  ScrollView,
+  Text,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { ScreenHeader } from '../../components/ScreenHeader';
+import { colors } from '../../theme/colors';
+import { useTasks } from '../tasks/TasksProvider';
+import type { NewStudyTask, StudyTask, StudyTaskStatus } from '../tasks/taskTypes';
+import { StudyTaskDetailModal } from '../week/components/StudyTaskDetailModal';
+import { TaskFormModal } from '../week/components/TaskFormModal';
+
+import { ActivityKanbanBoard } from './components/ActivityKanbanBoard';
+
+type BoardMode = 'day' | 'week';
+
+function showTaskError(error: unknown) {
+  Alert.alert(
+    'Não foi possível atualizar',
+    error instanceof Error ? error.message : 'Tente novamente.',
+  );
+}
+
+export function ActivityKanbanScreen() {
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const [boardMode, setBoardMode] = useState<BoardMode>('day');
+  const [isFormVisible, setIsFormVisible] = useState(false);
+  const [editingTask, setEditingTask] = useState<StudyTask | undefined>();
+  const [viewingTaskId, setViewingTaskId] = useState<string | null>(null);
+  const {
+    tasks,
+    isLoading,
+    loadError,
+    reload,
+    addTasks,
+    updateTask,
+    deleteTask,
+    toggleTask,
+  } = useTasks();
+  const viewingTask = tasks.find((task) => task.id === viewingTaskId);
+
+  async function handleMoveTaskDate(
+    taskId: string,
+    date: string,
+  ): Promise<boolean> {
+    const task = tasks.find((item) => item.id === taskId);
+    if (!task) {
+      showTaskError(new Error('A atividade que você tentou mover não foi encontrada.'));
+      return false;
+    }
+
+    try {
+      await updateTask(taskId, {
+        title: task.title,
+        date,
+        startTime: task.startTime,
+        durationMinutes: task.durationMinutes,
+        description: task.description,
+        studyLink: task.studyLink,
+        status: task.status,
+      });
+      return true;
+    } catch (error) {
+      showTaskError(error);
+      return false;
+    }
+  }
+
+  async function handleUpdateTaskStatus(
+    taskId: string,
+    status: StudyTaskStatus,
+  ): Promise<boolean> {
+    const task = tasks.find((item) => item.id === taskId);
+    if (!task) {
+      showTaskError(new Error('A atividade que você tentou mover não foi encontrada.'));
+      return false;
+    }
+
+    try {
+      await updateTask(taskId, {
+        title: task.title,
+        date: task.date,
+        startTime: task.startTime,
+        durationMinutes: task.durationMinutes,
+        description: task.description,
+        studyLink: task.studyLink,
+        status,
+      });
+      return true;
+    } catch (error) {
+      showTaskError(error);
+      return false;
+    }
+  }
+
+  async function handleSaveTasks(
+    updatedTasks: NewStudyTask[],
+  ) {
+    if (editingTask) {
+      const [updatedTask] = updatedTasks;
+      if (!updatedTask) return;
+      await updateTask(editingTask.id, updatedTask);
+    } else {
+      await addTasks(updatedTasks);
+    }
+    setIsFormVisible(false);
+    setEditingTask(undefined);
+  }
+
+  async function handleToggleTask(taskId: string) {
+    try {
+      await toggleTask(taskId);
+    } catch (error) {
+      showTaskError(error);
+    }
+  }
+
+  async function handleDeleteTask(taskId: string) {
+    try {
+      await deleteTask(taskId);
+      setViewingTaskId(null);
+    } catch (error) {
+      showTaskError(error);
+    }
+  }
+
+  function confirmDeleteTask(taskId: string) {
+    setViewingTaskId(null);
+    Alert.alert('Excluir atividade?', 'Esta ação não pode ser desfeita.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Excluir',
+        style: 'destructive',
+        onPress: () => void handleDeleteTask(taskId),
+      },
+    ]);
+  }
+
+  async function handleOpenLink(url: string) {
+    try {
+      await Linking.openURL(url);
+    } catch (error) {
+      showTaskError(error);
+    }
+  }
+
+  function openCreateForm(date: Date) {
+    setSelectedDate(date);
+    setEditingTask(undefined);
+    setIsFormVisible(true);
+  }
+
+  function openEditForm(task: StudyTask) {
+    setViewingTaskId(null);
+    setSelectedDate(new Date(`${task.date}T12:00:00`));
+    setEditingTask(task);
+    setIsFormVisible(true);
+  }
+
+  return (
+    <SafeAreaView className="flex-1 bg-dev-background" edges={['top']}>
+      <ScrollView
+        contentContainerClassName="gap-6 px-5 pb-[92px] pt-3 md:mx-auto md:w-full md:max-w-[1400px] md:px-8 md:pt-8"
+        showsVerticalScrollIndicator={false}
+      >
+        <ScreenHeader />
+        {loadError && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void reload()}
+            className="rounded-2xl border border-dev-danger/40 bg-dev-surface px-4 py-3"
+          >
+            <Text className="text-sm text-dev-danger">
+              Não foi possível carregar as atividades. Toque para tentar
+              novamente.
+            </Text>
+          </Pressable>
+        )}
+        <ActivityKanbanBoard
+          selectedDate={selectedDate}
+          tasks={tasks}
+          isLoading={isLoading}
+          mode={boardMode}
+          onSelectDate={setSelectedDate}
+          onModeChange={setBoardMode}
+          onAddTask={openCreateForm}
+          onOpenTask={(task) => setViewingTaskId(task.id)}
+          onMoveTaskDate={handleMoveTaskDate}
+          onUpdateTaskStatus={handleUpdateTaskStatus}
+        />
+      </ScrollView>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Abrir assistente"
+        onPress={() => router.push('/assistant')}
+        className="absolute bottom-[18px] right-5 h-[54px] w-[54px] items-center justify-center rounded-[20px] border border-dev-primaryLight bg-dev-primary active:opacity-80"
+        style={{
+          shadowColor: colors.primary,
+          shadowOpacity: 0.3,
+          shadowRadius: 14,
+          shadowOffset: { width: 0, height: 5 },
+          elevation: 8,
+        }}
+      >
+        <Sparkles color={colors.onPrimary} size={22} />
+      </Pressable>
+
+      {isFormVisible && (
+        <TaskFormModal
+          visible={isFormVisible}
+          selectedDate={selectedDate}
+          task={editingTask}
+          onClose={() => {
+            setIsFormVisible(false);
+            setEditingTask(undefined);
+          }}
+          onSave={handleSaveTasks}
+        />
+      )}
+      {viewingTask && (
+        <StudyTaskDetailModal
+          task={viewingTask}
+          onClose={() => setViewingTaskId(null)}
+          onEdit={() => openEditForm(viewingTask)}
+          onDelete={() => confirmDeleteTask(viewingTask.id)}
+          onToggle={() => void handleToggleTask(viewingTask.id)}
+          onOpenLink={(url) => void handleOpenLink(url)}
+        />
+      )}
+    </SafeAreaView>
+  );
+}
