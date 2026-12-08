@@ -10,7 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '../../components/ScreenHeader';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/ThemeProvider';
 import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
 import { openSafeStudyLink } from '../tasks/studyLink';
 import { useTasks } from '../tasks/TasksProvider';
@@ -30,6 +30,7 @@ function showTaskError(error: unknown) {
 }
 
 export function ActivityKanbanScreen() {
+  const { colors } = useTheme();
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [boardMode, setBoardMode] = useState<BoardMode>('day');
   const [isFormVisible, setIsFormVisible] = useState(false);
@@ -162,7 +163,7 @@ export function ActivityKanbanScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-dev-background" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-transparent" edges={['top']}>
       <ScrollView
         contentContainerClassName="gap-6 px-5 pb-[92px] pt-3 md:mx-auto md:w-full md:max-w-[1400px] md:px-8 md:pt-8"
         showsVerticalScrollIndicator={false}

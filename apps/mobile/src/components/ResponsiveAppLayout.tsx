@@ -11,14 +11,17 @@ import {
   LayoutDashboard,
   Menu,
   MessageCircle,
+  Moon,
   Route,
   Settings,
+  Sun,
   Target,
   X,
 } from 'lucide-react-native';
 import { useState } from 'react';
 import {
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -28,9 +31,17 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { LucideIcon } from 'lucide-react-native';
-import { colors } from '../theme/colors';
+import { useTheme } from '../theme/ThemeProvider';
+import { AmbientBackdrop } from './AmbientBackdrop';
 
-type AppPath = '/' | '/kanban' | '/calendar' | '/week' | '/subjects' | '/assistant';
+type AppPath =
+  | '/'
+  | '/kanban'
+  | '/calendar'
+  | '/week'
+  | '/subjects'
+  | '/assistant'
+  | '/settings';
 type SectionId = 'principal' | 'studies' | 'tracking' | 'preferences';
 
 interface NavigationItem {
@@ -61,7 +72,7 @@ const trackingItems: NavigationItem[] = [
 ];
 
 const preferenceItems: NavigationItem[] = [
-  { label: 'Configurações', icon: Settings },
+  { label: 'Configurações', icon: Settings, path: '/settings' },
 ];
 
 const sections: {
@@ -111,6 +122,7 @@ function SidebarItem({
   nested = false,
   onNavigate,
 }: SidebarItemProps) {
+  const { colors } = useTheme();
   const isSelected = item.path === pathname;
   const Icon = item.icon;
 
@@ -190,6 +202,7 @@ function SidebarSection({
   onToggle,
   onNavigate,
 }: SidebarSectionProps) {
+  const { colors } = useTheme();
   return (
     <View className="gap-1">
       <Pressable
@@ -248,7 +261,7 @@ function NavigationSections({
     principal: true,
     studies: pathname === '/assistant' || pathname === '/subjects',
     tracking: false,
-    preferences: false,
+    preferences: pathname === '/settings',
   }));
 
   function toggleSection(id: SectionId) {
@@ -284,11 +297,23 @@ function TabletSidebar({
   collapsed: boolean;
   onToggle: () => void;
 }) {
+  const { colors, effectiveMode, settings, toggleLightDark } = useTheme();
+  const blurClass =
+    Platform.OS === 'web' && settings.backdropBlur !== 'off'
+      ? settings.backdropBlur === 'intense'
+        ? 'dev-backdrop-intense'
+        : 'dev-backdrop-soft'
+      : '';
+  const surfaceClass =
+    settings.backdropBlur !== 'off' ? 'bg-dev-surface/80' : 'bg-dev-surface';
+
   return (
     <SafeAreaView
       edges={['top', 'bottom']}
       className={[
-        'shrink-0 border-r border-dev-border bg-dev-surface',
+        'shrink-0 border-r border-dev-border',
+        surfaceClass,
+        blurClass,
         collapsed ? 'w-[72px]' : 'w-[270px]',
       ].join(' ')}
     >
@@ -348,11 +373,46 @@ function TabletSidebar({
         />
       </ScrollView>
 
-      {!collapsed && (
-        <View className="border-t border-dev-border px-5 py-4">
-          <Text className="text-[10px] text-dev-textSecondary">
+      {!collapsed ? (
+        <View className="flex-row items-center justify-between gap-2 border-t border-dev-border px-5 py-3.5">
+          <Text className="flex-1 text-[10px] text-dev-textSecondary">
             Os itens “Em breve” serão liberados em próximas etapas.
           </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              effectiveMode === 'dark'
+                ? 'Alternar para modo claro'
+                : 'Alternar para modo escuro'
+            }
+            onPress={() => void toggleLightDark()}
+            className="h-9 w-9 items-center justify-center rounded-xl bg-dev-secondary active:opacity-75"
+          >
+            {effectiveMode === 'dark' ? (
+              <Sun color={colors.primaryLight} size={17} />
+            ) : (
+              <Moon color={colors.primaryLight} size={17} />
+            )}
+          </Pressable>
+        </View>
+      ) : (
+        <View className="items-center border-t border-dev-border py-3.5">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              effectiveMode === 'dark'
+                ? 'Alternar para modo claro'
+                : 'Alternar para modo escuro'
+            }
+            onPress={() => void toggleLightDark()}
+            className="h-9 w-9 items-center justify-center rounded-xl bg-dev-secondary active:opacity-75"
+          >
+            {effectiveMode === 'dark' ? (
+              <Sun color={colors.primaryLight} size={17} />
+            ) : (
+              <Moon color={colors.primaryLight} size={17} />
+            )}
+          </Pressable>
         </View>
       )}
     </SafeAreaView>
@@ -372,10 +432,22 @@ function MobileTabBar({
   pathname: string;
   onMorePress: () => void;
 }) {
+  const { colors, settings } = useTheme();
+  const blurClass =
+    Platform.OS === 'web' && settings.backdropBlur !== 'off'
+      ? settings.backdropBlur === 'intense'
+        ? 'dev-backdrop-intense'
+        : 'dev-backdrop-soft'
+      : '';
+  const bgClass =
+    settings.backdropBlur !== 'off'
+      ? 'bg-dev-surface/80'
+      : 'bg-dev-background';
+
   return (
     <SafeAreaView
       edges={['bottom']}
-      className="border-t border-dev-border bg-dev-background"
+      className={`border-t border-dev-border ${bgClass} ${blurClass}`}
     >
       <View className="h-[58px] flex-row items-center justify-around px-2 pt-1">
         {mobileItems.map((item) => {
@@ -438,6 +510,7 @@ function MobileNavigationMenu({
   pathname: string;
   onClose: () => void;
 }) {
+  const { colors, effectiveMode, toggleLightDark } = useTheme();
   return (
     <Modal
       visible={visible}
@@ -452,7 +525,7 @@ function MobileNavigationMenu({
           edges={['top', 'bottom']}
         >
           <View className="flex-row items-center justify-between border-b border-dev-border px-5 py-4">
-            <View>
+            <View className="flex-1">
               <Text className="text-lg font-bold text-dev-text">
                 Meu espaço de estudos
               </Text>
@@ -460,14 +533,32 @@ function MobileNavigationMenu({
                 Acesse seus módulos
               </Text>
             </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Fechar menu"
-              onPress={onClose}
-              className="h-10 w-10 items-center justify-center rounded-full bg-dev-secondary"
-            >
-              <X color={colors.textSecondary} size={19} />
-            </Pressable>
+            <View className="flex-row items-center gap-2">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  effectiveMode === 'dark'
+                    ? 'Alternar para modo claro'
+                    : 'Alternar para modo escuro'
+                }
+                onPress={() => void toggleLightDark()}
+                className="h-10 w-10 items-center justify-center rounded-full bg-dev-secondary"
+              >
+                {effectiveMode === 'dark' ? (
+                  <Sun color={colors.primaryLight} size={18} />
+                ) : (
+                  <Moon color={colors.primaryLight} size={18} />
+                )}
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Fechar menu"
+                onPress={onClose}
+                className="h-10 w-10 items-center justify-center rounded-full bg-dev-secondary"
+              >
+                <X color={colors.textSecondary} size={19} />
+              </Pressable>
+            </View>
           </View>
           <ScrollView
             contentContainerClassName="gap-2 px-3 py-4"
@@ -499,7 +590,8 @@ export function ResponsiveAppLayout() {
     useState(false);
 
   return (
-    <View className="flex-1 flex-row bg-dev-background">
+    <View className="relative flex-1 flex-row bg-dev-background">
+      <AmbientBackdrop />
       {isTablet && (
         <TabletSidebar
           pathname={pathname}

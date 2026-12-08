@@ -8,7 +8,7 @@ import {
 } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 
-import { colors } from '../../../theme/colors';
+import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import type { StudyTask } from '../../tasks/taskTypes';
 
@@ -38,6 +38,7 @@ export function StudyTaskCard({
   onDelete,
   onOpenLink,
 }: StudyTaskCardProps) {
+  const { colors } = useTheme();
   const { subjects } = useSubjects();
   const linkedSubject = task.subjectId
     ? subjects.find((subject) => subject.id === task.subjectId)

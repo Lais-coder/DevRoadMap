@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors } from '../../../theme/colors';
+import { useTheme } from '../../../theme/ThemeProvider';
 import {
   SUBJECT_COLORS,
   type NewSubject,
@@ -32,6 +32,7 @@ export function SubjectFormModal({
   onClose,
   onSave,
 }: SubjectFormModalProps) {
+  const { colors } = useTheme();
   const [name, setName] = useState(subject?.name ?? '');
   const [description, setDescription] = useState(subject?.description ?? '');
   const [color, setColor] = useState(subject?.color ?? SUBJECT_COLORS[0]);

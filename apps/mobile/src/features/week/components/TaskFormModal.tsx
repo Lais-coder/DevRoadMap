@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronDown, X } from 'lucide-react-native';
 
-import { colors } from '../../../theme/colors';
+import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import { isValidStudyLink } from '../../tasks/studyLink';
 import type {
@@ -101,6 +101,7 @@ export function TaskFormModal({
   onClose,
   onSave,
 }: TaskFormModalProps) {
+  const { colors } = useTheme();
   const { subjects, topics } = useSubjects();
   const [title, setTitle] = useState(task?.title ?? initialTitle ?? '');
   const [description, setDescription] = useState(task?.description ?? '');

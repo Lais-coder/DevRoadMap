@@ -1,7 +1,7 @@
 import { X } from 'lucide-react-native';
 import { Modal, Pressable, Text, View } from 'react-native';
 
-import { colors } from '../../../theme/colors';
+import { useTheme } from '../../../theme/ThemeProvider';
 
 interface ConfirmActionModalProps {
   visible: boolean;
@@ -22,6 +22,7 @@ export function ConfirmActionModal({
   onCancel,
   onConfirm,
 }: ConfirmActionModalProps) {
+  const { colors } = useTheme();
   return (
     <Modal
       visible={visible}

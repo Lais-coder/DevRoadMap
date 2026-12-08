@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { WeekSelector } from '../../components/WeekSelector';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/ThemeProvider';
 import { useTasks } from '../tasks/TasksProvider';
 
 import { ProgressCard } from './components/ProgressCard';
@@ -21,6 +21,7 @@ import { TodayTasks } from './components/TodayTasks';
 import { getDateKey } from '../tasks/taskTypes';
 
 export function DashboardScreen() {
+  const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const isWideTablet = width >= 1280;
   const [selectedDate, setSelectedDate] = useState(() => new Date());
@@ -42,7 +43,7 @@ export function DashboardScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-dev-background" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-transparent" edges={['top']}>
       <ScrollView
         contentContainerClassName="gap-6 px-5 pb-[92px] pt-3 md:mx-auto md:w-full md:max-w-[1200px] md:px-8 md:pt-8"
         showsVerticalScrollIndicator={false}

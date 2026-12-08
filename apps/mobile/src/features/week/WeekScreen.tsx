@@ -9,7 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { WeekSelector } from '../../components/WeekSelector';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/ThemeProvider';
 import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
 import { openSafeStudyLink } from '../tasks/studyLink';
 import { useTasks } from '../tasks/TasksProvider';
@@ -29,6 +29,7 @@ function getSelectedDateLabel(date: Date) {
 }
 
 export function WeekScreen() {
+  const { colors } = useTheme();
   const {
     tasks,
     isLoading,
@@ -134,7 +135,7 @@ export function WeekScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-dev-background" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-transparent" edges={['top']}>
       <ScrollView
         contentContainerClassName="gap-6 px-5 pb-8 pt-5 md:mx-auto md:w-full md:max-w-[1150px] md:px-8 md:pt-8"
         showsVerticalScrollIndicator={false}

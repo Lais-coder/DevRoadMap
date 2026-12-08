@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/ThemeProvider';
 import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
 import { openSafeStudyLink } from '../tasks/studyLink';
 import { useTasks } from '../tasks/TasksProvider';
@@ -53,6 +53,7 @@ interface TaskFormPrefill {
 }
 
 export function SubjectsScreen() {
+  const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const isWide = width >= 1024;
 
@@ -308,7 +309,7 @@ export function SubjectsScreen() {
   const showDetailPanel = isWide || Boolean(activeSubject);
 
   return (
-    <SafeAreaView className="flex-1 bg-dev-background" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-transparent" edges={['top']}>
       {subjectsError ? (
         <View className="m-5 gap-3 rounded-2xl border border-dev-danger/40 bg-dev-surface p-4">
           <Text accessibilityRole="alert" className="text-sm text-dev-danger">

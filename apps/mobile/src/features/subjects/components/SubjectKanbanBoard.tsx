@@ -9,7 +9,7 @@ import {
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
-import { colors } from '../../../theme/colors';
+import { useTheme } from '../../../theme/ThemeProvider';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
 import type { Topic } from '../subjectTypes';
 
@@ -58,6 +58,7 @@ export function SubjectKanbanBoard({
   onAddTask,
   onMoveStatus,
 }: SubjectKanbanBoardProps) {
+  const { colors } = useTheme();
   const [query, setQuery] = useState('');
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
 

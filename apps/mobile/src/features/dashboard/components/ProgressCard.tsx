@@ -1,7 +1,7 @@
 import { TrendingUp } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
-import { colors } from '../../../theme/colors';
+import { useTheme } from '../../../theme/ThemeProvider';
 
 interface ProgressCardProps {
   completedCount: number;
@@ -16,6 +16,7 @@ export function ProgressCard({
   isLoading,
   hasLoadError,
 }: ProgressCardProps) {
+  const { colors } = useTheme();
   const percentage =
     totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
 

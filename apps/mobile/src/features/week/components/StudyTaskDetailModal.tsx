@@ -16,7 +16,7 @@ import {
   View,
 } from 'react-native';
 
-import { colors } from '../../../theme/colors';
+import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import type { StudyTask } from '../../tasks/taskTypes';
 
@@ -56,6 +56,7 @@ export function StudyTaskDetailModal({
   onToggle,
   onOpenLink,
 }: StudyTaskDetailModalProps) {
+  const { colors } = useTheme();
   const { subjects, topics } = useSubjects();
   const linkedSubject = task.subjectId
     ? subjects.find((subject) => subject.id === task.subjectId)

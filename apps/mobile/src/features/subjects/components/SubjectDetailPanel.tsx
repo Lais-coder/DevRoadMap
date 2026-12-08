@@ -18,7 +18,7 @@ import {
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import { colors } from '../../../theme/colors';
+import { useTheme } from '../../../theme/ThemeProvider';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
 import {
   TOPIC_PRIORITY_META,
@@ -124,6 +124,7 @@ function TopicRow({
   onDelete,
   onOpenLink,
 }: TopicRowProps) {
+  const { colors } = useTheme();
   const statusClasses = getStatusBadgeClasses(topic.status);
   const statusMeta = TOPIC_STATUS_META[topic.status];
   const isCompleted = topic.status === 'completed';
@@ -286,6 +287,7 @@ export function SubjectDetailPanel({
   onOpenTask,
   onOpenLink,
 }: SubjectDetailPanelProps) {
+  const { colors } = useTheme();
   const [activeTab, setActiveTab] = useState<DetailTab>('board');
   const [topicFilter, setTopicFilter] = useState<TopicFilter>('all');
   const [activityFilter, setActivityFilter] = useState<ActivityFilter>('all');

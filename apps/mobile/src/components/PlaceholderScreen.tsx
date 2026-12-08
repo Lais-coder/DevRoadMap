@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors } from '../theme/colors';
+import { useTheme } from '../theme/ThemeProvider';
 
 interface PlaceholderScreenProps {
   title: string;
@@ -15,8 +15,9 @@ export function PlaceholderScreen({
   description,
   Icon,
 }: PlaceholderScreenProps) {
+  const { colors } = useTheme();
   return (
-    <SafeAreaView className="flex-1 bg-dev-background" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-transparent" edges={['top']}>
       <View className="flex-1 items-center justify-center px-8">
         <View className="mb-5 h-16 w-16 items-center justify-center rounded-[22px] border border-dev-border bg-dev-secondary">
           <Icon color={colors.primaryLight} size={28} />

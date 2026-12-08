@@ -17,7 +17,7 @@ import type {
   ViewInstance,
 } from 'react-native';
 
-import { colors } from '../../../theme/colors';
+import { useTheme } from '../../../theme/ThemeProvider';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
 import { getDateKey } from '../../tasks/taskTypes';
 
@@ -126,6 +126,7 @@ function TaskCardFace({
   showDate: boolean;
   showDragHandle?: boolean;
 }) {
+  const { colors } = useTheme();
   return (
     <View className="gap-3 rounded-2xl border border-dev-border bg-dev-surface p-3.5">
       <View className="flex-row items-start justify-between gap-2">
@@ -242,6 +243,7 @@ export function ActivityKanbanBoard({
   onMoveTaskDate,
   onUpdateTaskStatus,
 }: ActivityKanbanBoardProps) {
+  const { colors } = useTheme();
   const weekDays = useMemo(() => getWeekDates(selectedDate), [selectedDate]);
   const groupedTasks = useMemo(() => {
     const byStatus = new Map<StudyTaskStatus, StudyTask[]>(
