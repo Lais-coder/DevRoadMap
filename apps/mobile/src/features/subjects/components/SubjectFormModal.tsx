@@ -1,9 +1,6 @@
 import { Check, X } from 'lucide-react-native';
 import { useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -12,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 import {
   SUBJECT_COLORS,
@@ -74,32 +72,17 @@ export function SubjectFormModal({
   }
 
   return (
-    <Modal
+    <AnimatedModal
       visible={visible}
-      transparent
-      animationType="slide"
       onRequestClose={onClose}
+      backdropDisabled={isSaving}
+      variant="dialog"
+      keyboardAvoiding
     >
-      <View className="flex-1 items-center justify-center bg-black/50 px-4 py-6">
-        <Pressable
-          accessible={false}
-          disabled={isSaving}
-          onPress={onClose}
-          className="absolute inset-0"
-        />
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={{
-            flex: 1,
-            width: '100%',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <SafeAreaView
-            edges={['top', 'bottom']}
-            className="max-h-[88%] w-full max-w-[500px] rounded-[28px] border border-dev-border bg-dev-surface"
-          >
+      <SafeAreaView
+        edges={['top', 'bottom']}
+        className="max-h-[88%] w-full max-w-[500px] rounded-[28px] border border-dev-border bg-dev-surface"
+      >
             <ScrollView
               className="shrink"
               keyboardShouldPersistTaps="handled"
@@ -216,8 +199,6 @@ export function SubjectFormModal({
               </View>
             </ScrollView>
           </SafeAreaView>
-        </KeyboardAvoidingView>
-      </View>
-    </Modal>
+    </AnimatedModal>
   );
 }

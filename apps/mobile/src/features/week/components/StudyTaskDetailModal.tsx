@@ -9,13 +9,13 @@ import {
   X,
 } from 'lucide-react-native';
 import {
-  Modal,
   Pressable,
   ScrollView,
   Text,
   View,
 } from 'react-native';
 
+import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import type { StudyTask } from '../../tasks/taskTypes';
@@ -66,19 +66,8 @@ export function StudyTaskDetailModal({
     : undefined;
 
   return (
-    <Modal
-      visible
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <View className="flex-1 items-center justify-center bg-black/40 px-4 py-6">
-        <Pressable
-          accessible={false}
-          onPress={onClose}
-          className="absolute inset-0"
-        />
-        <View className="max-h-[88%] w-full max-w-[1100px] overflow-hidden rounded-[26px] border border-dev-border bg-dev-surface">
+    <AnimatedModal visible onRequestClose={onClose} variant="dialog">
+      <View className="max-h-[88%] w-full max-w-[1100px] overflow-hidden rounded-[26px] border border-dev-border bg-dev-surface">
           <View className="flex-row items-center justify-between border-b border-dev-border px-5 py-3">
             <View className="flex-row items-center gap-2">
               <CalendarDays color={colors.primaryLight} size={17} />
@@ -275,7 +264,6 @@ export function StudyTaskDetailModal({
             </View>
           </ScrollView>
         </View>
-      </View>
-    </Modal>
+    </AnimatedModal>
   );
 }

@@ -1,6 +1,7 @@
 import { X } from 'lucide-react-native';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
+import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 
 interface ConfirmActionModalProps {
@@ -24,22 +25,15 @@ export function ConfirmActionModal({
 }: ConfirmActionModalProps) {
   const { colors } = useTheme();
   return (
-    <Modal
+    <AnimatedModal
       visible={visible}
-      transparent
-      animationType="fade"
+      backdropDisabled={isLoading}
+      variant="dialog"
       onRequestClose={() => {
         if (!isLoading) onCancel();
       }}
     >
-      <View className="flex-1 items-center justify-center bg-black/70 px-6">
-        <Pressable
-          accessible={false}
-          disabled={isLoading}
-          onPress={onCancel}
-          className="absolute inset-0"
-        />
-        <View className="w-full max-w-[420px] gap-4 rounded-[24px] border border-dev-border bg-dev-surface p-5">
+      <View className="w-full max-w-[420px] gap-4 rounded-[24px] border border-dev-border bg-dev-surface p-5">
           <View className="flex-row items-center justify-between">
             <Text className="text-lg font-bold text-dev-text">{title}</Text>
             <Pressable
@@ -76,7 +70,6 @@ export function ConfirmActionModal({
             </Pressable>
           </View>
         </View>
-      </View>
-    </Modal>
+    </AnimatedModal>
   );
 }

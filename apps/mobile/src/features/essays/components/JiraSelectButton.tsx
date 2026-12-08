@@ -1,7 +1,10 @@
 import { Check, ChevronDown } from 'lucide-react-native';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  Animated,
+  Easing,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -48,6 +51,22 @@ export function JiraSelectButton<T extends string>({
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const triggerRef = useRef<ViewInstance | null>(null);
   const [anchor, setAnchor] = useState<AnchorRect | null>(null);
+  const [menuAnim] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    if (!open || anchor === null) return;
+    menuAnim.setValue(0);
+    const animation = Animated.timing(menuAnim, {
+      toValue: 1,
+      duration: 150,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    });
+    animation.start();
+    return () => {
+      animation.stop();
+    };
+  }, [anchor, menuAnim, open]);
 
   const selected =
     options.find((option) => option.value === value) ?? options[0];
@@ -125,7 +144,7 @@ export function JiraSelectButton<T extends string>({
       <Modal
         visible={open && anchor !== null}
         transparent
-        animationType="fade"
+        animationType="none"
         onRequestClose={onToggle}
       >
         <View className="flex-1">
@@ -134,24 +153,43 @@ export function JiraSelectButton<T extends string>({
             onPress={onToggle}
             className="absolute inset-0"
           />
-          <View
-            className="rounded-xl border border-dev-border bg-dev-surface p-1.5"
+          <Animated.View
             style={{
               position: 'absolute',
               top,
               left,
               width: menuWidth,
-              shadowColor: '#000000',
-              shadowOpacity: 0.28,
-              shadowRadius: 16,
-              shadowOffset: { width: 0, height: 8 },
-              elevation: 12,
+              opacity: menuAnim,
+              transform: [
+                {
+                  translateY: menuAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [-6, 0],
+                  }),
+                },
+                {
+                  scale: menuAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0.96, 1],
+                  }),
+                },
+              ],
             }}
           >
-            <ScrollView
-              style={{ maxHeight: 300 }}
-              showsVerticalScrollIndicator={false}
+            <View
+              className="rounded-xl border border-dev-border bg-dev-surface p-1.5"
+              style={{
+                shadowColor: '#000000',
+                shadowOpacity: 0.28,
+                shadowRadius: 16,
+                shadowOffset: { width: 0, height: 8 },
+                elevation: 12,
+              }}
             >
+              <ScrollView
+                style={{ maxHeight: 300 }}
+                showsVerticalScrollIndicator={false}
+              >
               <View className="gap-1">
                 {options.map((option) => {
                   const isSelected = option.value === value;
@@ -186,7 +224,8 @@ export function JiraSelectButton<T extends string>({
                 })}
               </View>
             </ScrollView>
-          </View>
+            </View>
+          </Animated.View>
         </View>
       </Modal>
     </View>

@@ -1,5 +1,6 @@
 import { TrendingUp } from 'lucide-react-native';
-import { Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Text, View } from 'react-native';
 
 import { useTheme } from '../../../theme/ThemeProvider';
 
@@ -19,6 +20,20 @@ export function ProgressCard({
   const { colors } = useTheme();
   const percentage =
     totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
+  const [barProgress] = useState(() => new Animated.Value(percentage));
+
+  useEffect(() => {
+    const animation = Animated.timing(barProgress, {
+      toValue: percentage,
+      duration: 320,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    });
+    animation.start();
+    return () => {
+      animation.stop();
+    };
+  }, [barProgress, percentage]);
 
   return (
     <View className="overflow-hidden rounded-[20px] border border-dev-border bg-dev-surface p-[18px]">
@@ -58,10 +73,17 @@ export function ProgressCard({
         accessibilityValue={{ min: 0, max: 100, now: percentage }}
         className="h-[7px] overflow-hidden rounded-[4px] bg-dev-secondary"
       >
-        <View
-          className="h-full rounded-[4px] bg-dev-primary"
-          style={{ width: `${percentage}%` }}
-        />
+        <Animated.View
+          style={{
+            height: '100%',
+            width: barProgress.interpolate({
+              inputRange: [0, 100],
+              outputRange: ['0%', '100%'],
+            }),
+          }}
+        >
+          <View className="h-full w-full rounded-[4px] bg-dev-primary" />
+        </Animated.View>
       </View>
 
       <View className="mt-[15px] flex-row gap-[18px]">

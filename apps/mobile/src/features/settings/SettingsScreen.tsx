@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FadeInView } from '../../components/FadeInView';
 import {
   DARK_THEMES,
   LIGHT_THEMES,
@@ -182,7 +183,8 @@ export function SettingsScreen() {
 
           {/* Conteúdo principal */}
           <View className="min-w-0 flex-1">
-            {activeSection === 'appearance' ? (
+            <FadeInView key={activeSection} offsetY={8}>
+              {activeSection === 'appearance' ? (
               <View className="gap-7">
                 {/* Seção Tema + Descrição */}
                 <View className="gap-1.5">
@@ -503,6 +505,7 @@ export function SettingsScreen() {
                 </Pressable>
               </View>
             )}
+            </FadeInView>
           </View>
         </View>
       </ScrollView>

@@ -20,7 +20,6 @@ import {
 } from 'lucide-react-native';
 import { useState } from 'react';
 import {
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -33,6 +32,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { LucideIcon } from 'lucide-react-native';
 import { useTheme } from '../theme/ThemeProvider';
 import { AmbientBackdrop } from './AmbientBackdrop';
+import { AnimatedModal } from './AnimatedModal';
+import { FadeInView } from './FadeInView';
 
 type AppPath =
   | '/'
@@ -515,18 +516,16 @@ function MobileNavigationMenu({
 }) {
   const { colors, effectiveMode, toggleLightDark } = useTheme();
   return (
-    <Modal
+    <AnimatedModal
       visible={visible}
-      transparent
-      animationType="slide"
+      variant="sheet"
       onRequestClose={onClose}
     >
-      <View className="flex-1 justify-end bg-black/60">
-        <SafeAreaView
-          accessibilityViewIsModal
-          className="max-h-[90%] rounded-t-[28px] border border-dev-border bg-dev-surface"
-          edges={['top', 'bottom']}
-        >
+      <SafeAreaView
+        accessibilityViewIsModal
+        className="max-h-[90%] rounded-t-[28px] border border-dev-border bg-dev-surface"
+        edges={['top', 'bottom']}
+      >
           <View className="flex-row items-center justify-between border-b border-dev-border px-5 py-4">
             <View className="flex-1">
               <Text className="text-lg font-bold text-dev-text">
@@ -579,8 +578,7 @@ function MobileNavigationMenu({
             </Text>
           </View>
         </SafeAreaView>
-      </View>
-    </Modal>
+    </AnimatedModal>
   );
 }
 
@@ -605,7 +603,9 @@ export function ResponsiveAppLayout() {
         />
       )}
       <View className="min-w-0 flex-1">
-        <Slot />
+        <FadeInView key={pathname} fill offsetY={8}>
+          <Slot />
+        </FadeInView>
         {!isTablet && (
           <MobileTabBar
             pathname={pathname}
