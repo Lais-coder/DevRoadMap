@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/ThemeProvider';
 import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
 import { openSafeStudyLink } from '../tasks/studyLink';
 import { useTasks } from '../tasks/TasksProvider';
@@ -46,6 +46,7 @@ function startOfMonth(date: Date) {
 }
 
 export function CalendarScreen() {
+  const { colors } = useTheme();
   const { width } = useWindowDimensions();
   // Largura útil descontando a barra lateral do tablet.
   const isWide = width >= 1100;
@@ -168,7 +169,7 @@ export function CalendarScreen() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-dev-background" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-transparent" edges={['top']}>
       {/* Cabeçalho estilo Google Agenda */}
       <View className="flex-row flex-wrap items-center gap-3 border-b border-dev-border px-5 py-3 md:px-8">
         <Pressable

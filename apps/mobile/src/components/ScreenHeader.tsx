@@ -1,7 +1,7 @@
 import { Route } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
-import { colors } from '../theme/colors';
+import { useTheme } from '../theme/ThemeProvider';
 
 function getGreeting(date: Date) {
   const hour = date.getHours();
@@ -22,6 +22,7 @@ function getDateLabel(date: Date) {
 }
 
 export function ScreenHeader() {
+  const { colors } = useTheme();
   const today = new Date();
 
   return (

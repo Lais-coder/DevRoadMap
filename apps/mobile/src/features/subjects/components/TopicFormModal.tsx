@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors } from '../../../theme/colors';
+import { useTheme } from '../../../theme/ThemeProvider';
 import { isValidStudyLink } from '../../tasks/studyLink';
 import {
   TOPIC_PRIORITY_META,
@@ -50,6 +50,7 @@ export function TopicFormModal({
   onClose,
   onSave,
 }: TopicFormModalProps) {
+  const { colors } = useTheme();
   const [title, setTitle] = useState(topic?.title ?? '');
   const [status, setStatus] = useState<TopicStatus>(
     topic?.status ?? 'not_started',

@@ -1,3 +1,31 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    --dev-background: 18 20 22;
+    --dev-surface: 25 28 32;
+    --dev-secondary: 34 38 43;
+    --dev-primary: 139 170 152;
+    --dev-primary-light: 139 170 152;
+    --dev-lavender: 162 155 184;
+    --dev-text: 228 231 235;
+    --dev-text-secondary: 155 163 175;
+    --dev-border: 48 54 61;
+    --dev-success: 139 170 152;
+    --dev-on-primary: 24 33 27;
+    --dev-danger: 197 143 143;
+    --dev-on-danger: 33 22 22;
+  }
+}
+
+.dev-backdrop-soft {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dev-backdrop-intense {
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}

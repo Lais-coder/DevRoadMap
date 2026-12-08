@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, Plus } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { colors } from '../../../theme/colors';
+import { useTheme } from '../../../theme/ThemeProvider';
 import type { StudyTask } from '../../tasks/taskTypes';
 import {
   WEEKDAY_LABELS,
@@ -221,6 +221,7 @@ export function MiniCalendar({
   onChangeMonth,
   onSelectDay,
 }: MiniCalendarProps) {
+  const { colors } = useTheme();
   const weeks = useMemo(() => getMonthWeeks(month), [month]);
   const todayKey = getDateKey(new Date());
   const selectedKey = getDateKey(selectedDate);
@@ -306,6 +307,7 @@ export function MiniCalendar({
 }
 
 export function CreateButton({ onPress }: { onPress: () => void }) {
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"

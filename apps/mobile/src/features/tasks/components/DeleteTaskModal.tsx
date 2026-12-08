@@ -1,7 +1,7 @@
 import { X } from 'lucide-react-native';
 import { Modal, Pressable, Text, View } from 'react-native';
 
-import { colors } from '../../../theme/colors';
+import { useTheme } from '../../../theme/ThemeProvider';
 import type { StudyTask } from '../taskTypes';
 
 interface DeleteTaskModalProps {
@@ -17,6 +17,7 @@ export function DeleteTaskModal({
   onCancel,
   onConfirm,
 }: DeleteTaskModalProps) {
+  const { colors } = useTheme();
   return (
     <Modal
       visible={task !== null}

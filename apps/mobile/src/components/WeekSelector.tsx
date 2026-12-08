@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { Pressable, Text, View } from 'react-native';
 
-import { colors } from '../theme/colors';
+import { useTheme } from '../theme/ThemeProvider';
 import type { StudyTask } from '../features/tasks/taskTypes';
 import { getDateKey } from '../features/tasks/taskTypes';
 
@@ -61,6 +61,7 @@ export function WeekSelector({
   onSelectDate,
   title = 'Sua semana',
 }: WeekSelectorProps) {
+  const { colors } = useTheme();
   const days = getWeekDays(selectedDate);
 
   return (

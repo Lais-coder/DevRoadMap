@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarPlus, Check, Clock3 } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 
-import { colors } from '../../../theme/colors';
+import { useTheme } from '../../../theme/ThemeProvider';
 import type { StudyTask } from '../../tasks/taskTypes';
 
 interface TodayTasksProps {
@@ -31,6 +31,7 @@ export function TodayTasks({
   onPlanPress,
   onSchedulePress,
 }: TodayTasksProps) {
+  const { colors } = useTheme();
   const isToday = selectedDate.toDateString() === new Date().toDateString();
 
   return (

@@ -5,19 +5,37 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SubjectsProvider } from '../features/subjects/SubjectsProvider';
 import { TasksProvider } from '../features/tasks/TasksProvider';
+import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
 
 import '../../global.css';
+
+function RootNavigator() {
+  const { effectiveMode } = useTheme();
+
+  return (
+    <>
+      <StatusBar style={effectiveMode === 'dark' ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: 'transparent' },
+        }}
+      />
+    </>
+  );
+}
 
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <SubjectsProvider>
-          <TasksProvider>
-            <StatusBar style="light" />
-            <Stack screenOptions={{ headerShown: false }} />
-          </TasksProvider>
-        </SubjectsProvider>
+        <ThemeProvider>
+          <SubjectsProvider>
+            <TasksProvider>
+              <RootNavigator />
+            </TasksProvider>
+          </SubjectsProvider>
+        </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
