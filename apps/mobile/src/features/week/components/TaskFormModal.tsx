@@ -13,8 +13,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronDown, X } from 'lucide-react-native';
 
 import { colors } from '../../../theme/colors';
+import { useSubjects } from '../../subjects/SubjectsProvider';
 import { isValidStudyLink } from '../../tasks/studyLink';
-import type { NewStudyTask, StudyTask } from '../../tasks/taskTypes';
+import type {
+  NewStudyTask,
+  StudyTask,
+  StudyTaskStatus,
+} from '../../tasks/taskTypes';
 import { getDateKey } from '../../tasks/taskTypes';
 import { WheelPicker } from './WheelPicker';
 
@@ -37,6 +42,11 @@ interface TaskFormModalProps {
   visible: boolean;
   selectedDate: Date;
   task?: StudyTask;
+  initialTitle?: string;
+  initialSubjectId?: string;
+  initialTopicId?: string;
+  initialStudyLink?: string;
+  initialStatus?: StudyTaskStatus;
   onClose: () => void;
   onSave: (tasks: NewStudyTask[]) => Promise<void>;
 }
@@ -83,12 +93,29 @@ export function TaskFormModal({
   visible,
   selectedDate,
   task,
+  initialTitle,
+  initialSubjectId,
+  initialTopicId,
+  initialStudyLink,
+  initialStatus,
   onClose,
   onSave,
 }: TaskFormModalProps) {
-  const [title, setTitle] = useState(task?.title ?? '');
+  const { subjects, topics } = useSubjects();
+  const [title, setTitle] = useState(task?.title ?? initialTitle ?? '');
   const [description, setDescription] = useState(task?.description ?? '');
-  const [studyLink, setStudyLink] = useState(task?.studyLink ?? '');
+  const [studyLink, setStudyLink] = useState(
+    task?.studyLink ?? initialStudyLink ?? '',
+  );
+  const [subjectId, setSubjectId] = useState<string | undefined>(
+    task?.subjectId ?? initialSubjectId,
+  );
+  const [topicId, setTopicId] = useState<string | undefined>(
+    task?.topicId ?? initialTopicId,
+  );
+  const subjectTopics = subjectId
+    ? topics.filter((topic) => topic.subjectId === subjectId)
+    : [];
   const [selectedWeekdays, setSelectedWeekdays] = useState<number[]>(() => [
     (selectedDate.getDay() + 6) % 7,
   ]);
@@ -182,6 +209,9 @@ export function TaskFormModal({
             durationMinutes,
             description: normalizedDescription || undefined,
             studyLink: normalizedStudyLink || undefined,
+            subjectId,
+            topicId: subjectId ? topicId : undefined,
+            status: task?.status ?? initialStatus,
           };
         }),
       );
@@ -281,6 +311,139 @@ export function TaskFormModal({
                   className="min-h-12 rounded-2xl border border-dev-border bg-dev-background px-4 text-base text-dev-text"
                 />
               </View>
+
+              {subjects.length > 0 && (
+                <View className="gap-2">
+                  <Text className="text-sm font-semibold text-dev-text">
+                    Disciplina
+                  </Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerClassName="gap-2"
+                  >
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: !subjectId }}
+                      onPress={() => {
+                        setSubjectId(undefined);
+                        setTopicId(undefined);
+                      }}
+                      className={`min-h-10 items-center justify-center rounded-xl border px-3.5 ${
+                        !subjectId
+                          ? 'border-dev-primary bg-dev-secondary'
+                          : 'border-dev-border bg-dev-background'
+                      }`}
+                    >
+                      <Text
+                        className={`text-xs font-semibold ${
+                          !subjectId
+                            ? 'text-dev-primaryLight'
+                            : 'text-dev-textSecondary'
+                        }`}
+                      >
+                        Nenhuma
+                      </Text>
+                    </Pressable>
+                    {subjects.map((subject) => {
+                      const isSelected = subjectId === subject.id;
+                      return (
+                        <Pressable
+                          key={subject.id}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: isSelected }}
+                          onPress={() => {
+                            setSubjectId(subject.id);
+                            if (subjectId !== subject.id) {
+                              setTopicId(undefined);
+                            }
+                          }}
+                          className={`min-h-10 flex-row items-center gap-2 rounded-xl border px-3.5 ${
+                            isSelected
+                              ? 'border-dev-primary bg-dev-secondary'
+                              : 'border-dev-border bg-dev-background'
+                          }`}
+                        >
+                          <View
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: subject.color }}
+                          />
+                          <Text
+                            className={`text-xs font-semibold ${
+                              isSelected
+                                ? 'text-dev-text'
+                                : 'text-dev-textSecondary'
+                            }`}
+                          >
+                            {subject.name}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+
+                  {subjectTopics.length > 0 && (
+                    <View className="mt-1 gap-2">
+                      <Text className="text-xs font-semibold text-dev-textSecondary">
+                        Conteúdo (opcional)
+                      </Text>
+                      <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerClassName="gap-2"
+                      >
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: !topicId }}
+                          onPress={() => setTopicId(undefined)}
+                          className={`min-h-9 items-center justify-center rounded-xl border px-3 ${
+                            !topicId
+                              ? 'border-dev-primary bg-dev-secondary'
+                              : 'border-dev-border bg-dev-background'
+                          }`}
+                        >
+                          <Text
+                            className={`text-xs font-semibold ${
+                              !topicId
+                                ? 'text-dev-primaryLight'
+                                : 'text-dev-textSecondary'
+                            }`}
+                          >
+                            Geral
+                          </Text>
+                        </Pressable>
+                        {subjectTopics.map((topic) => {
+                          const isSelected = topicId === topic.id;
+                          return (
+                            <Pressable
+                              key={topic.id}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected: isSelected }}
+                              onPress={() => setTopicId(topic.id)}
+                              className={`min-h-9 items-center justify-center rounded-xl border px-3 ${
+                                isSelected
+                                  ? 'border-dev-primary bg-dev-secondary'
+                                  : 'border-dev-border bg-dev-background'
+                              }`}
+                            >
+                              <Text
+                                numberOfLines={1}
+                                className={`max-w-[180px] text-xs font-semibold ${
+                                  isSelected
+                                    ? 'text-dev-text'
+                                    : 'text-dev-textSecondary'
+                                }`}
+                              >
+                                {topic.title}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </ScrollView>
+                    </View>
+                  )}
+                </View>
+              )}
 
               <View className="gap-2">
                 <Text className="text-sm font-semibold text-dev-text">

@@ -9,6 +9,7 @@ import {
 import { Pressable, Text, View } from 'react-native';
 
 import { colors } from '../../../theme/colors';
+import { useSubjects } from '../../subjects/SubjectsProvider';
 import type { StudyTask } from '../../tasks/taskTypes';
 
 interface StudyTaskCardProps {
@@ -37,6 +38,11 @@ export function StudyTaskCard({
   onDelete,
   onOpenLink,
 }: StudyTaskCardProps) {
+  const { subjects } = useSubjects();
+  const linkedSubject = task.subjectId
+    ? subjects.find((subject) => subject.id === task.subjectId)
+    : undefined;
+
   return (
     <View className="flex-row items-center gap-3 rounded-[20px] border border-dev-border bg-dev-surface p-4">
       <Pressable
@@ -81,9 +87,25 @@ export function StudyTaskCard({
             </Text>
             <ChevronRight color={colors.textSecondary} size={16} />
           </View>
-          <Text className="text-xs text-dev-textSecondary">
-            {task.startTime} · {formatDuration(task.durationMinutes)}
-          </Text>
+          <View className="flex-row flex-wrap items-center gap-2">
+            <Text className="text-xs text-dev-textSecondary">
+              {task.startTime} · {formatDuration(task.durationMinutes)}
+            </Text>
+            {linkedSubject ? (
+              <View className="flex-row items-center gap-1.5 rounded-full bg-dev-secondary px-2 py-0.5">
+                <View
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: linkedSubject.color }}
+                />
+                <Text
+                  numberOfLines={1}
+                  className="max-w-[140px] text-[10px] font-semibold text-dev-textSecondary"
+                >
+                  {linkedSubject.name}
+                </Text>
+              </View>
+            ) : null}
+          </View>
           {task.description ? (
             <Text
               numberOfLines={2}
