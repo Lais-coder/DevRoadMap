@@ -6,7 +6,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  GraduationCap,
   House,
   LayoutDashboard,
   Menu,
@@ -59,7 +58,6 @@ const principalItems: NavigationItem[] = [
 
 const studyItems: NavigationItem[] = [
   { label: 'Disciplinas e conteúdos', icon: BookOpen, path: '/subjects' },
-  { label: 'Cursinho', icon: GraduationCap },
   { label: 'Revisões', icon: CalendarDays },
   { label: 'Caderno de erros', icon: BookOpen },
   { label: 'Redações', icon: BookOpen },
