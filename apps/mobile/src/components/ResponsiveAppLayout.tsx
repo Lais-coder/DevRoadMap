@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  FileText,
   House,
   LayoutDashboard,
   Menu,
@@ -39,6 +40,7 @@ type AppPath =
   | '/calendar'
   | '/week'
   | '/subjects'
+  | '/essays'
   | '/assistant'
   | '/settings';
 type SectionId = 'principal' | 'studies' | 'tracking' | 'preferences';
@@ -60,7 +62,7 @@ const studyItems: NavigationItem[] = [
   { label: 'Disciplinas e conteúdos', icon: BookOpen, path: '/subjects' },
   { label: 'Revisões', icon: CalendarDays },
   { label: 'Caderno de erros', icon: BookOpen },
-  { label: 'Redações', icon: BookOpen },
+  { label: 'Redações', icon: FileText, path: '/essays' },
   { label: 'Assistente', icon: MessageCircle, path: '/assistant' },
 ];
 
@@ -257,7 +259,10 @@ function NavigationSections({
     Record<SectionId, boolean>
   >(() => ({
     principal: true,
-    studies: pathname === '/assistant' || pathname === '/subjects',
+    studies:
+      pathname === '/assistant' ||
+      pathname === '/subjects' ||
+      pathname === '/essays',
     tracking: false,
     preferences: pathname === '/settings',
   }));
