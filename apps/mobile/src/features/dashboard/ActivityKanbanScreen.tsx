@@ -67,6 +67,8 @@ export function ActivityKanbanScreen() {
         durationMinutes: task.durationMinutes,
         description: task.description,
         studyLink: task.studyLink,
+        subjectId: task.subjectId,
+        topicId: task.topicId,
         status: task.status,
       });
       return true;
@@ -94,6 +96,8 @@ export function ActivityKanbanScreen() {
         durationMinutes: task.durationMinutes,
         description: task.description,
         studyLink: task.studyLink,
+        subjectId: task.subjectId,
+        topicId: task.topicId,
         status,
       });
       return true;

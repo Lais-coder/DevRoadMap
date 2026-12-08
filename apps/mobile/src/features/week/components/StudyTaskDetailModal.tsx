@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   CalendarDays,
   Check,
   Clock3,
@@ -16,6 +17,7 @@ import {
 } from 'react-native';
 
 import { colors } from '../../../theme/colors';
+import { useSubjects } from '../../subjects/SubjectsProvider';
 import type { StudyTask } from '../../tasks/taskTypes';
 
 interface StudyTaskDetailModalProps {
@@ -54,6 +56,14 @@ export function StudyTaskDetailModal({
   onToggle,
   onOpenLink,
 }: StudyTaskDetailModalProps) {
+  const { subjects, topics } = useSubjects();
+  const linkedSubject = task.subjectId
+    ? subjects.find((subject) => subject.id === task.subjectId)
+    : undefined;
+  const linkedTopic = task.topicId
+    ? topics.find((topic) => topic.id === task.topicId)
+    : undefined;
+
   return (
     <Modal
       visible
@@ -174,6 +184,28 @@ export function StudyTaskDetailModal({
                 <Text className="text-sm font-bold text-dev-text">
                   Informações
                 </Text>
+                {linkedSubject ? (
+                  <View className="flex-row items-start gap-3">
+                    <BookOpen
+                      color={linkedSubject.color}
+                      size={17}
+                      style={{ marginTop: 2 }}
+                    />
+                    <View className="flex-1 gap-1">
+                      <Text className="text-xs text-dev-textSecondary">
+                        Disciplina
+                      </Text>
+                      <Text className="text-sm font-semibold text-dev-text">
+                        {linkedSubject.name}
+                      </Text>
+                      {linkedTopic ? (
+                        <Text className="text-xs text-dev-textSecondary">
+                          {linkedTopic.title}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </View>
+                ) : null}
                 <View className="flex-row items-start gap-3">
                   <CalendarDays
                     color={colors.textSecondary}

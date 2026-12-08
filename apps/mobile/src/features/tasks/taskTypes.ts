@@ -6,6 +6,8 @@ export interface StudyTask {
   durationMinutes: number;
   description?: string;
   studyLink?: string;
+  subjectId?: string;
+  topicId?: string;
   status: StudyTaskStatus;
   completed: boolean;
 }

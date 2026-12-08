@@ -53,6 +53,10 @@ function isStudyTask(value: unknown): value is StoredStudyTask {
     (value.description === undefined ||
       typeof value.description === 'string') &&
     (value.studyLink === undefined || isValidStudyLink(value.studyLink)) &&
+    (value.subjectId === undefined ||
+      (typeof value.subjectId === 'string' && value.subjectId.length > 0)) &&
+    (value.topicId === undefined ||
+      (typeof value.topicId === 'string' && value.topicId.length > 0)) &&
     typeof value.completed === 'boolean' &&
     (value.status === undefined || isStudyTaskStatus(value.status))
   );

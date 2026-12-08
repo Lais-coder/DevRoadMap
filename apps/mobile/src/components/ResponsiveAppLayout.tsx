@@ -30,7 +30,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { LucideIcon } from 'lucide-react-native';
 import { colors } from '../theme/colors';
 
-type AppPath = '/' | '/kanban' | '/calendar' | '/week' | '/assistant';
+type AppPath = '/' | '/kanban' | '/calendar' | '/week' | '/subjects' | '/assistant';
 type SectionId = 'principal' | 'studies' | 'tracking' | 'preferences';
 
 interface NavigationItem {
@@ -47,7 +47,7 @@ const principalItems: NavigationItem[] = [
 ];
 
 const studyItems: NavigationItem[] = [
-  { label: 'Disciplinas e conteúdos', icon: BookOpen },
+  { label: 'Disciplinas e conteúdos', icon: BookOpen, path: '/subjects' },
   { label: 'Cursinho', icon: GraduationCap },
   { label: 'Revisões', icon: CalendarDays },
   { label: 'Caderno de erros', icon: BookOpen },
@@ -246,7 +246,7 @@ function NavigationSections({
     Record<SectionId, boolean>
   >(() => ({
     principal: true,
-    studies: pathname === '/assistant',
+    studies: pathname === '/assistant' || pathname === '/subjects',
     tracking: false,
     preferences: false,
   }));
