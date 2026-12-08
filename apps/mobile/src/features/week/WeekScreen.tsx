@@ -1,9 +1,11 @@
 import { CalendarDays, CalendarPlus, Plus, RotateCw } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -28,8 +30,26 @@ function getSelectedDateLabel(date: Date) {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
+function formatDuration(minutes: number) {
+  if (minutes <= 0) return '0 min';
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return remainder === 0 ? `${hours} h` : `${hours} h ${remainder} min`;
+}
+
 export function WeekScreen() {
-  const { colors } = useTheme();
+  const { colors, settings } = useTheme();
+  const { width } = useWindowDimensions();
+  const isCompact = width < 480;
+  const blurClass =
+    Platform.OS === 'web' && settings.backdropBlur !== 'off'
+      ? settings.backdropBlur === 'intense'
+        ? 'dev-backdrop-intense'
+        : 'dev-backdrop-soft'
+      : '';
+  const surfaceClass =
+    settings.backdropBlur !== 'off' ? 'bg-dev-surface/80' : 'bg-dev-surface';
   const {
     tasks,
     isLoading,
@@ -65,6 +85,11 @@ export function WeekScreen() {
     (total, task) => total + task.durationMinutes,
     0,
   );
+  const completedMinutes = dayTasks
+    .filter((task) => task.completed)
+    .reduce((total, task) => total + task.durationMinutes, 0);
+  const dayProgressPercent =
+    dayTasks.length > 0 ? Math.round((completedCount / dayTasks.length) * 100) : 0;
 
   function openCreateForm() {
     setEditingTask(undefined);
@@ -162,9 +187,14 @@ export function WeekScreen() {
             accessibilityLabel="Adicionar atividade"
             onPress={openCreateForm}
             disabled={isLoading || Boolean(loadError)}
-            className="h-11 w-11 items-center justify-center rounded-2xl bg-dev-primary active:opacity-80 disabled:opacity-50"
+            className="min-h-11 flex-row items-center justify-center gap-2 rounded-2xl bg-dev-primary px-4 active:opacity-80 disabled:opacity-50"
           >
-            <Plus color={colors.onPrimary} size={22} />
+            <Plus color={colors.onPrimary} size={18} />
+            {!isCompact ? (
+              <Text className="text-xs font-bold text-dev-on-primary">
+                Nova atividade
+              </Text>
+            ) : null}
           </Pressable>
         </View>
 
@@ -189,7 +219,7 @@ export function WeekScreen() {
               <WeekSelector
                 selectedDate={selectedDate}
                 tasks={tasks}
-                title="Dias da semana"
+                title="Ritmo da semana"
                 onSelectDate={setSelectedDate}
               />
 
@@ -202,7 +232,9 @@ export function WeekScreen() {
                 </Text>
               )}
 
-              <View className="gap-3 rounded-[20px] border border-dev-border bg-dev-surface p-4">
+              <View
+                className={`gap-3 rounded-[20px] border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
+              >
                 <View className="flex-row items-start justify-between gap-3">
                   <View className="flex-1 gap-1">
                     <Text className="text-[16px] font-bold text-dev-text">
@@ -220,13 +252,27 @@ export function WeekScreen() {
                     </Text>
                   </View>
                 </View>
-                <View className="h-px bg-dev-border" />
-                <Text className="text-xs text-dev-textSecondary">
-                  {totalMinutes === 0
-                    ? 'Nenhum tempo de estudo planejado'
-                    : `${totalMinutes} minutos de estudo planejados`}
-                </Text>
+
+                <View className="h-2 overflow-hidden rounded-full bg-dev-secondary">
+                  <View
+                    className="h-full rounded-full bg-dev-primary"
+                    style={{ width: `${dayProgressPercent}%` }}
+                  />
                 </View>
+
+                <View className="flex-row items-center justify-between gap-2">
+                  <Text className="text-xs text-dev-textSecondary">
+                    {totalMinutes === 0
+                      ? 'Nenhum tempo de estudo planejado'
+                      : `${formatDuration(totalMinutes)} planejados`}
+                  </Text>
+                  {completedMinutes > 0 ? (
+                    <Text className="text-xs font-semibold text-dev-primaryLight">
+                      {formatDuration(completedMinutes)} concluídos
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
             </View>
 
             <View className="gap-3 xl:min-w-0 xl:flex-1">
