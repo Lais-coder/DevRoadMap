@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronDown, X } from 'lucide-react-native';
 
 import { colors } from '../../../theme/colors';
+import { isValidStudyLink } from '../../tasks/studyLink';
 import type { NewStudyTask, StudyTask } from '../../tasks/taskTypes';
 import { getDateKey } from '../../tasks/taskTypes';
 import { WheelPicker } from './WheelPicker';
@@ -65,15 +66,6 @@ function getWeekStart(date: Date) {
   const weekStart = new Date(date);
   weekStart.setDate(date.getDate() - ((date.getDay() + 6) % 7));
   return weekStart;
-}
-
-function isValidStudyLink(value: string) {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:';
-  } catch {
-    return false;
-  }
 }
 
 function formatDuration(minutes: number) {

@@ -17,7 +17,8 @@ import {
 const MAX_VISIBLE_TASKS = 3;
 
 function TaskChip({ task, onPress }: { task: StudyTask; onPress: () => void }) {
-  const isDone = task.completed;
+  const isDone = task.status === 'done';
+  const isDoing = task.status === 'doing';
   return (
     <Pressable
       accessibilityRole="button"
@@ -28,7 +29,11 @@ function TaskChip({ task, onPress }: { task: StudyTask; onPress: () => void }) {
       <View
         className={[
           'h-2 w-2 rounded-full border',
-          isDone ? 'border-dev-success bg-dev-success' : 'border-dev-primaryLight',
+          isDone
+            ? 'border-dev-success bg-dev-success'
+            : isDoing
+              ? 'border-dev-lavender bg-dev-lavender'
+              : 'border-dev-primaryLight',
         ].join(' ')}
       />
       <Text
@@ -117,7 +122,7 @@ export function MonthGrid({
                       className={[
                         'text-[12px] font-semibold',
                         isToday
-                          ? 'text-dev-onPrimary'
+                          ? 'text-dev-on-primary'
                           : inMonth
                             ? 'text-dev-text'
                             : 'text-dev-textSecondary/60',
@@ -147,7 +152,11 @@ export function MonthGrid({
                         key={task.id}
                         className={[
                           'h-1.5 w-1.5 rounded-full',
-                          task.completed ? 'bg-dev-success' : 'bg-dev-primaryLight',
+                          task.status === 'done'
+                            ? 'bg-dev-success'
+                            : task.status === 'doing'
+                              ? 'bg-dev-lavender'
+                              : 'bg-dev-primaryLight',
                         ].join(' ')}
                       />
                     ))}
@@ -276,7 +285,7 @@ export function MiniCalendar({
                     className={[
                       'text-[10px]',
                       isToday
-                        ? 'font-bold text-dev-onPrimary'
+                        ? 'font-bold text-dev-on-primary'
                         : isSameMonth(day, month)
                           ? hasTasks
                             ? 'font-bold text-dev-text'
