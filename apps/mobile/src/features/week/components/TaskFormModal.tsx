@@ -1,8 +1,5 @@
 import { useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -12,6 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronDown, X } from 'lucide-react-native';
 
+import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import { isValidStudyLink } from '../../tasks/studyLink';
@@ -246,32 +244,88 @@ export function TaskFormModal({
     );
   }
 
-  return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      <View className="flex-1 items-center justify-center bg-black/40 px-4 py-6">
-        <Pressable
-          accessible={false}
-          onPress={onClose}
-          className="absolute inset-0"
-        />
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={{
-            flex: 1,
-            width: '100%',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <SafeAreaView
-            edges={['top', 'bottom']}
-            className="max-h-[88%] w-full max-w-[560px] rounded-[28px] border border-dev-border bg-dev-surface"
+  const pickerOverlay = activePicker ? (
+    <View className="absolute inset-0 z-20 items-center justify-center bg-black/40 px-4 py-6">
+      <Pressable
+        accessible={false}
+        onPress={() => setActivePicker(null)}
+        className="absolute inset-0"
+      />
+      <View className="w-full max-w-[360px] gap-4 rounded-[28px] border border-dev-border bg-dev-surface p-5">
+        <View className="flex-row justify-end">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Fechar seletor"
+            onPress={() => setActivePicker(null)}
+            className="h-9 w-9 items-center justify-center rounded-full bg-dev-secondary"
           >
+            <X color={colors.textSecondary} size={17} />
+          </Pressable>
+        </View>
+
+        <View className="flex-row items-center justify-center gap-3">
+          {activePicker === 'time' ? (
+            <>
+              <View>
+                <WheelPicker
+                  accessibilityLabel="Hora de início"
+                  options={START_HOURS}
+                  value={startHour}
+                  onValueChange={setStartHour}
+                />
+              </View>
+              <Text className="text-xl font-bold text-dev-text">:</Text>
+              <View>
+                <WheelPicker
+                  accessibilityLabel="Minuto de início"
+                  options={MINUTES}
+                  value={startMinute}
+                  onValueChange={setStartMinute}
+                />
+              </View>
+            </>
+          ) : (
+            <>
+              <View>
+                <WheelPicker
+                  accessibilityLabel="Horas de duração"
+                  options={DURATION_HOURS}
+                  value={durationHours}
+                  onValueChange={handleDurationHoursChange}
+                />
+              </View>
+              <Text className="text-xs font-semibold text-dev-text">h</Text>
+              <View>
+                <WheelPicker
+                  key={durationHours}
+                  accessibilityLabel="Minutos de duração"
+                  options={durationMinuteOptions}
+                  value={durationRemainder}
+                  onValueChange={(minutes) =>
+                    setDurationMinutes(durationHours * 60 + minutes)
+                  }
+                />
+              </View>
+            </>
+          )}
+        </View>
+      </View>
+    </View>
+  ) : null;
+
+  return (
+    <AnimatedModal
+      visible={visible}
+      onRequestClose={onClose}
+      backdropDisabled={isSaving}
+      variant="dialog"
+      keyboardAvoiding
+      overlay={pickerOverlay}
+    >
+      <SafeAreaView
+        edges={['top', 'bottom']}
+        className="max-h-[88%] w-full max-w-[560px] rounded-[28px] border border-dev-border bg-dev-surface"
+      >
             <ScrollView
               className="shrink"
               keyboardShouldPersistTaps="handled"
@@ -626,78 +680,6 @@ export function TaskFormModal({
               </View>
             </ScrollView>
           </SafeAreaView>
-        </KeyboardAvoidingView>
-        {activePicker && (
-          <View className="absolute inset-0 z-20 items-center justify-center bg-black/40 px-4 py-6">
-            <Pressable
-              accessible={false}
-              onPress={() => setActivePicker(null)}
-              className="absolute inset-0"
-            />
-            <View className="w-full max-w-[360px] gap-4 rounded-[28px] border border-dev-border bg-dev-surface p-5">
-              <View className="flex-row justify-end">
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Fechar seletor"
-                  onPress={() => setActivePicker(null)}
-                  className="h-9 w-9 items-center justify-center rounded-full bg-dev-secondary"
-                >
-                  <X color={colors.textSecondary} size={17} />
-                </Pressable>
-              </View>
-
-              <View className="flex-row items-center justify-center gap-3">
-                {activePicker === 'time' ? (
-                  <>
-                    <View>
-                      <WheelPicker
-                        accessibilityLabel="Hora de início"
-                        options={START_HOURS}
-                        value={startHour}
-                        onValueChange={setStartHour}
-                      />
-                    </View>
-                    <Text className="text-xl font-bold text-dev-text">:</Text>
-                    <View>
-                      <WheelPicker
-                        accessibilityLabel="Minuto de início"
-                        options={MINUTES}
-                        value={startMinute}
-                        onValueChange={setStartMinute}
-                      />
-                    </View>
-                  </>
-                ) : (
-                  <>
-                    <View>
-                      <WheelPicker
-                        accessibilityLabel="Horas de duração"
-                        options={DURATION_HOURS}
-                        value={durationHours}
-                        onValueChange={handleDurationHoursChange}
-                      />
-                    </View>
-                    <Text className="text-xs font-semibold text-dev-text">
-                      h
-                    </Text>
-                    <View>
-                      <WheelPicker
-                        key={durationHours}
-                        accessibilityLabel="Minutos de duração"
-                        options={durationMinuteOptions}
-                        value={durationRemainder}
-                        onValueChange={(minutes) =>
-                          setDurationMinutes(durationHours * 60 + minutes)
-                        }
-                      />
-                    </View>
-                  </>
-                )}
-              </View>
-            </View>
-          </View>
-        )}
-      </View>
-    </Modal>
+    </AnimatedModal>
   );
 }

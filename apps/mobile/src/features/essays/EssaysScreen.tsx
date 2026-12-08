@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FadeInView } from '../../components/FadeInView';
 import { useTheme } from '../../theme/ThemeProvider';
 import { ConfirmActionModal } from '../subjects/components/ConfirmActionModal';
 import { EssayDetailModal } from './components/EssayDetailModal';
@@ -286,8 +287,10 @@ export function EssaysScreen() {
               Carregando redações...
             </Text>
           </View>
-        ) : activeTab === 'board' ? (
-          <EssayKanbanBoard
+        ) : (
+          <FadeInView key={activeTab} offsetY={8}>
+            {activeTab === 'board' ? (
+              <EssayKanbanBoard
             essays={essays}
             onOpenEssay={(essay) => setViewingEssayId(essay.id)}
             onAddEssay={openCreateForm}
@@ -557,6 +560,8 @@ export function EssaysScreen() {
               </View>
             </View>
           </View>
+            )}
+          </FadeInView>
         )}
       </ScrollView>
 

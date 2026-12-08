@@ -18,6 +18,7 @@ import {
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { FadeInView } from '../../../components/FadeInView';
 import { useTheme } from '../../../theme/ThemeProvider';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
 import {
@@ -506,8 +507,9 @@ export function SubjectDetailPanel({
         </ScrollView>
       </View>
 
-      {activeTab === 'board' ? (
-        <SubjectKanbanBoard
+      <FadeInView key={activeTab} offsetY={8}>
+        {activeTab === 'board' ? (
+          <SubjectKanbanBoard
           subjectColor={subject.color}
           tasks={tasks}
           topics={topics}
@@ -839,6 +841,7 @@ export function SubjectDetailPanel({
           </View>
         </View>
       ) : null}
+      </FadeInView>
     </View>
   );
 }

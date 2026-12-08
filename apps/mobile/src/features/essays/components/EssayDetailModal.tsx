@@ -7,8 +7,9 @@ import {
   X,
 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 import {
   ESSAY_AREAS,
@@ -79,14 +80,8 @@ export function EssayDetailModal({
   );
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <View className="flex-1 items-center justify-center bg-black/50 px-4 py-6">
-        <Pressable
-          accessible={false}
-          onPress={onClose}
-          className="absolute inset-0"
-        />
-        <View className="max-h-[88%] w-full max-w-[1040px] overflow-hidden rounded-[26px] border border-dev-border bg-dev-surface">
+    <AnimatedModal visible onRequestClose={onClose} variant="dialog">
+      <View className="max-h-[88%] w-full max-w-[1040px] overflow-hidden rounded-[26px] border border-dev-border bg-dev-surface">
           <View className="flex-row items-center justify-between border-b border-dev-border px-5 py-3.5">
             <View className="flex-row items-center gap-2">
               <FileText color={colors.primaryLight} size={17} />
@@ -266,7 +261,6 @@ export function EssayDetailModal({
             </View>
           </ScrollView>
         </View>
-      </View>
-    </Modal>
+    </AnimatedModal>
   );
 }
