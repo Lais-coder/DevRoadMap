@@ -1,8 +1,6 @@
-import { CalendarDays, CalendarPlus, Plus, RotateCw, X } from 'lucide-react-native';
+import { CalendarDays, CalendarPlus, Plus, RotateCw } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import {
-  Linking,
-  Modal,
   Pressable,
   ScrollView,
   Text,
@@ -12,6 +10,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { WeekSelector } from '../../components/WeekSelector';
 import { colors } from '../../theme/colors';
+import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
+import { openSafeStudyLink } from '../tasks/studyLink';
 import { useTasks } from '../tasks/TasksProvider';
 import type { NewStudyTask, StudyTask } from '../tasks/taskTypes';
 import { getDateKey } from '../tasks/taskTypes';
@@ -92,9 +92,13 @@ export function WeekScreen() {
 
   async function handleOpenStudyLink(url: string) {
     try {
-      await Linking.openURL(url);
-    } catch {
-      setActionError('Não foi possível abrir o link de estudo.');
+      await openSafeStudyLink(url);
+    } catch (error) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível abrir o link de estudo.',
+      );
     }
   }
 
@@ -322,53 +326,12 @@ export function WeekScreen() {
         />
       )}
 
-      <Modal
-        visible={taskToDelete !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setTaskToDelete(null)}
-      >
-        <View className="flex-1 items-center justify-center bg-black/70 px-6">
-          <View className="w-full gap-4 rounded-[24px] border border-dev-border bg-dev-surface p-5">
-            <View className="flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-dev-text">
-                Excluir atividade?
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Fechar confirmação"
-                onPress={() => setTaskToDelete(null)}
-                className="h-9 w-9 items-center justify-center rounded-full bg-dev-secondary"
-              >
-                <X color={colors.textSecondary} size={18} />
-              </Pressable>
-            </View>
-            <Text className="text-sm leading-5 text-dev-textSecondary">
-              {`“${taskToDelete?.title ?? ''}” será removida da sua semana.`}
-            </Text>
-            <View className="flex-row gap-3">
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setTaskToDelete(null)}
-                disabled={isDeleting}
-                className="min-h-11 flex-1 items-center justify-center rounded-xl bg-dev-secondary"
-              >
-                <Text className="font-semibold text-dev-text">Cancelar</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => void handleDelete()}
-                disabled={isDeleting}
-                className="min-h-11 flex-1 items-center justify-center rounded-xl bg-dev-danger active:opacity-80"
-              >
-                <Text className="font-bold text-dev-on-danger">
-                  {isDeleting ? 'Excluindo...' : 'Excluir'}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-      </Modal>
+      <DeleteTaskModal
+        task={taskToDelete}
+        isDeleting={isDeleting}
+        onCancel={() => setTaskToDelete(null)}
+        onConfirm={() => void handleDelete()}
+      />
     </SafeAreaView>
   );
 }

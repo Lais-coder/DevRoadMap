@@ -378,7 +378,7 @@ export function ActivityKanbanBoard({
       pointerRef.current = { x, y };
       setDropTarget(findDropTarget(x, y));
 
-      const origin = rootOriginRef.current;
+      const origin = boardRectRef.current ?? rootOriginRef.current;
       pendingGhostPositionRef.current = {
         x: x - origin.x - 112,
         y: y - origin.y - 28,

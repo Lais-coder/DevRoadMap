@@ -3,7 +3,6 @@ import { Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import {
   Alert,
-  Linking,
   Pressable,
   ScrollView,
   Text,
@@ -12,6 +11,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { colors } from '../../theme/colors';
+import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
+import { openSafeStudyLink } from '../tasks/studyLink';
 import { useTasks } from '../tasks/TasksProvider';
 import type { NewStudyTask, StudyTask, StudyTaskStatus } from '../tasks/taskTypes';
 import { StudyTaskDetailModal } from '../week/components/StudyTaskDetailModal';
@@ -34,6 +35,8 @@ export function ActivityKanbanScreen() {
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [editingTask, setEditingTask] = useState<StudyTask | undefined>();
   const [viewingTaskId, setViewingTaskId] = useState<string | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<StudyTask | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const {
     tasks,
     isLoading,
@@ -110,8 +113,6 @@ export function ActivityKanbanScreen() {
     } else {
       await addTasks(updatedTasks);
     }
-    setIsFormVisible(false);
-    setEditingTask(undefined);
   }
 
   async function handleToggleTask(taskId: string) {
@@ -122,30 +123,22 @@ export function ActivityKanbanScreen() {
     }
   }
 
-  async function handleDeleteTask(taskId: string) {
+  async function handleConfirmDelete() {
+    if (!taskToDelete) return;
+    setIsDeleting(true);
     try {
-      await deleteTask(taskId);
-      setViewingTaskId(null);
+      await deleteTask(taskToDelete.id);
+      setTaskToDelete(null);
     } catch (error) {
       showTaskError(error);
+    } finally {
+      setIsDeleting(false);
     }
-  }
-
-  function confirmDeleteTask(taskId: string) {
-    setViewingTaskId(null);
-    Alert.alert('Excluir atividade?', 'Esta ação não pode ser desfeita.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Excluir',
-        style: 'destructive',
-        onPress: () => void handleDeleteTask(taskId),
-      },
-    ]);
   }
 
   async function handleOpenLink(url: string) {
     try {
-      await Linking.openURL(url);
+      await openSafeStudyLink(url);
     } catch (error) {
       showTaskError(error);
     }
@@ -215,6 +208,7 @@ export function ActivityKanbanScreen() {
 
       {isFormVisible && (
         <TaskFormModal
+          key={editingTask?.id ?? 'new-task'}
           visible={isFormVisible}
           selectedDate={selectedDate}
           task={editingTask}
@@ -230,11 +224,20 @@ export function ActivityKanbanScreen() {
           task={viewingTask}
           onClose={() => setViewingTaskId(null)}
           onEdit={() => openEditForm(viewingTask)}
-          onDelete={() => confirmDeleteTask(viewingTask.id)}
+          onDelete={() => {
+            setViewingTaskId(null);
+            setTaskToDelete(viewingTask);
+          }}
           onToggle={() => void handleToggleTask(viewingTask.id)}
           onOpenLink={(url) => void handleOpenLink(url)}
         />
       )}
+      <DeleteTaskModal
+        task={taskToDelete}
+        isDeleting={isDeleting}
+        onCancel={() => setTaskToDelete(null)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
     </SafeAreaView>
   );
 }

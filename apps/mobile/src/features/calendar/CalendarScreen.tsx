@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Linking,
   Pressable,
   ScrollView,
   Text,
@@ -13,6 +12,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '../../theme/colors';
+import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
+import { openSafeStudyLink } from '../tasks/studyLink';
 import { useTasks } from '../tasks/TasksProvider';
 import type { NewStudyTask, StudyTask } from '../tasks/taskTypes';
 import { StudyTaskDetailModal } from '../week/components/StudyTaskDetailModal';
@@ -55,6 +56,8 @@ export function CalendarScreen() {
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [editingTask, setEditingTask] = useState<StudyTask | undefined>();
   const [viewingTaskId, setViewingTaskId] = useState<string | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<StudyTask | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const {
     tasks,
@@ -107,8 +110,6 @@ export function CalendarScreen() {
     } else {
       await addTasks(updatedTasks);
     }
-    setIsFormVisible(false);
-    setEditingTask(undefined);
   }
 
   async function handleToggleTask(taskId: string) {
@@ -119,30 +120,22 @@ export function CalendarScreen() {
     }
   }
 
-  async function handleDeleteTask(taskId: string) {
+  async function handleConfirmDelete() {
+    if (!taskToDelete) return;
+    setIsDeleting(true);
     try {
-      await deleteTask(taskId);
-      setViewingTaskId(null);
+      await deleteTask(taskToDelete.id);
+      setTaskToDelete(null);
     } catch (error) {
       showTaskError(error);
+    } finally {
+      setIsDeleting(false);
     }
-  }
-
-  function confirmDeleteTask(taskId: string) {
-    setViewingTaskId(null);
-    Alert.alert('Excluir atividade?', 'Esta ação não pode ser desfeita.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Excluir',
-        style: 'destructive',
-        onPress: () => void handleDeleteTask(taskId),
-      },
-    ]);
   }
 
   async function handleOpenLink(url: string) {
     try {
-      await Linking.openURL(url);
+      await openSafeStudyLink(url);
     } catch (error) {
       showTaskError(error);
     }
@@ -263,6 +256,7 @@ export function CalendarScreen() {
 
       {isFormVisible && (
         <TaskFormModal
+          key={editingTask?.id ?? 'new-task'}
           visible={isFormVisible}
           selectedDate={selectedDate}
           task={editingTask}
@@ -278,11 +272,20 @@ export function CalendarScreen() {
           task={viewingTask}
           onClose={() => setViewingTaskId(null)}
           onEdit={() => openEditForm(viewingTask)}
-          onDelete={() => confirmDeleteTask(viewingTask.id)}
+          onDelete={() => {
+            setViewingTaskId(null);
+            setTaskToDelete(viewingTask);
+          }}
           onToggle={() => void handleToggleTask(viewingTask.id)}
           onOpenLink={(url) => void handleOpenLink(url)}
         />
       )}
+      <DeleteTaskModal
+        task={taskToDelete}
+        isDeleting={isDeleting}
+        onCancel={() => setTaskToDelete(null)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
     </SafeAreaView>
   );
 }

@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { isValidStudyLink } from './studyLink';
 import type { StudyTask, StudyTaskStatus } from './taskTypes';
 
 const STORAGE_KEY = '@devroadmap/tasks/v1';
@@ -48,9 +49,10 @@ function isStudyTask(value: unknown): value is StoredStudyTask {
     typeof value.durationMinutes === 'number' &&
     Number.isInteger(value.durationMinutes) &&
     value.durationMinutes > 0 &&
+    value.durationMinutes <= 1440 &&
     (value.description === undefined ||
       typeof value.description === 'string') &&
-    (value.studyLink === undefined || typeof value.studyLink === 'string') &&
+    (value.studyLink === undefined || isValidStudyLink(value.studyLink)) &&
     typeof value.completed === 'boolean' &&
     (value.status === undefined || isStudyTaskStatus(value.status))
   );
@@ -67,11 +69,11 @@ export async function loadStudyTasks(): Promise<StudyTask[]> {
     throw new Error('Os dados das atividades estão corrompidos.');
   }
 
-  if (!Array.isArray(parsedValue) || !parsedValue.every(isStudyTask)) {
+  if (!Array.isArray(parsedValue)) {
     throw new Error('Os dados salvos das atividades têm um formato inválido.');
   }
 
-  return parsedValue.map((task) => {
+  return parsedValue.filter(isStudyTask).map((task) => {
     const status = task.status ?? (task.completed ? 'done' : 'todo');
     return {
       ...task,
