@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { BookOpen, CalendarDays, FileText, Layers } from 'lucide-react-native';
+import { BookOpen, CalendarDays, FileText, Layers, RotateCw } from 'lucide-react-native';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useEssays } from '../../essays/EssaysProvider';
+import { useReviews } from '../../reviews/ReviewsProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import { useTasks } from '../../tasks/TasksProvider';
 
@@ -11,6 +12,7 @@ export function SystemOverviewCards() {
   const { colors, settings } = useTheme();
   const { tasks, isLoading: tasksLoading } = useTasks();
   const { subjects, topics, isLoading: subjectsLoading } = useSubjects();
+  const { reviews, isLoading: reviewsLoading } = useReviews();
   const { essays, isLoading: essaysLoading } = useEssays();
 
   const blurClass =
@@ -26,6 +28,10 @@ export function SystemOverviewCards() {
   const completedTopics = topics.filter(
     (topic) => topic.status === 'completed',
   ).length;
+  const pendingReviews = reviews.filter(
+    (review) => review.status !== 'done',
+  ).length;
+  const doneReviews = reviews.filter((review) => review.status === 'done').length;
   const resultEssays = essays.filter((essay) => essay.status === 'result').length;
 
   const cards = [
@@ -58,6 +64,18 @@ export function SystemOverviewCards() {
         : `${completedTopics} ${completedTopics === 1 ? 'concluído' : 'concluídos'}`,
       icon: Layers,
       route: '/subjects' as const,
+    },
+    {
+      key: 'reviews',
+      label: 'Revisões',
+      value: reviewsLoading ? '—' : String(reviews.length),
+      subtitle: reviewsLoading
+        ? 'Carregando...'
+        : pendingReviews > 0
+          ? `${pendingReviews} para revisar`
+          : `${doneReviews} ${doneReviews === 1 ? 'revisada' : 'revisadas'}`,
+      icon: RotateCw,
+      route: '/reviews' as const,
     },
     {
       key: 'essays',

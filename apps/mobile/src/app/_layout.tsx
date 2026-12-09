@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ErrorsProvider } from '../features/errors/ErrorsProvider';
 import { EssaysProvider } from '../features/essays/EssaysProvider';
+import { ReviewsProvider } from '../features/reviews/ReviewsProvider';
 import { SubjectsProvider } from '../features/subjects/SubjectsProvider';
 import { TasksProvider } from '../features/tasks/TasksProvider';
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
@@ -33,13 +34,15 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeProvider>
           <ErrorsProvider>
-            <EssaysProvider>
-              <SubjectsProvider>
-                <TasksProvider>
-                  <RootNavigator />
-                </TasksProvider>
-              </SubjectsProvider>
-            </EssaysProvider>
+            <ReviewsProvider>
+              <EssaysProvider>
+                <SubjectsProvider>
+                  <TasksProvider>
+                    <RootNavigator />
+                  </TasksProvider>
+                </SubjectsProvider>
+              </EssaysProvider>
+            </ReviewsProvider>
           </ErrorsProvider>
         </ThemeProvider>
       </SafeAreaProvider>

@@ -13,6 +13,7 @@ import {
   Menu,
   MessageCircle,
   Moon,
+  RotateCw,
   Route,
   Settings,
   Sun,
@@ -42,6 +43,7 @@ type AppPath =
   | '/calendar'
   | '/week'
   | '/subjects'
+  | '/reviews'
   | '/errors'
   | '/essays'
   | '/assistant'
@@ -60,6 +62,7 @@ const ROUTE_TITLES: Record<AppPath, string> = {
   '/calendar': 'Calendário',
   '/week': 'Cronograma de estudos',
   '/subjects': 'Disciplinas e conteúdos',
+  '/reviews': 'Revisões',
   '/errors': 'Caderno de erros',
   '/essays': 'Redações',
   '/assistant': 'Assistente',
@@ -75,7 +78,7 @@ const principalItems: NavigationItem[] = [
 
 const studyItems: NavigationItem[] = [
   { label: 'Disciplinas e conteúdos', icon: BookOpen, path: '/subjects' },
-  { label: 'Revisões', icon: CalendarDays },
+  { label: 'Revisões', icon: RotateCw, path: '/reviews' },
   { label: 'Caderno de erros', icon: AlertTriangle, path: '/errors' },
   { label: 'Redações', icon: FileText, path: '/essays' },
   { label: 'Assistente', icon: MessageCircle, path: '/assistant' },
@@ -280,6 +283,7 @@ function NavigationSections({
       defaultExpandedAll ||
       pathname === '/assistant' ||
       pathname === '/subjects' ||
+      pathname === '/reviews' ||
       pathname === '/errors' ||
       pathname === '/essays',
     tracking: false,
