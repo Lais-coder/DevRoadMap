@@ -1,5 +1,6 @@
 import { router, Slot, usePathname } from 'expo-router';
 import {
+  AlertTriangle,
   BookOpen,
   CalendarDays,
   CalendarRange,
@@ -41,6 +42,7 @@ type AppPath =
   | '/calendar'
   | '/week'
   | '/subjects'
+  | '/errors'
   | '/essays'
   | '/assistant'
   | '/settings';
@@ -58,6 +60,7 @@ const ROUTE_TITLES: Record<AppPath, string> = {
   '/calendar': 'Calendário',
   '/week': 'Cronograma de estudos',
   '/subjects': 'Disciplinas e conteúdos',
+  '/errors': 'Caderno de erros',
   '/essays': 'Redações',
   '/assistant': 'Assistente',
   '/settings': 'Configurações',
@@ -73,7 +76,7 @@ const principalItems: NavigationItem[] = [
 const studyItems: NavigationItem[] = [
   { label: 'Disciplinas e conteúdos', icon: BookOpen, path: '/subjects' },
   { label: 'Revisões', icon: CalendarDays },
-  { label: 'Caderno de erros', icon: BookOpen },
+  { label: 'Caderno de erros', icon: AlertTriangle, path: '/errors' },
   { label: 'Redações', icon: FileText, path: '/essays' },
   { label: 'Assistente', icon: MessageCircle, path: '/assistant' },
 ];
@@ -277,6 +280,7 @@ function NavigationSections({
       defaultExpandedAll ||
       pathname === '/assistant' ||
       pathname === '/subjects' ||
+      pathname === '/errors' ||
       pathname === '/essays',
     tracking: false,
     preferences: defaultExpandedAll || pathname === '/settings',

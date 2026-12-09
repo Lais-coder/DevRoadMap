@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ErrorsProvider } from '../features/errors/ErrorsProvider';
 import { EssaysProvider } from '../features/essays/EssaysProvider';
 import { SubjectsProvider } from '../features/subjects/SubjectsProvider';
 import { TasksProvider } from '../features/tasks/TasksProvider';
@@ -31,13 +32,15 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <EssaysProvider>
-            <SubjectsProvider>
-              <TasksProvider>
-                <RootNavigator />
-              </TasksProvider>
-            </SubjectsProvider>
-          </EssaysProvider>
+          <ErrorsProvider>
+            <EssaysProvider>
+              <SubjectsProvider>
+                <TasksProvider>
+                  <RootNavigator />
+                </TasksProvider>
+              </SubjectsProvider>
+            </EssaysProvider>
+          </ErrorsProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
