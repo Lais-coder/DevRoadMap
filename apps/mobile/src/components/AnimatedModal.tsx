@@ -14,7 +14,7 @@ interface AnimatedModalProps {
   visible: boolean;
   onRequestClose: () => void;
   backdropDisabled?: boolean;
-  variant?: 'dialog' | 'sheet';
+  variant?: 'dialog' | 'sheet' | 'drawer';
   keyboardAvoiding?: boolean;
   overlay?: React.ReactNode;
   children: React.ReactNode;
@@ -36,7 +36,7 @@ export function AnimatedModal({
     progress.setValue(0);
     const animation = Animated.timing(progress, {
       toValue: 1,
-      duration: variant === 'sheet' ? 240 : 210,
+      duration: variant === 'sheet' ? 240 : variant === 'drawer' ? 230 : 210,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: Platform.OS !== 'web',
     });
@@ -49,7 +49,20 @@ export function AnimatedModal({
   const blurClass = Platform.OS === 'web' ? 'dev-backdrop-soft' : '';
 
   const animatedStyle =
-    variant === 'sheet'
+    variant === 'drawer'
+      ? {
+          height: '100%' as const,
+          opacity: progress,
+          transform: [
+            {
+              translateX: progress.interpolate({
+                inputRange: [0, 1],
+                outputRange: [-280, 0],
+              }),
+            },
+          ],
+        }
+      : variant === 'sheet'
       ? {
           width: '100%' as const,
           opacity: progress,
@@ -98,9 +111,11 @@ export function AnimatedModal({
     >
       <View
         className={
-          variant === 'sheet'
-            ? 'flex-1 justify-end'
-            : 'flex-1 items-center justify-center px-4 py-6'
+          variant === 'drawer'
+            ? 'flex-1 flex-row justify-start'
+            : variant === 'sheet'
+              ? 'flex-1 justify-end'
+              : 'flex-1 items-center justify-center px-4 py-6'
         }
       >
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]}>

@@ -1,5 +1,5 @@
-import { ArrowRight, CalendarPlus, Check, Clock3 } from 'lucide-react-native';
-import { Pressable, Text, View } from 'react-native';
+import { ArrowRight, CalendarDays, CalendarPlus } from 'lucide-react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 
 import { useTheme } from '../../../theme/ThemeProvider';
 import type { StudyTask } from '../../tasks/taskTypes';
@@ -8,7 +8,6 @@ interface TodayTasksProps {
   selectedDate: Date;
   tasks: StudyTask[];
   isLoading: boolean;
-  onToggleTask: (id: string) => void;
   onPlanPress: () => void;
   onSchedulePress: () => void;
 }
@@ -27,12 +26,32 @@ export function TodayTasks({
   selectedDate,
   tasks,
   isLoading,
-  onToggleTask,
   onPlanPress,
   onSchedulePress,
 }: TodayTasksProps) {
-  const { colors } = useTheme();
+  const { colors, settings } = useTheme();
   const isToday = selectedDate.toDateString() === new Date().toDateString();
+  const completedCount = tasks.filter((task) => task.completed).length;
+
+  const blurClass =
+    Platform.OS === 'web' && settings.backdropBlur !== 'off'
+      ? settings.backdropBlur === 'intense'
+        ? 'dev-backdrop-intense'
+        : 'dev-backdrop-soft'
+      : '';
+  const surfaceClass =
+    settings.backdropBlur !== 'off' ? 'bg-dev-surface/80' : 'bg-dev-surface';
+
+  const summaryText =
+    tasks.length === 0
+      ? isToday
+        ? 'Nenhuma atividade programada para hoje'
+        : 'Nenhuma atividade programada para este dia'
+      : tasks.length === 1
+        ? isToday
+          ? '1 atividade programada para hoje'
+          : '1 atividade programada para este dia'
+        : `${tasks.length} atividades programadas para ${isToday ? 'hoje' : 'este dia'}`;
 
   return (
     <View className="gap-[14px]">
@@ -43,10 +62,6 @@ export function TodayTasks({
           </Text>
           <Text className="mt-[3px] text-[12px] text-dev-textSecondary">
             {isToday ? 'Seu foco para o dia' : getDateLabel(selectedDate)}
-            {' · '}
-            {isLoading
-              ? 'Carregando atividades'
-              : `${tasks.length} ${tasks.length === 1 ? 'atividade' : 'atividades'}`}
           </Text>
         </View>
         <Pressable
@@ -62,80 +77,63 @@ export function TodayTasks({
         </Pressable>
       </View>
 
-      {tasks.length > 0 ? (
-        <View className="gap-2">
-          {tasks.map((task) => (
-            <View
-              key={task.id}
-              className="flex-row items-center gap-3 rounded-2xl border border-dev-border bg-dev-surface p-3"
-            >
-              <Pressable
-                accessibilityRole="checkbox"
-                accessibilityLabel={
-                  task.completed
-                    ? `Marcar ${task.title} como não concluída`
-                    : `Marcar ${task.title} como concluída`
-                }
-                accessibilityState={{ checked: task.completed }}
-                onPress={() => onToggleTask(task.id)}
-                className={
-                  task.completed
-                    ? 'h-9 w-9 items-center justify-center rounded-xl bg-dev-primary'
-                    : 'h-9 w-9 items-center justify-center rounded-xl border border-dev-border bg-dev-secondary'
-                }
-              >
-                {task.completed ? (
-                  <Check color={colors.onPrimary} size={18} />
-                ) : (
-                  <Clock3 color={colors.primaryLight} size={18} />
-                )}
-              </Pressable>
-              <View className="min-w-0 flex-1">
-                <Text
-                  numberOfLines={1}
-                  className={
-                    task.completed
-                      ? 'font-semibold text-dev-textSecondary line-through'
-                      : 'font-semibold text-dev-text'
-                  }
-                >
-                  {task.title}
-                </Text>
-                <Text className="mt-1 text-xs text-dev-textSecondary">
-                  {task.startTime} · {task.durationMinutes} min
+      <View
+        className={`gap-4 rounded-[20px] border border-dev-border p-[18px] ${surfaceClass} ${blurClass}`}
+      >
+        {isLoading ? (
+          <Text className="text-sm text-dev-textSecondary">
+            Carregando atividades...
+          </Text>
+        ) : (
+          <>
+            <View className="flex-row items-start justify-between gap-3">
+              <View className="min-w-0 flex-1 gap-1">
+                <View className="flex-row items-baseline gap-2.5">
+                  <Text className="text-3xl font-extrabold text-dev-text">
+                    {tasks.length}
+                  </Text>
+                  {tasks.length > 0 ? (
+                    <View className="rounded-full bg-dev-secondary px-2.5 py-1">
+                      <Text className="text-[11px] font-semibold text-dev-primaryLight">
+                        {completedCount}/{tasks.length} concluídas
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+                <Text className="text-sm font-semibold text-dev-text">
+                  {summaryText}
                 </Text>
               </View>
+
+              <View className="h-11 w-11 items-center justify-center rounded-2xl bg-dev-secondary">
+                {tasks.length > 0 ? (
+                  <CalendarDays color={colors.primaryLight} size={21} />
+                ) : (
+                  <CalendarPlus color={colors.primaryLight} size={21} />
+                )}
+              </View>
             </View>
-          ))}
-        </View>
-      ) : (
-        <View className="items-center rounded-[20px] border border-dev-border bg-dev-surface px-[18px] py-[22px]">
-          <View className="mb-3 h-12 w-12 items-center justify-center rounded-2xl bg-dev-secondary">
-            <CalendarPlus color={colors.primaryLight} size={23} />
-          </View>
-          <Text className="text-[15px] font-bold text-dev-text">
-            {isLoading ? 'Carregando sua semana' : 'Seu dia está livre'}
-          </Text>
-          <Text className="mt-1.5 max-w-[250px] text-center text-xs leading-[18px] text-dev-textSecondary">
-            {isLoading
-              ? 'Buscando suas atividades salvas.'
-              : 'Planeje uma sessão de estudo e comece a construir sua rotina.'}
-          </Text>
-          {!isLoading && (
+
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Planejar estudo com o assistente"
-              onPress={onPlanPress}
-              className="mt-[17px] min-h-11 flex-row items-center justify-center gap-[9px] rounded-[14px] bg-dev-primary px-4 active:opacity-80"
+              accessibilityLabel={
+                tasks.length > 0
+                  ? 'Ver agenda'
+                  : 'Planejar estudo com o assistente'
+              }
+              onPress={tasks.length > 0 ? onSchedulePress : onPlanPress}
+              className="min-h-11 flex-row items-center justify-center gap-2 self-start rounded-[14px] bg-dev-primary px-4 active:opacity-80"
             >
               <Text className="text-xs font-bold text-dev-on-primary">
-                Planejar com o assistente
+                {tasks.length > 0
+                  ? 'Ver agenda'
+                  : 'Planejar com o assistente'}
               </Text>
-              <ArrowRight color={colors.onPrimary} size={16} />
+              <ArrowRight color={colors.onPrimary} size={15} />
             </Pressable>
-          )}
-        </View>
-      )}
+          </>
+        )}
+      </View>
     </View>
   );
 }

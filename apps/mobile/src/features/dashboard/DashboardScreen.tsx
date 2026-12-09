@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   Text,
@@ -17,6 +16,7 @@ import { useTheme } from '../../theme/ThemeProvider';
 import { useTasks } from '../tasks/TasksProvider';
 
 import { ProgressCard } from './components/ProgressCard';
+import { SystemOverviewCards } from './components/SystemOverviewCards';
 import { TodayTasks } from './components/TodayTasks';
 import { getDateKey } from '../tasks/taskTypes';
 
@@ -25,22 +25,11 @@ export function DashboardScreen() {
   const { width } = useWindowDimensions();
   const isWideTablet = width >= 1280;
   const [selectedDate, setSelectedDate] = useState(() => new Date());
-  const { tasks, isLoading, loadError, reload, toggleTask } = useTasks();
+  const { tasks, isLoading, loadError, reload } = useTasks();
   const completedCount = tasks.filter((task) => task.completed).length;
   const selectedDateTasks = tasks.filter(
     (task) => task.date === getDateKey(selectedDate),
   );
-
-  async function handleToggleTask(id: string) {
-    try {
-      await toggleTask(id);
-    } catch (error) {
-      Alert.alert(
-        'Não foi possível atualizar',
-        error instanceof Error ? error.message : 'Tente novamente.',
-      );
-    }
-  }
 
   return (
     <SafeAreaView className="flex-1 bg-transparent" edges={['top']}>
@@ -61,6 +50,7 @@ export function DashboardScreen() {
             </Text>
           </Pressable>
         )}
+        <SystemOverviewCards />
         <View className={isWideTablet ? 'flex-row items-start gap-8' : 'gap-6'}>
           <View
             className={
@@ -71,7 +61,6 @@ export function DashboardScreen() {
               selectedDate={selectedDate}
               tasks={selectedDateTasks}
               isLoading={isLoading}
-              onToggleTask={(id) => void handleToggleTask(id)}
               onPlanPress={() => router.push('/assistant')}
               onSchedulePress={() => router.push('/week')}
             />

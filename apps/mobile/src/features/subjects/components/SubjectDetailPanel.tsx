@@ -1,5 +1,4 @@
 import {
-  ArrowLeft,
   BookOpen,
   CalendarPlus,
   Check,
@@ -16,7 +15,7 @@ import {
   Trash2,
 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { FadeInView } from '../../../components/FadeInView';
 import { useTheme } from '../../../theme/ThemeProvider';
@@ -30,16 +29,35 @@ import {
 } from '../subjectTypes';
 import { SubjectKanbanBoard } from './SubjectKanbanBoard';
 
-type DetailTab = 'board' | 'topics' | 'list' | 'summary';
+type DetailTab = 'summary' | 'board' | 'topics' | 'list';
 type TopicFilter = 'all' | TopicStatus;
 type ActivityFilter = 'all' | 'pending' | 'done';
+
+const TASK_STATUS_ROWS: {
+  id: StudyTaskStatus;
+  label: string;
+  color: string;
+}[] = [
+  { id: 'todo', label: 'A fazer', color: '#94A3B8' },
+  { id: 'doing', label: 'Fazendo', color: '#3B82F6' },
+  { id: 'done', label: 'Feito', color: '#22C55E' },
+];
+
+const TOPIC_STATUS_ROWS: {
+  id: TopicStatus;
+  label: string;
+  color: string;
+}[] = [
+  { id: 'not_started', label: 'Não iniciado', color: '#94A3B8' },
+  { id: 'in_progress', label: 'Estudando', color: '#3B82F6' },
+  { id: 'completed', label: 'Concluído', color: '#22C55E' },
+  { id: 'review', label: 'Revisar', color: '#F59E0B' },
+];
 
 interface SubjectDetailPanelProps {
   subject: Subject;
   topics: Topic[];
   tasks: StudyTask[];
-  showBackButton: boolean;
-  onBack: () => void;
   onEditSubject: () => void;
   onDeleteSubject: () => void;
   onAddTopic: (parentTopic?: Topic) => void;
@@ -55,6 +73,7 @@ interface SubjectDetailPanelProps {
 }
 
 function formatDuration(minutes: number) {
+  if (minutes <= 0) return '0 min';
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
@@ -101,6 +120,8 @@ interface TopicRowProps {
   isExpanded?: boolean;
   linkedTasksCount: number;
   completedLinkedTasksCount: number;
+  surfaceClass: string;
+  blurClass: string;
   onToggleExpand?: () => void;
   onCycleStatus: () => void;
   onAddSubtopic?: () => void;
@@ -117,6 +138,8 @@ function TopicRow({
   isExpanded = false,
   linkedTasksCount,
   completedLinkedTasksCount,
+  surfaceClass,
+  blurClass,
   onToggleExpand,
   onCycleStatus,
   onAddSubtopic,
@@ -134,7 +157,7 @@ function TopicRow({
     <View
       className={[
         'gap-2.5 rounded-xl border border-dev-border p-3.5',
-        isSubtopic ? 'ml-5 bg-dev-background/80' : 'bg-dev-surface',
+        isSubtopic ? `ml-5 bg-dev-background/80` : `${surfaceClass} ${blurClass}`,
       ].join(' ')}
     >
       <View className="flex-row items-start gap-2.5">
@@ -273,8 +296,6 @@ export function SubjectDetailPanel({
   subject,
   topics,
   tasks,
-  showBackButton,
-  onBack,
   onEditSubject,
   onDeleteSubject,
   onAddTopic,
@@ -288,13 +309,22 @@ export function SubjectDetailPanel({
   onOpenTask,
   onOpenLink,
 }: SubjectDetailPanelProps) {
-  const { colors } = useTheme();
-  const [activeTab, setActiveTab] = useState<DetailTab>('board');
+  const { colors, settings } = useTheme();
+  const [activeTab, setActiveTab] = useState<DetailTab>('summary');
   const [topicFilter, setTopicFilter] = useState<TopicFilter>('all');
   const [activityFilter, setActivityFilter] = useState<ActivityFilter>('all');
   const [collapsedParents, setCollapsedParents] = useState<
     Record<string, boolean>
   >({});
+
+  const blurClass =
+    Platform.OS === 'web' && settings.backdropBlur !== 'off'
+      ? settings.backdropBlur === 'intense'
+        ? 'dev-backdrop-intense'
+        : 'dev-backdrop-soft'
+      : '';
+  const surfaceClass =
+    settings.backdropBlur !== 'off' ? 'bg-dev-surface/80' : 'bg-dev-surface';
 
   const completedTopicsCount = topics.filter(
     (topic) => topic.status === 'completed',
@@ -315,6 +345,10 @@ export function SubjectDetailPanel({
     tasks.length === 0
       ? 0
       : Math.round((completedTasksCount / tasks.length) * 100);
+  const totalMinutes = tasks.reduce(
+    (total, task) => total + task.durationMinutes,
+    0,
+  );
   const completedMinutes = tasks
     .filter((task) => task.status === 'done')
     .reduce((total, task) => total + task.durationMinutes, 0);
@@ -384,43 +418,42 @@ export function SubjectDetailPanel({
     label: string;
     icon: typeof Kanban;
   }[] = [
+    { id: 'summary', label: 'Resumo', icon: LayoutGrid },
     { id: 'board', label: `Quadro (${tasks.length})`, icon: Kanban },
     { id: 'topics', label: `Conteúdos (${topics.length})`, icon: BookOpen },
     { id: 'list', label: 'Lista', icon: List },
-    { id: 'summary', label: 'Resumo', icon: LayoutGrid },
   ];
 
   return (
     <View className="gap-4">
-      {showBackButton ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={onBack}
-          className="flex-row items-center gap-2 self-start rounded-lg bg-dev-secondary px-3 py-2 active:opacity-80"
-        >
-          <ArrowLeft color={colors.text} size={15} />
-          <Text className="text-xs font-semibold text-dev-text">
-            Todas as disciplinas
-          </Text>
-        </Pressable>
-      ) : null}
-
       {/* Cabeçalho estilo projeto do Jira */}
       <View className="gap-3">
-        <Text className="text-xs text-dev-textSecondary">Disciplinas /</Text>
+        <View className="flex-row flex-wrap items-center justify-between gap-2">
+          <Text className="text-xs text-dev-textSecondary">
+            Disciplinas / {subject.name}
+          </Text>
+          <View
+            className={`rounded-full border border-dev-border px-2.5 py-1 ${surfaceClass} ${blurClass}`}
+          >
+            <Text className="text-[11px] font-semibold text-dev-textSecondary">
+              {completedTasksCount}/{tasks.length} atividades · {topicProgress}%
+              conteúdos
+            </Text>
+          </View>
+        </View>
 
         <View className="flex-row flex-wrap items-center justify-between gap-3">
           <View className="min-w-0 flex-1 flex-row items-center gap-3">
             <View
-              className="h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+              className="h-10 w-10 shrink-0 items-center justify-center rounded-xl"
               style={{ backgroundColor: subject.color }}
             >
-              <BookOpen color={colors.onPrimary} size={18} />
+              <BookOpen color={colors.onPrimary} size={19} />
             </View>
             <View className="min-w-0 flex-1">
               <Text
                 numberOfLines={1}
-                className="text-[20px] font-bold text-dev-text"
+                className="text-[22px] font-bold text-dev-text"
               >
                 {subject.name}
               </Text>
@@ -439,7 +472,7 @@ export function SubjectDetailPanel({
             <Pressable
               accessibilityRole="button"
               onPress={() => onAddActivity('todo')}
-              className="min-h-9 flex-row items-center gap-1.5 rounded-lg bg-dev-primary px-3.5 active:opacity-80"
+              className="min-h-10 flex-row items-center gap-1.5 rounded-xl bg-dev-primary px-3.5 active:opacity-80"
             >
               <Plus color={colors.onPrimary} size={16} />
               <Text className="text-xs font-bold text-dev-on-primary">
@@ -450,7 +483,7 @@ export function SubjectDetailPanel({
               accessibilityRole="button"
               accessibilityLabel={`Editar disciplina ${subject.name}`}
               onPress={onEditSubject}
-              className="h-9 w-9 items-center justify-center rounded-lg border border-dev-border bg-dev-surface active:bg-dev-secondary"
+              className={`h-10 w-10 items-center justify-center rounded-xl border border-dev-border active:bg-dev-secondary ${surfaceClass}`}
             >
               <Pencil color={colors.textSecondary} size={15} />
             </Pressable>
@@ -458,7 +491,7 @@ export function SubjectDetailPanel({
               accessibilityRole="button"
               accessibilityLabel={`Excluir disciplina ${subject.name}`}
               onPress={onDeleteSubject}
-              className="h-9 w-9 items-center justify-center rounded-lg border border-dev-border bg-dev-surface active:bg-dev-secondary"
+              className={`h-10 w-10 items-center justify-center rounded-xl border border-dev-border active:bg-dev-secondary ${surfaceClass}`}
             >
               <Trash2 color={colors.textSecondary} size={15} />
             </Pressable>
@@ -480,7 +513,7 @@ export function SubjectDetailPanel({
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isSelected }}
                 onPress={() => setActiveTab(id)}
-                className={`flex-row items-center gap-1.5 border-b-2 px-3 py-2.5 ${
+                className={`flex-row items-center gap-1.5 border-b-2 px-3.5 py-2.5 ${
                   isSelected
                     ? 'border-dev-primaryLight'
                     : 'border-transparent'
@@ -508,339 +541,454 @@ export function SubjectDetailPanel({
       </View>
 
       <FadeInView key={activeTab} offsetY={8}>
-        {activeTab === 'board' ? (
-          <SubjectKanbanBoard
-          subjectColor={subject.color}
-          tasks={tasks}
-          topics={topics}
-          onOpenTask={onOpenTask}
-          onAddTask={(status) => onAddActivity(status)}
-          onMoveStatus={onMoveTaskStatus}
-        />
-      ) : null}
-
-      {activeTab === 'topics' ? (
-        <View className="gap-4">
-          <View className="flex-row flex-wrap items-center justify-between gap-2">
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerClassName="gap-1.5"
-            >
-              {(
-                [
-                  ['all', 'Todos'],
-                  ['not_started', 'A estudar'],
-                  ['in_progress', 'Estudando'],
-                  ['completed', 'Concluídos'],
-                  ['review', 'Revisar'],
-                ] as const
-              ).map(([value, label]) => (
-                <Pressable
-                  key={value}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: topicFilter === value }}
-                  onPress={() => setTopicFilter(value)}
-                  className={`rounded-lg border px-3 py-1.5 ${
-                    topicFilter === value
-                      ? 'border-dev-primary bg-dev-secondary'
-                      : 'border-dev-border bg-dev-surface'
-                  }`}
-                >
-                  <Text
-                    className={`text-xs font-semibold ${
-                      topicFilter === value
-                        ? 'text-dev-primaryLight'
-                        : 'text-dev-textSecondary'
-                    }`}
-                  >
-                    {label}
-                  </Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => onAddTopic()}
-              className="min-h-9 flex-row items-center gap-1.5 rounded-lg bg-dev-secondary px-3 active:opacity-80"
-            >
-              <Plus color={colors.primaryLight} size={15} />
-              <Text className="text-xs font-semibold text-dev-text">
-                Novo conteúdo
-              </Text>
-            </Pressable>
-          </View>
-
-          {visibleParentTopics.length === 0 ? (
-            <View className="items-center rounded-2xl border border-dev-border bg-dev-surface px-5 py-8">
-              <View className="mb-3 h-11 w-11 items-center justify-center rounded-xl bg-dev-secondary">
-                <BookOpen color={colors.primaryLight} size={20} />
+        {activeTab === 'summary' ? (
+          <View className="gap-5">
+            {/* 4 KPIs */}
+            <View className="flex-row flex-wrap gap-3">
+              <View
+                className={`min-w-[145px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
+              >
+                <Text className="text-xs font-semibold text-dev-textSecondary">
+                  Atividades concluídas
+                </Text>
+                <Text className="text-2xl font-extrabold text-dev-primaryLight">
+                  {taskProgress}%
+                </Text>
+                <Text className="text-[11px] text-dev-textSecondary">
+                  {completedTasksCount} de {tasks.length} feitas
+                </Text>
               </View>
-              <Text className="text-[15px] font-bold text-dev-text">
-                {topics.length === 0
-                  ? 'Nenhum conteúdo cadastrado'
-                  : 'Nenhum conteúdo neste filtro'}
-              </Text>
-              <Text className="mt-1.5 max-w-[280px] text-center text-xs leading-5 text-dev-textSecondary">
-                {topics.length === 0
-                  ? 'Cadastre os tópicos e subtópicos desta disciplina para organizar sua trilha.'
-                  : 'Tente selecionar outro filtro de andamento.'}
-              </Text>
+
+              <View
+                className={`min-w-[145px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
+              >
+                <Text className="text-xs font-semibold text-dev-textSecondary">
+                  Em andamento
+                </Text>
+                <Text className="text-2xl font-extrabold text-dev-text">
+                  {doingTasksCount}
+                </Text>
+                <Text className="text-[11px] text-dev-textSecondary">
+                  {todoTasksCount} a fazer
+                </Text>
+              </View>
+
+              <View
+                className={`min-w-[145px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
+              >
+                <Text className="text-xs font-semibold text-dev-textSecondary">
+                  Conteúdos concluídos
+                </Text>
+                <Text className="text-2xl font-extrabold text-dev-text">
+                  {completedTopicsCount}/{topics.length}
+                </Text>
+                <Text className="text-[11px] text-dev-textSecondary">
+                  {topicProgress}% da trilha
+                </Text>
+              </View>
+
+              <View
+                className={`min-w-[145px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
+              >
+                <Text className="text-xs font-semibold text-dev-textSecondary">
+                  Tempo concluído
+                </Text>
+                <Text className="text-2xl font-extrabold text-dev-primaryLight">
+                  {formatDuration(completedMinutes)}
+                </Text>
+                <Text className="text-[11px] text-dev-textSecondary">
+                  de {formatDuration(totalMinutes)} planejados
+                </Text>
+              </View>
             </View>
-          ) : (
-            <View className="gap-2.5">
-              {visibleParentTopics.map((parent) => {
-                const allSubtopics = subtopicsByParent.get(parent.id) ?? [];
-                const visibleSubtopics =
-                  topicFilter === 'all'
-                    ? allSubtopics
-                    : allSubtopics.filter(
-                        (child) => child.status === topicFilter,
-                      );
-                const isExpanded = !collapsedParents[parent.id];
-                const parentTasks = tasksByTopic.get(parent.id) ?? [];
 
-                return (
-                  <View key={parent.id} className="gap-2">
-                    <TopicRow
-                      topic={parent}
-                      subtopicsCount={allSubtopics.length}
-                      isExpanded={isExpanded}
-                      linkedTasksCount={parentTasks.length}
-                      completedLinkedTasksCount={
-                        parentTasks.filter((task) => task.status === 'done')
-                          .length
-                      }
-                      onToggleExpand={() => toggleParent(parent.id)}
-                      onCycleStatus={() => onCycleTopicStatus(parent)}
-                      onAddSubtopic={() => onAddTopic(parent)}
-                      onSchedule={() => onScheduleTopic(parent)}
-                      onEdit={() => onEditTopic(parent)}
-                      onDelete={() => onDeleteTopic(parent)}
-                      onOpenLink={onOpenLink}
-                    />
-                    {isExpanded &&
-                      visibleSubtopics.map((subtopic) => {
-                        const subTasks = tasksByTopic.get(subtopic.id) ?? [];
-                        return (
-                          <TopicRow
-                            key={subtopic.id}
-                            topic={subtopic}
-                            isSubtopic
-                            linkedTasksCount={subTasks.length}
-                            completedLinkedTasksCount={
-                              subTasks.filter((task) => task.status === 'done')
-                                .length
-                            }
-                            onCycleStatus={() => onCycleTopicStatus(subtopic)}
-                            onSchedule={() => onScheduleTopic(subtopic)}
-                            onEdit={() => onEditTopic(subtopic)}
-                            onDelete={() => onDeleteTopic(subtopic)}
-                            onOpenLink={onOpenLink}
-                          />
-                        );
-                      })}
-                  </View>
-                );
-              })}
-            </View>
-          )}
-        </View>
-      ) : null}
-
-      {activeTab === 'list' ? (
-        <View className="gap-4">
-          <View className="flex-row flex-wrap items-center justify-between gap-2">
-            <View className="flex-row gap-1.5">
-              {(
-                [
-                  ['all', 'Todas'],
-                  ['pending', 'Pendentes'],
-                  ['done', 'Concluídas'],
-                ] as const
-              ).map(([value, label]) => (
-                <Pressable
-                  key={value}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: activityFilter === value }}
-                  onPress={() => setActivityFilter(value)}
-                  className={`rounded-lg border px-3 py-1.5 ${
-                    activityFilter === value
-                      ? 'border-dev-primary bg-dev-secondary'
-                      : 'border-dev-border bg-dev-surface'
-                  }`}
-                >
-                  <Text
-                    className={`text-xs font-semibold ${
-                      activityFilter === value
-                        ? 'text-dev-primaryLight'
-                        : 'text-dev-textSecondary'
-                    }`}
-                  >
-                    {label}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-
-          {visibleTasks.length === 0 ? (
-            <View className="items-center rounded-2xl border border-dev-border bg-dev-surface px-5 py-8">
-              <Text className="text-[15px] font-bold text-dev-text">
-                Nenhuma atividade encontrada
-              </Text>
-              <Text className="mt-1 text-center text-xs text-dev-textSecondary">
-                Clique em “Criar” para adicionar uma atividade vinculada a esta
-                disciplina.
-              </Text>
-            </View>
-          ) : (
-            <View className="overflow-hidden rounded-xl border border-dev-border bg-dev-surface">
-              {visibleTasks.map((task, index) => {
-                const linkedTopic = task.topicId
-                  ? topicMap.get(task.topicId)
-                  : undefined;
-                const isDone = task.status === 'done';
-
-                return (
-                  <View
-                    key={task.id}
-                    className={`flex-row items-center gap-3 px-4 py-3 ${
-                      index < visibleTasks.length - 1
-                        ? 'border-b border-dev-border'
-                        : ''
-                    }`}
-                  >
-                    <Pressable
-                      accessibilityRole="checkbox"
-                      accessibilityLabel={
-                        isDone
-                          ? `Marcar ${task.title} como pendente`
-                          : `Marcar ${task.title} como concluída`
-                      }
-                      accessibilityState={{ checked: isDone }}
-                      onPress={() => onToggleTask(task.id)}
-                      className={
-                        isDone
-                          ? 'h-8 w-8 items-center justify-center rounded-lg bg-dev-primary'
-                          : 'h-8 w-8 items-center justify-center rounded-lg border border-dev-border bg-dev-secondary'
-                      }
-                    >
-                      {isDone ? (
-                        <Check color={colors.onPrimary} size={15} />
-                      ) : (
-                        <Clock3 color={colors.primaryLight} size={15} />
-                      )}
-                    </Pressable>
-
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => onOpenTask(task)}
-                      className="min-w-0 flex-1 flex-row flex-wrap items-center justify-between gap-2"
-                    >
-                      <View className="min-w-0 flex-1 gap-0.5">
-                        <Text
-                          numberOfLines={1}
-                          className={`text-sm font-semibold ${
-                            isDone
-                              ? 'text-dev-textSecondary line-through'
-                              : 'text-dev-text'
-                          }`}
-                        >
-                          {task.title}
-                        </Text>
-                        <Text className="text-xs text-dev-textSecondary">
-                          {formatTaskDate(task.date)} · {task.startTime} ·{' '}
-                          {formatDuration(task.durationMinutes)}
-                        </Text>
-                      </View>
-                      <View className="flex-row items-center gap-1.5">
-                        {linkedTopic ? (
-                          <View className="rounded-md bg-dev-primary/15 px-2 py-0.5">
-                            <Text
-                              numberOfLines={1}
-                              className="max-w-[140px] text-[10px] font-semibold text-dev-primaryLight"
-                            >
-                              {linkedTopic.title}
+            {/* Distribuição por status e por conteúdos */}
+            <View className="gap-4 md:flex-row">
+              <View
+                className={`flex-1 gap-3 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
+              >
+                <Text className="text-sm font-bold text-dev-text">
+                  Atividades por status
+                </Text>
+                <View className="gap-2.5">
+                  {TASK_STATUS_ROWS.map((row) => {
+                    const count =
+                      row.id === 'todo'
+                        ? todoTasksCount
+                        : row.id === 'doing'
+                          ? doingTasksCount
+                          : completedTasksCount;
+                    const pct =
+                      tasks.length > 0
+                        ? Math.round((count / tasks.length) * 100)
+                        : 0;
+                    return (
+                      <View key={row.id} className="gap-1">
+                        <View className="flex-row justify-between">
+                          <View className="flex-row items-center gap-2">
+                            <View
+                              className="h-2.5 w-2.5 rounded-full"
+                              style={{ backgroundColor: row.color }}
+                            />
+                            <Text className="text-xs font-medium text-dev-text">
+                              {row.label}
                             </Text>
                           </View>
-                        ) : null}
-                        <View className="rounded-md bg-dev-secondary px-2 py-0.5">
-                          <Text className="text-[10px] font-semibold text-dev-textSecondary">
-                            {task.status === 'done'
-                              ? 'Concluído'
-                              : task.status === 'doing'
-                                ? 'Em andamento'
-                                : 'Pendente'}
+                          <Text className="text-xs text-dev-textSecondary">
+                            {count} ({pct}%)
                           </Text>
                         </View>
+                        <View className="h-2 overflow-hidden rounded-full bg-dev-secondary">
+                          <View
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${pct}%`,
+                              backgroundColor: row.color,
+                            }}
+                          />
+                        </View>
                       </View>
-                    </Pressable>
-                  </View>
-                );
-              })}
-            </View>
-          )}
-        </View>
-      ) : null}
-
-      {activeTab === 'summary' ? (
-        <View className="gap-4">
-          <View className="gap-3 sm:flex-row">
-            <View className="flex-1 gap-2 rounded-xl border border-dev-border bg-dev-surface p-4">
-              <Text className="text-xs font-semibold text-dev-textSecondary">
-                Andamento das atividades
-              </Text>
-              <Text className="text-2xl font-extrabold text-dev-text">
-                {taskProgress}%
-              </Text>
-              <View className="h-2 overflow-hidden rounded-full bg-dev-secondary">
-                <View
-                  className="h-full rounded-full bg-dev-primary"
-                  style={{ width: `${taskProgress}%` }}
-                />
+                    );
+                  })}
+                </View>
               </View>
-              <Text className="text-xs text-dev-textSecondary">
-                {completedTasksCount} concluídas · {doingTasksCount} em
-                andamento · {todoTasksCount} pendentes
-              </Text>
-            </View>
 
-            <View className="flex-1 gap-2 rounded-xl border border-dev-border bg-dev-surface p-4">
-              <Text className="text-xs font-semibold text-dev-textSecondary">
-                Andamento dos conteúdos
-              </Text>
-              <Text className="text-2xl font-extrabold text-dev-text">
-                {topicProgress}%
-              </Text>
-              <View className="h-2 overflow-hidden rounded-full bg-dev-secondary">
-                <View
-                  className="h-full rounded-full"
-                  style={{
-                    width: `${topicProgress}%`,
-                    backgroundColor: subject.color,
-                  }}
-                />
+              <View
+                className={`flex-1 gap-3 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
+              >
+                <Text className="text-sm font-bold text-dev-text">
+                  Conteúdos por andamento
+                </Text>
+                <View className="gap-2.5">
+                  {TOPIC_STATUS_ROWS.map((row) => {
+                    const count = topics.filter(
+                      (topic) => topic.status === row.id,
+                    ).length;
+                    const pct =
+                      topics.length > 0
+                        ? Math.round((count / topics.length) * 100)
+                        : 0;
+                    return (
+                      <View key={row.id} className="gap-1">
+                        <View className="flex-row justify-between">
+                          <View className="flex-row items-center gap-2">
+                            <View
+                              className="h-2.5 w-2.5 rounded-full"
+                              style={{ backgroundColor: row.color }}
+                            />
+                            <Text className="text-xs font-medium text-dev-text">
+                              {row.label}
+                            </Text>
+                          </View>
+                          <Text className="text-xs text-dev-textSecondary">
+                            {count} ({pct}%)
+                          </Text>
+                        </View>
+                        <View className="h-2 overflow-hidden rounded-full bg-dev-secondary">
+                          <View
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${pct}%`,
+                              backgroundColor: row.color,
+                            }}
+                          />
+                        </View>
+                      </View>
+                    );
+                  })}
+                </View>
               </View>
-              <Text className="text-xs text-dev-textSecondary">
-                {completedTopicsCount} de {topics.length} conteúdos concluídos
-              </Text>
             </View>
           </View>
+        ) : null}
 
-          <View className="rounded-xl border border-dev-border bg-dev-surface p-4">
-            <Text className="text-xs font-semibold text-dev-textSecondary">
-              Tempo concluído nesta disciplina
-            </Text>
-            <Text className="mt-1 text-xl font-bold text-dev-text">
-              {completedMinutes > 0
-                ? formatDuration(completedMinutes)
-                : '0 min'}
-            </Text>
+        {activeTab === 'board' ? (
+          <SubjectKanbanBoard
+            subjectColor={subject.color}
+            tasks={tasks}
+            topics={topics}
+            onOpenTask={onOpenTask}
+            onAddTask={(status) => onAddActivity(status)}
+            onMoveStatus={onMoveTaskStatus}
+          />
+        ) : null}
+
+        {activeTab === 'topics' ? (
+          <View className="gap-4">
+            <View className="flex-row flex-wrap items-center justify-between gap-2">
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerClassName="gap-1.5"
+              >
+                {(
+                  [
+                    ['all', 'Todos'],
+                    ['not_started', 'A estudar'],
+                    ['in_progress', 'Estudando'],
+                    ['completed', 'Concluídos'],
+                    ['review', 'Revisar'],
+                  ] as const
+                ).map(([value, label]) => (
+                  <Pressable
+                    key={value}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: topicFilter === value }}
+                    onPress={() => setTopicFilter(value)}
+                    className={`rounded-lg border px-3 py-1.5 ${
+                      topicFilter === value
+                        ? 'border-dev-primary bg-dev-secondary'
+                        : 'border-dev-border bg-dev-surface/80'
+                    }`}
+                  >
+                    <Text
+                      className={`text-xs font-semibold ${
+                        topicFilter === value
+                          ? 'text-dev-primaryLight'
+                          : 'text-dev-textSecondary'
+                      }`}
+                    >
+                      {label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => onAddTopic()}
+                className="min-h-9 flex-row items-center gap-1.5 rounded-lg bg-dev-secondary px-3 active:opacity-80"
+              >
+                <Plus color={colors.primaryLight} size={15} />
+                <Text className="text-xs font-semibold text-dev-text">
+                  Novo conteúdo
+                </Text>
+              </Pressable>
+            </View>
+
+            {visibleParentTopics.length === 0 ? (
+              <View
+                className={`items-center rounded-2xl border border-dev-border px-5 py-8 ${surfaceClass} ${blurClass}`}
+              >
+                <View className="mb-3 h-11 w-11 items-center justify-center rounded-xl bg-dev-secondary">
+                  <BookOpen color={colors.primaryLight} size={20} />
+                </View>
+                <Text className="text-[15px] font-bold text-dev-text">
+                  {topics.length === 0
+                    ? 'Nenhum conteúdo cadastrado'
+                    : 'Nenhum conteúdo neste filtro'}
+                </Text>
+                <Text className="mt-1.5 max-w-[280px] text-center text-xs leading-5 text-dev-textSecondary">
+                  {topics.length === 0
+                    ? 'Cadastre os tópicos e subtópicos desta disciplina para organizar sua trilha.'
+                    : 'Tente selecionar outro filtro de andamento.'}
+                </Text>
+              </View>
+            ) : (
+              <View className="gap-2.5">
+                {visibleParentTopics.map((parent) => {
+                  const allSubtopics = subtopicsByParent.get(parent.id) ?? [];
+                  const visibleSubtopics =
+                    topicFilter === 'all'
+                      ? allSubtopics
+                      : allSubtopics.filter(
+                          (child) => child.status === topicFilter,
+                        );
+                  const isExpanded = !collapsedParents[parent.id];
+                  const parentTasks = tasksByTopic.get(parent.id) ?? [];
+
+                  return (
+                    <View key={parent.id} className="gap-2">
+                      <TopicRow
+                        topic={parent}
+                        subtopicsCount={allSubtopics.length}
+                        isExpanded={isExpanded}
+                        linkedTasksCount={parentTasks.length}
+                        completedLinkedTasksCount={
+                          parentTasks.filter((task) => task.status === 'done')
+                            .length
+                        }
+                        surfaceClass={surfaceClass}
+                        blurClass={blurClass}
+                        onToggleExpand={() => toggleParent(parent.id)}
+                        onCycleStatus={() => onCycleTopicStatus(parent)}
+                        onAddSubtopic={() => onAddTopic(parent)}
+                        onSchedule={() => onScheduleTopic(parent)}
+                        onEdit={() => onEditTopic(parent)}
+                        onDelete={() => onDeleteTopic(parent)}
+                        onOpenLink={onOpenLink}
+                      />
+                      {isExpanded &&
+                        visibleSubtopics.map((subtopic) => {
+                          const subTasks = tasksByTopic.get(subtopic.id) ?? [];
+                          return (
+                            <TopicRow
+                              key={subtopic.id}
+                              topic={subtopic}
+                              isSubtopic
+                              linkedTasksCount={subTasks.length}
+                              completedLinkedTasksCount={
+                                subTasks.filter(
+                                  (task) => task.status === 'done',
+                                ).length
+                              }
+                              surfaceClass={surfaceClass}
+                              blurClass={blurClass}
+                              onCycleStatus={() => onCycleTopicStatus(subtopic)}
+                              onSchedule={() => onScheduleTopic(subtopic)}
+                              onEdit={() => onEditTopic(subtopic)}
+                              onDelete={() => onDeleteTopic(subtopic)}
+                              onOpenLink={onOpenLink}
+                            />
+                          );
+                        })}
+                    </View>
+                  );
+                })}
+              </View>
+            )}
           </View>
-        </View>
-      ) : null}
+        ) : null}
+
+        {activeTab === 'list' ? (
+          <View className="gap-4">
+            <View className="flex-row flex-wrap items-center justify-between gap-2">
+              <View className="flex-row gap-1.5">
+                {(
+                  [
+                    ['all', 'Todas'],
+                    ['pending', 'Pendentes'],
+                    ['done', 'Concluídas'],
+                  ] as const
+                ).map(([value, label]) => (
+                  <Pressable
+                    key={value}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: activityFilter === value }}
+                    onPress={() => setActivityFilter(value)}
+                    className={`rounded-lg border px-3 py-1.5 ${
+                      activityFilter === value
+                        ? 'border-dev-primary bg-dev-secondary'
+                        : 'border-dev-border bg-dev-surface/80'
+                    }`}
+                  >
+                    <Text
+                      className={`text-xs font-semibold ${
+                        activityFilter === value
+                          ? 'text-dev-primaryLight'
+                          : 'text-dev-textSecondary'
+                      }`}
+                    >
+                      {label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+
+            {visibleTasks.length === 0 ? (
+              <View
+                className={`items-center rounded-2xl border border-dev-border px-5 py-8 ${surfaceClass} ${blurClass}`}
+              >
+                <Text className="text-[15px] font-bold text-dev-text">
+                  Nenhuma atividade encontrada
+                </Text>
+                <Text className="mt-1 text-center text-xs text-dev-textSecondary">
+                  Clique em “Criar” para adicionar uma atividade vinculada a
+                  esta disciplina.
+                </Text>
+              </View>
+            ) : (
+              <View
+                className={`overflow-hidden rounded-2xl border border-dev-border ${surfaceClass} ${blurClass}`}
+              >
+                {visibleTasks.map((task, index) => {
+                  const linkedTopic = task.topicId
+                    ? topicMap.get(task.topicId)
+                    : undefined;
+                  const isDone = task.status === 'done';
+
+                  return (
+                    <View
+                      key={task.id}
+                      className={`flex-row items-center gap-3 px-4 py-3 ${
+                        index < visibleTasks.length - 1
+                          ? 'border-b border-dev-border'
+                          : ''
+                      }`}
+                    >
+                      <Pressable
+                        accessibilityRole="checkbox"
+                        accessibilityLabel={
+                          isDone
+                            ? `Marcar ${task.title} como pendente`
+                            : `Marcar ${task.title} como concluída`
+                        }
+                        accessibilityState={{ checked: isDone }}
+                        onPress={() => onToggleTask(task.id)}
+                        className={
+                          isDone
+                            ? 'h-8 w-8 items-center justify-center rounded-lg bg-dev-primary'
+                            : 'h-8 w-8 items-center justify-center rounded-lg border border-dev-border bg-dev-secondary'
+                        }
+                      >
+                        {isDone ? (
+                          <Check color={colors.onPrimary} size={15} />
+                        ) : (
+                          <Clock3 color={colors.primaryLight} size={15} />
+                        )}
+                      </Pressable>
+
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => onOpenTask(task)}
+                        className="min-w-0 flex-1 flex-row flex-wrap items-center justify-between gap-2 active:opacity-75"
+                      >
+                        <View className="min-w-0 flex-1 gap-0.5">
+                          <Text
+                            numberOfLines={1}
+                            className={`text-sm font-semibold ${
+                              isDone
+                                ? 'text-dev-textSecondary line-through'
+                                : 'text-dev-text'
+                            }`}
+                          >
+                            {task.title}
+                          </Text>
+                          <Text className="text-xs text-dev-textSecondary">
+                            {formatTaskDate(task.date)} · {task.startTime} ·{' '}
+                            {formatDuration(task.durationMinutes)}
+                          </Text>
+                        </View>
+                        <View className="flex-row items-center gap-1.5">
+                          {linkedTopic ? (
+                            <View className="rounded-md bg-dev-primary/15 px-2 py-0.5">
+                              <Text
+                                numberOfLines={1}
+                                className="max-w-[140px] text-[10px] font-semibold text-dev-primaryLight"
+                              >
+                                {linkedTopic.title}
+                              </Text>
+                            </View>
+                          ) : null}
+                          <View className="rounded-md bg-dev-secondary px-2 py-0.5">
+                            <Text className="text-[10px] font-semibold text-dev-textSecondary">
+                              {task.status === 'done'
+                                ? 'Concluído'
+                                : task.status === 'doing'
+                                  ? 'Em andamento'
+                                  : 'Pendente'}
+                            </Text>
+                          </View>
+                        </View>
+                      </Pressable>
+                    </View>
+                  );
+                })}
+              </View>
+            )}
+          </View>
+        ) : null}
       </FadeInView>
     </View>
   );

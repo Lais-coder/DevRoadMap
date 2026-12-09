@@ -28,6 +28,7 @@ import {
   type ThemeMode,
 } from '../../theme/themeCatalog';
 import { useTheme } from '../../theme/ThemeProvider';
+import { useEssays } from '../essays/EssaysProvider';
 import { useSubjects } from '../subjects/SubjectsProvider';
 import { useTasks } from '../tasks/TasksProvider';
 import { ThemePreviewCard } from './components/ThemePreviewCard';
@@ -93,6 +94,7 @@ export function SettingsScreen() {
   } = useTheme();
   const { tasks } = useTasks();
   const { subjects, topics } = useSubjects();
+  const { essays } = useEssays();
 
   const [activeSection, setActiveSection] =
     useState<SettingsSection>('appearance');
@@ -484,6 +486,14 @@ export function SettingsScreen() {
                       </Text>
                       <Text className="mt-1 text-lg font-bold text-dev-text">
                         {topics.length}
+                      </Text>
+                    </View>
+                    <View className="min-w-[130px] flex-1 rounded-xl border border-dev-border bg-dev-background p-3">
+                      <Text className="text-[11px] text-dev-textSecondary">
+                        Redações
+                      </Text>
+                      <Text className="mt-1 text-lg font-bold text-dev-text">
+                        {essays.length}
                       </Text>
                     </View>
                   </View>
