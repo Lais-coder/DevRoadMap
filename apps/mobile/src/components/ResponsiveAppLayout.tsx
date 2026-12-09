@@ -1,5 +1,6 @@
 import { router, Slot, usePathname } from 'expo-router';
 import {
+  AlertTriangle,
   BookOpen,
   CalendarDays,
   CalendarRange,
@@ -12,6 +13,7 @@ import {
   Menu,
   MessageCircle,
   Moon,
+  RotateCw,
   Route,
   Settings,
   Sun,
@@ -41,6 +43,8 @@ type AppPath =
   | '/calendar'
   | '/week'
   | '/subjects'
+  | '/reviews'
+  | '/errors'
   | '/essays'
   | '/assistant'
   | '/settings';
@@ -52,6 +56,19 @@ interface NavigationItem {
   path?: AppPath;
 }
 
+const ROUTE_TITLES: Record<AppPath, string> = {
+  '/': 'Visão geral',
+  '/kanban': 'Quadro de atividades',
+  '/calendar': 'Calendário',
+  '/week': 'Cronograma de estudos',
+  '/subjects': 'Disciplinas e conteúdos',
+  '/reviews': 'Revisões',
+  '/errors': 'Caderno de erros',
+  '/essays': 'Redações',
+  '/assistant': 'Assistente',
+  '/settings': 'Configurações',
+};
+
 const principalItems: NavigationItem[] = [
   { label: 'Visão geral', icon: House, path: '/' },
   { label: 'Quadro de atividades', icon: LayoutDashboard, path: '/kanban' },
@@ -61,8 +78,8 @@ const principalItems: NavigationItem[] = [
 
 const studyItems: NavigationItem[] = [
   { label: 'Disciplinas e conteúdos', icon: BookOpen, path: '/subjects' },
-  { label: 'Revisões', icon: CalendarDays },
-  { label: 'Caderno de erros', icon: BookOpen },
+  { label: 'Revisões', icon: RotateCw, path: '/reviews' },
+  { label: 'Caderno de erros', icon: AlertTriangle, path: '/errors' },
   { label: 'Redações', icon: FileText, path: '/essays' },
   { label: 'Assistente', icon: MessageCircle, path: '/assistant' },
 ];
@@ -250,10 +267,12 @@ function SidebarSection({
 function NavigationSections({
   pathname,
   collapsed = false,
+  defaultExpandedAll = false,
   onNavigate,
 }: {
   pathname: string;
   collapsed?: boolean;
+  defaultExpandedAll?: boolean;
   onNavigate?: () => void;
 }) {
   const [expandedSections, setExpandedSections] = useState<
@@ -261,11 +280,14 @@ function NavigationSections({
   >(() => ({
     principal: true,
     studies:
+      defaultExpandedAll ||
       pathname === '/assistant' ||
       pathname === '/subjects' ||
+      pathname === '/reviews' ||
+      pathname === '/errors' ||
       pathname === '/essays',
     tracking: false,
-    preferences: pathname === '/settings',
+    preferences: defaultExpandedAll || pathname === '/settings',
   }));
 
   function toggleSection(id: SectionId) {
@@ -423,82 +445,75 @@ function TabletSidebar({
   );
 }
 
-const mobileItems: NavigationItem[] = [
-  { label: 'Visão geral', icon: House, path: '/' },
-  { label: 'Cronograma', icon: CalendarDays, path: '/week' },
-  { label: 'Assistente', icon: MessageCircle, path: '/assistant' },
-];
-
-function MobileTabBar({
+function MobileHeader({
   pathname,
-  onMorePress,
+  onMenuPress,
 }: {
   pathname: string;
-  onMorePress: () => void;
+  onMenuPress: () => void;
 }) {
-  const { colors, settings } = useTheme();
+  const { colors, effectiveMode, settings, toggleLightDark } = useTheme();
   const blurClass =
     Platform.OS === 'web' && settings.backdropBlur !== 'off'
       ? settings.backdropBlur === 'intense'
         ? 'dev-backdrop-intense'
         : 'dev-backdrop-soft'
       : '';
-  const bgClass =
-    settings.backdropBlur !== 'off'
-      ? 'bg-dev-surface/80'
-      : 'bg-dev-background';
+  const surfaceClass =
+    settings.backdropBlur !== 'off' ? 'bg-dev-surface/80' : 'bg-dev-surface';
+  const currentTitle =
+    ROUTE_TITLES[pathname as AppPath] ?? 'DevRoadmap';
 
   return (
     <SafeAreaView
-      edges={['bottom']}
-      className={`border-t border-dev-border ${bgClass} ${blurClass}`}
+      edges={['top']}
+      className={`border-b border-dev-border ${surfaceClass} ${blurClass}`}
     >
-      <View className="h-[58px] flex-row items-center justify-around px-2 pt-1">
-        {mobileItems.map((item) => {
-          const Icon = item.icon;
-          const isSelected = item.path === pathname;
-
-          return (
-            <Pressable
-              key={item.path}
-              accessibilityRole="button"
-              accessibilityLabel={item.label}
-              accessibilityState={{ selected: isSelected }}
-              onPress={() => {
-                if (item.path && item.path !== pathname) {
-                  router.replace(item.path);
-                }
-              }}
-              className="h-full min-w-[64px] flex-1 items-center justify-center gap-1 active:opacity-75"
-            >
-              <Icon
-                color={
-                  isSelected ? colors.primaryLight : colors.textSecondary
-                }
-                size={23}
-              />
-              <Text
-                numberOfLines={1}
-                className={[
-                  'text-[10px]',
-                  isSelected
-                    ? 'font-semibold text-dev-primaryLight'
-                    : 'text-dev-textSecondary',
-                ].join(' ')}
-              >
-                {item.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+      <View className="h-[56px] flex-row items-center justify-between gap-3 px-4">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Mais opções de navegação"
-          onPress={onMorePress}
-          className="h-full min-w-[64px] flex-1 items-center justify-center gap-1 active:opacity-75"
+          accessibilityLabel="Abrir menu de navegação"
+          onPress={onMenuPress}
+          className="h-10 w-10 items-center justify-center rounded-xl bg-dev-secondary active:opacity-75"
         >
-          <Menu color={colors.textSecondary} size={23} />
-          <Text className="text-[10px] text-dev-textSecondary">Mais</Text>
+          <Menu color={colors.text} size={20} />
+        </Pressable>
+
+        <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+          <View className="h-8 w-8 items-center justify-center rounded-lg bg-dev-secondary">
+            <Route color={colors.primaryLight} size={17} />
+          </View>
+          <View className="min-w-0 flex-1">
+            <Text
+              numberOfLines={1}
+              className="text-sm font-extrabold text-dev-text"
+            >
+              Dev<Text className="text-dev-primaryLight">Roadmap</Text>
+            </Text>
+            <Text
+              numberOfLines={1}
+              className="text-[11px] text-dev-textSecondary"
+            >
+              {currentTitle}
+            </Text>
+          </View>
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            effectiveMode === 'dark'
+              ? 'Alternar para modo claro'
+              : 'Alternar para modo escuro'
+          }
+          onPress={() => void toggleLightDark()}
+          className="h-10 w-10 items-center justify-center rounded-xl bg-dev-secondary active:opacity-75"
+        >
+          {effectiveMode === 'dark' ? (
+            <Sun color={colors.primaryLight} size={18} />
+          ) : (
+            <Moon color={colors.primaryLight} size={18} />
+          )}
         </Pressable>
       </View>
     </SafeAreaView>
@@ -518,66 +533,72 @@ function MobileNavigationMenu({
   return (
     <AnimatedModal
       visible={visible}
-      variant="sheet"
+      variant="drawer"
       onRequestClose={onClose}
     >
       <SafeAreaView
         accessibilityViewIsModal
-        className="max-h-[90%] rounded-t-[28px] border border-dev-border bg-dev-surface"
+        className="h-full w-[285px] max-w-[85%] border-r border-dev-border bg-dev-surface"
         edges={['top', 'bottom']}
       >
-          <View className="flex-row items-center justify-between border-b border-dev-border px-5 py-4">
-            <View className="flex-1">
-              <Text className="text-lg font-bold text-dev-text">
-                Meu espaço de estudos
-              </Text>
-              <Text className="mt-1 text-xs text-dev-textSecondary">
-                Acesse seus módulos
-              </Text>
+        <View className="flex-row items-center justify-between gap-2 border-b border-dev-border px-4 py-4">
+          <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+            <View className="h-9 w-9 items-center justify-center rounded-xl bg-dev-secondary">
+              <Route color={colors.primaryLight} size={19} />
             </View>
-            <View className="flex-row items-center gap-2">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  effectiveMode === 'dark'
-                    ? 'Alternar para modo claro'
-                    : 'Alternar para modo escuro'
-                }
-                onPress={() => void toggleLightDark()}
-                className="h-10 w-10 items-center justify-center rounded-full bg-dev-secondary"
-              >
-                {effectiveMode === 'dark' ? (
-                  <Sun color={colors.primaryLight} size={18} />
-                ) : (
-                  <Moon color={colors.primaryLight} size={18} />
-                )}
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Fechar menu"
-                onPress={onClose}
-                className="h-10 w-10 items-center justify-center rounded-full bg-dev-secondary"
-              >
-                <X color={colors.textSecondary} size={19} />
-              </Pressable>
+            <View className="min-w-0 flex-1">
+              <Text className="text-[16px] font-extrabold text-dev-text">
+                Dev<Text className="text-dev-primaryLight">Roadmap</Text>
+              </Text>
+              <Text className="mt-0.5 text-[8px] font-semibold tracking-[1.2px] text-dev-textSecondary">
+                PLANEJE · ESTUDE · EVOLUA
+              </Text>
             </View>
           </View>
-          <ScrollView
-            contentContainerClassName="gap-2 px-3 py-4"
-            showsVerticalScrollIndicator={false}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Fechar menu"
+            onPress={onClose}
+            className="h-9 w-9 items-center justify-center rounded-xl bg-dev-secondary active:opacity-75"
           >
-            <NavigationSections
-              key={pathname}
-              pathname={pathname}
-              onNavigate={onClose}
-            />
-          </ScrollView>
-          <View className="border-t border-dev-border px-5 py-4">
-            <Text className="text-[10px] text-dev-textSecondary">
-              Os itens “Em breve” serão liberados em próximas etapas.
-            </Text>
-          </View>
-        </SafeAreaView>
+            <X color={colors.textSecondary} size={18} />
+          </Pressable>
+        </View>
+
+        <ScrollView
+          contentContainerClassName="gap-2 px-3 py-4"
+          showsVerticalScrollIndicator={false}
+        >
+          <NavigationSections
+            key={pathname}
+            pathname={pathname}
+            defaultExpandedAll
+            onNavigate={onClose}
+          />
+        </ScrollView>
+
+        <View className="flex-row items-center justify-between gap-2 border-t border-dev-border px-4 py-3.5">
+          <Text className="flex-1 text-[10px] text-dev-textSecondary">
+            Os itens “Em breve” serão liberados em próximas etapas.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              effectiveMode === 'dark'
+                ? 'Alternar para modo claro'
+                : 'Alternar para modo escuro'
+            }
+            onPress={() => void toggleLightDark()}
+            className="h-9 w-9 items-center justify-center rounded-xl bg-dev-secondary active:opacity-75"
+          >
+            {effectiveMode === 'dark' ? (
+              <Sun color={colors.primaryLight} size={17} />
+            ) : (
+              <Moon color={colors.primaryLight} size={17} />
+            )}
+          </Pressable>
+        </View>
+      </SafeAreaView>
     </AnimatedModal>
   );
 }
@@ -603,15 +624,15 @@ export function ResponsiveAppLayout() {
         />
       )}
       <View className="min-w-0 flex-1">
+        {!isTablet && (
+          <MobileHeader
+            pathname={pathname}
+            onMenuPress={() => setIsMobileMenuVisible(true)}
+          />
+        )}
         <FadeInView key={pathname} fill offsetY={8}>
           <Slot />
         </FadeInView>
-        {!isTablet && (
-          <MobileTabBar
-            pathname={pathname}
-            onMorePress={() => setIsMobileMenuVisible(true)}
-          />
-        )}
       </View>
       {!isTablet && (
         <MobileNavigationMenu

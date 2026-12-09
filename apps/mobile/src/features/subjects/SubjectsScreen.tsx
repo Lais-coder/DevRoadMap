@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -12,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FadeInView } from '../../components/FadeInView';
 import { useTheme } from '../../theme/ThemeProvider';
 import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
 import { openSafeStudyLink } from '../tasks/studyLink';
@@ -53,9 +55,20 @@ interface TaskFormPrefill {
 }
 
 export function SubjectsScreen() {
-  const { colors } = useTheme();
+  const { colors, settings } = useTheme();
   const { width } = useWindowDimensions();
-  const isWide = width >= 1024;
+  const isUltraWide = width >= 1360;
+
+  const blurClass =
+    Platform.OS === 'web' && settings.backdropBlur !== 'off'
+      ? settings.backdropBlur === 'intense'
+        ? 'dev-backdrop-intense'
+        : 'dev-backdrop-soft'
+      : '';
+  const sidebarSurfaceClass =
+    settings.backdropBlur !== 'off' ? 'bg-dev-surface/65' : 'bg-dev-surface';
+  const cardSurfaceClass =
+    settings.backdropBlur !== 'off' ? 'bg-dev-surface/80' : 'bg-dev-surface';
 
   const {
     subjects,
@@ -117,8 +130,8 @@ export function SubjectsScreen() {
       const found = subjects.find((subject) => subject.id === selectedSubjectId);
       if (found) return found;
     }
-    return isWide ? (subjects[0] ?? null) : null;
-  }, [isWide, selectedSubjectId, subjects]);
+    return subjects[0] ?? null;
+  }, [selectedSubjectId, subjects]);
 
   const topicsBySubject = useMemo(() => {
     const map = new Map<string, Topic[]>();
@@ -305,8 +318,32 @@ export function SubjectsScreen() {
     setTaskFormVisible(true);
   }
 
-  const showListPanel = isWide || !activeSubject;
-  const showDetailPanel = isWide || Boolean(activeSubject);
+  const emptyStateCard = (
+    <View
+      className={`items-center rounded-2xl border border-dev-border px-6 py-12 ${cardSurfaceClass} ${blurClass}`}
+    >
+      <View className="mb-3 h-12 w-12 items-center justify-center rounded-2xl bg-dev-secondary">
+        <BookOpen color={colors.primaryLight} size={24} />
+      </View>
+      <Text className="text-base font-bold text-dev-text">
+        Nenhuma disciplina cadastrada
+      </Text>
+      <Text className="mt-1.5 max-w-[300px] text-center text-xs leading-5 text-dev-textSecondary">
+        Crie sua primeira disciplina para organizar o quadro de atividades,
+        acompanhar conteúdos e ver o resumo de andamento.
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={openCreateSubject}
+        className="mt-4 min-h-10 flex-row items-center gap-1.5 rounded-xl bg-dev-primary px-4 active:opacity-80"
+      >
+        <Plus color={colors.onPrimary} size={16} />
+        <Text className="text-xs font-bold text-dev-on-primary">
+          Criar primeira disciplina
+        </Text>
+      </Pressable>
+    </View>
+  );
 
   return (
     <SafeAreaView className="flex-1 bg-transparent" edges={['top']}>
@@ -334,22 +371,14 @@ export function SubjectsScreen() {
           </Text>
         </View>
       ) : (
-        <View className={isWide ? 'flex-1 flex-row' : 'flex-1'}>
-          {/* Painel lateral de Espaços (Disciplinas) estilo Jira */}
-          {showListPanel ? (
+        <View className={isUltraWide ? 'flex-1 flex-row' : 'flex-1'}>
+          {/* Painel lateral de Disciplinas apenas em telas ultrawide (>= 1360px) */}
+          {isUltraWide ? (
             <View
-              className={
-                isWide
-                  ? 'w-[250px] shrink-0 border-r border-dev-border bg-dev-surface/50'
-                  : 'flex-1'
-              }
+              className={`w-[230px] shrink-0 border-r border-dev-border ${sidebarSurfaceClass} ${blurClass}`}
             >
               <ScrollView
-                contentContainerClassName={
-                  isWide
-                    ? 'gap-3 px-3 py-4 pb-8'
-                    : 'gap-3 px-5 py-5 pb-[92px]'
-                }
+                contentContainerClassName="gap-3 px-3 py-5 pb-8"
                 showsVerticalScrollIndicator={false}
               >
                 <View className="flex-row items-center justify-between px-1">
@@ -367,13 +396,13 @@ export function SubjectsScreen() {
                 </View>
 
                 {subjects.length > 0 ? (
-                  <View className="flex-row items-center gap-2 rounded-lg border border-dev-border bg-dev-background px-2.5">
+                  <View className="flex-row items-center gap-2 rounded-lg border border-dev-border bg-dev-background/80 px-2.5">
                     <Search color={colors.textSecondary} size={14} />
                     <TextInput
                       accessibilityLabel="Buscar disciplina"
                       value={searchQuery}
                       onChangeText={setSearchQuery}
-                      placeholder="Filtrar disciplinas..."
+                      placeholder="Filtrar..."
                       placeholderTextColor={colors.textSecondary}
                       className="min-h-9 flex-1 text-xs text-dev-text"
                     />
@@ -381,33 +410,137 @@ export function SubjectsScreen() {
                 ) : null}
 
                 {filteredSubjects.length === 0 ? (
-                  <View className="items-center rounded-xl border border-dev-border bg-dev-surface px-4 py-6">
-                    <BookOpen color={colors.primaryLight} size={22} />
-                    <Text className="mt-2 text-center text-sm font-bold text-dev-text">
-                      {subjects.length === 0
-                        ? 'Sem disciplinas'
-                        : 'Nada encontrado'}
-                    </Text>
-                    <Text className="mt-1 text-center text-xs text-dev-textSecondary">
-                      {subjects.length === 0
-                        ? 'Crie sua primeira disciplina para organizar o quadro de atividades.'
-                        : 'Tente outro termo na busca.'}
-                    </Text>
-                    {subjects.length === 0 ? (
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={openCreateSubject}
-                        className="mt-3 min-h-9 flex-row items-center gap-1.5 rounded-lg bg-dev-primary px-3.5 active:opacity-80"
-                      >
-                        <Plus color={colors.onPrimary} size={15} />
-                        <Text className="text-xs font-bold text-dev-on-primary">
-                          Nova disciplina
-                        </Text>
-                      </Pressable>
-                    ) : null}
-                  </View>
+                  <Text className="px-1 py-4 text-center text-xs text-dev-textSecondary">
+                    {subjects.length === 0
+                      ? 'Sem disciplinas'
+                      : 'Nenhuma encontrada'}
+                  </Text>
                 ) : (
-                  <View className="gap-1">
+                  <View className="gap-1.5">
+                    {filteredSubjects.map((subject) => {
+                      const subjectTasks = tasksBySubject.get(subject.id) ?? [];
+                      const subjectTopics =
+                        topicsBySubject.get(subject.id) ?? [];
+                      const doneTasks = subjectTasks.filter(
+                        (task) => task.status === 'done',
+                      ).length;
+                      const doneTopics = subjectTopics.filter(
+                        (topic) => topic.status === 'completed',
+                      ).length;
+                      const progress =
+                        subjectTopics.length > 0
+                          ? Math.round(
+                              (doneTopics / subjectTopics.length) * 100,
+                            )
+                          : subjectTasks.length > 0
+                            ? Math.round((doneTasks / subjectTasks.length) * 100)
+                            : 0;
+                      const isSelected = activeSubject?.id === subject.id;
+
+                      return (
+                        <Pressable
+                          key={subject.id}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: isSelected }}
+                          onPress={() => setSelectedSubjectId(subject.id)}
+                          className={[
+                            'gap-2 rounded-xl border p-2.5 active:opacity-80',
+                            isSelected
+                              ? 'border-dev-primary/60 bg-dev-primary/15'
+                              : 'border-transparent bg-transparent',
+                          ].join(' ')}
+                        >
+                          <View className="flex-row items-center gap-2.5">
+                            <View
+                              className="h-6 w-6 shrink-0 items-center justify-center rounded-md"
+                              style={{ backgroundColor: subject.color }}
+                            >
+                              <BookOpen color={colors.onPrimary} size={13} />
+                            </View>
+                            <View className="min-w-0 flex-1">
+                              <Text
+                                numberOfLines={1}
+                                className={`text-[13px] ${
+                                  isSelected
+                                    ? 'font-bold text-dev-primaryLight'
+                                    : 'font-medium text-dev-text'
+                                }`}
+                              >
+                                {subject.name}
+                              </Text>
+                              <Text className="text-[10px] text-dev-textSecondary">
+                                {doneTasks}/{subjectTasks.length} ativ. ·{' '}
+                                {doneTopics}/{subjectTopics.length} tópicos
+                              </Text>
+                            </View>
+                          </View>
+                          <View className="h-1 overflow-hidden rounded-full bg-dev-secondary">
+                            <View
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${progress}%`,
+                                backgroundColor: subject.color,
+                              }}
+                            />
+                          </View>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                )}
+              </ScrollView>
+            </View>
+          ) : null}
+
+          {/* Área principal */}
+          <ScrollView
+            className="min-w-0 flex-1"
+            contentContainerClassName="gap-5 px-5 py-5 pb-[92px] md:mx-auto md:w-full md:max-w-[1360px] md:px-8 md:py-7"
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Faixa superior de seleção de disciplinas em notebooks/tablets/celulares */}
+            {!isUltraWide ? (
+              <View className="gap-3">
+                <View className="flex-row flex-wrap items-center justify-between gap-2">
+                  <Text className="text-[11px] font-bold tracking-[1px] text-dev-textSecondary">
+                    DISCIPLINAS ({subjects.length})
+                  </Text>
+
+                  <View className="flex-row items-center gap-2">
+                    {subjects.length > 4 ? (
+                      <View className="w-[160px] flex-row items-center gap-1.5 rounded-xl border border-dev-border bg-dev-surface/80 px-2.5">
+                        <Search color={colors.textSecondary} size={13} />
+                        <TextInput
+                          accessibilityLabel="Buscar disciplina"
+                          value={searchQuery}
+                          onChangeText={setSearchQuery}
+                          placeholder="Filtrar..."
+                          placeholderTextColor={colors.textSecondary}
+                          className="min-h-9 flex-1 text-xs text-dev-text"
+                        />
+                      </View>
+                    ) : null}
+
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Nova disciplina"
+                      onPress={openCreateSubject}
+                      className="min-h-9 flex-row items-center gap-1.5 rounded-xl bg-dev-primary px-3 active:opacity-80"
+                    >
+                      <Plus color={colors.onPrimary} size={15} />
+                      <Text className="text-xs font-bold text-dev-on-primary">
+                        Nova disciplina
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+
+                {filteredSubjects.length > 0 ? (
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerClassName="gap-2"
+                  >
                     {filteredSubjects.map((subject) => {
                       const subjectTasks = tasksBySubject.get(subject.id) ?? [];
                       const doneTasks = subjectTasks.filter(
@@ -422,55 +555,52 @@ export function SubjectsScreen() {
                           accessibilityState={{ selected: isSelected }}
                           onPress={() => setSelectedSubjectId(subject.id)}
                           className={[
-                            'flex-row items-center gap-2.5 rounded-lg px-2.5 py-2.5 active:opacity-80',
+                            'min-h-11 flex-row items-center gap-2.5 rounded-xl border px-3 py-2 active:opacity-80',
                             isSelected
-                              ? 'bg-dev-primary/20'
-                              : 'bg-transparent',
+                              ? 'border-dev-primary bg-dev-primary/15'
+                              : `border-dev-border ${cardSurfaceClass}`,
+                            blurClass,
                           ].join(' ')}
                         >
                           <View
-                            className="h-6 w-6 shrink-0 items-center justify-center rounded-md"
+                            className="h-6 w-6 items-center justify-center rounded-md"
                             style={{ backgroundColor: subject.color }}
                           >
                             <BookOpen color={colors.onPrimary} size={13} />
                           </View>
-                          <View className="min-w-0 flex-1">
-                            <Text
-                              numberOfLines={1}
-                              className={`text-[13px] ${isSelected
-                                  ? 'font-bold text-dev-primaryLight'
-                                  : 'font-medium text-dev-text'
-                                }`}
-                            >
-                              {subject.name}
-                            </Text>
-                            <Text className="text-[10px] text-dev-textSecondary">
-                              {doneTasks}/{subjectTasks.length} feitas
+                          <Text
+                            numberOfLines={1}
+                            className={`text-xs ${
+                              isSelected
+                                ? 'font-bold text-dev-primaryLight'
+                                : 'font-semibold text-dev-text'
+                            }`}
+                          >
+                            {subject.name}
+                          </Text>
+                          <View className="rounded-md bg-dev-secondary px-1.5 py-0.5">
+                            <Text className="text-[10px] font-semibold text-dev-textSecondary">
+                              {doneTasks}/{subjectTasks.length}
                             </Text>
                           </View>
                         </Pressable>
                       );
                     })}
-                  </View>
-                )}
-              </ScrollView>
-            </View>
-          ) : null}
+                  </ScrollView>
+                ) : subjects.length > 0 ? (
+                  <Text className="text-xs text-dev-textSecondary">
+                    Nenhuma disciplina encontrada para “{searchQuery}”.
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
 
-          {/* Área principal do espaço selecionado (Quadro / Conteúdos / Lista / Resumo) */}
-          {showDetailPanel ? (
-            <ScrollView
-              className="min-w-0 flex-1"
-              contentContainerClassName="px-5 py-5 pb-[92px] md:px-7 md:py-6"
-              showsVerticalScrollIndicator={false}
-            >
-              {activeSubject ? (
+            {activeSubject ? (
+              <FadeInView key={activeSubject.id} offsetY={6}>
                 <SubjectDetailPanel
                   subject={activeSubject}
                   topics={topicsBySubject.get(activeSubject.id) ?? []}
                   tasks={tasksBySubject.get(activeSubject.id) ?? []}
-                  showBackButton={!isWide}
-                  onBack={() => setSelectedSubjectId(null)}
                   onEditSubject={() => openEditSubject(activeSubject)}
                   onDeleteSubject={() => setSubjectToDelete(activeSubject)}
                   onAddTopic={openCreateTopic}
@@ -492,20 +622,11 @@ export function SubjectsScreen() {
                   onOpenTask={(task) => setViewingTaskId(task.id)}
                   onOpenLink={(url) => void handleOpenLink(url)}
                 />
-              ) : (
-                <View className="items-center rounded-2xl border border-dev-border bg-dev-surface px-6 py-12">
-                  <BookOpen color={colors.textSecondary} size={28} />
-                  <Text className="mt-3 text-base font-bold text-dev-text">
-                    Selecione uma disciplina
-                  </Text>
-                  <Text className="mt-1 max-w-[300px] text-center text-xs leading-5 text-dev-textSecondary">
-                    Escolha uma disciplina à esquerda ou crie uma nova para ver
-                    o quadro de atividades e os conteúdos dela.
-                  </Text>
-                </View>
-              )}
-            </ScrollView>
-          ) : null}
+              </FadeInView>
+            ) : (
+              emptyStateCard
+            )}
+          </ScrollView>
         </View>
       )}
 
