@@ -4,7 +4,6 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { CurrentUser, type AuthenticatedUser } from './current-user.decorator';
 import { LoginDto } from './dto/login.dto';
-import { RegisterDto } from './dto/register.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
 @ApiTags('Auth')
@@ -12,14 +11,12 @@ import { JwtAuthGuard } from './jwt-auth.guard';
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Post('register')
-  @ApiOperation({ summary: 'Cria uma nova conta de usuário' })
-  register(@Body() dto: RegisterDto) {
-    return this.authService.register(dto);
-  }
-
   @Post('login')
-  @ApiOperation({ summary: 'Autentica o usuário e retorna um token JWT' })
+  @ApiOperation({
+    summary: 'Autentica o usuário e retorna um token JWT',
+    description:
+      'Não há cadastro público: as contas são criadas pelo administrador.',
+  })
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }
