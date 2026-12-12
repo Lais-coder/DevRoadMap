@@ -9,13 +9,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiQuery,
-  ApiTags,
-} from '@nestjs/swagger';
-import { StudyTaskStatus } from '@prisma/client';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import {
   CurrentUser,
@@ -23,6 +17,7 @@ import {
 } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateTaskDto } from './dto/create-task.dto';
+import { ListTasksQueryDto } from './dto/list-tasks-query.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { TasksService } from './tasks.service';
 
@@ -35,16 +30,11 @@ export class TasksController {
 
   @Get()
   @ApiOperation({ summary: 'Lista as atividades do usuário' })
-  @ApiQuery({ name: 'date', required: false })
-  @ApiQuery({ name: 'subjectId', required: false })
-  @ApiQuery({ name: 'status', required: false, enum: StudyTaskStatus })
   findAll(
     @CurrentUser() user: AuthenticatedUser,
-    @Query('date') date?: string,
-    @Query('subjectId') subjectId?: string,
-    @Query('status') status?: StudyTaskStatus,
+    @Query() query: ListTasksQueryDto,
   ) {
-    return this.tasksService.findAll(user.id, { date, subjectId, status });
+    return this.tasksService.findAll(user.id, query);
   }
 
   @Post()
