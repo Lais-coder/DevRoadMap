@@ -16,6 +16,7 @@
     "api:typecheck": "npm run typecheck --workspace @devroadmap/api",
     "prisma:generate": "npm run prisma:generate --workspace @devroadmap/api",
     "prisma:migrate": "npm run prisma:migrate --workspace @devroadmap/api",
+    "prisma:seed": "npm run prisma:seed --workspace @devroadmap/api",
     "typecheck": "npm run typecheck --workspace @devroadmap/mobile && npm run typecheck --workspace @devroadmap/api",
     "lint": "expo lint"
   },
