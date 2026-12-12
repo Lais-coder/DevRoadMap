@@ -4,7 +4,11 @@ Aplicativo mobile para organizar estudos, acompanhar o progresso e planejar a ev
 
 ## Estado do projeto
 
-O projeto está no início da fundação. A primeira entrega será um app mobile com Expo, React Native e TypeScript. O backend e a integração real de IA serão desenvolvidos em uma etapa posterior.
+- **Mobile** (Expo + React Native + TypeScript): telas de dashboard, semana, calendário, disciplinas, revisões, caderno de erros, redações e configurações funcionando, com dados salvos localmente.
+- **API** (NestJS + Prisma + PostgreSQL no Supabase): fundação, autenticação JWT e CRUD de disciplinas/conteúdos e atividades. O mobile ainda não está integrado à API.
+- **Assistente de IA**: planejado.
+
+Detalhes, decisões e roadmap: [docs/architecture.md](docs/architecture.md). Agentes de IA: comecem por [AGENTS.md](AGENTS.md).
 
 ## Requisitos
 
@@ -29,17 +33,22 @@ npm run web
 npm run typecheck
 ```
 
+## Executar a API
+
+Veja [apps/api/README.md](apps/api/README.md) (configurar o `.env`, rodar `npm run prisma:migrate` e depois `npm run api:dev`).
+
 ## Organização
 
 ```text
 apps/
   mobile/       Aplicativo Expo, React Native e TypeScript
-  api/          Backend previsto para uma etapa futura; ainda não criado
+  api/          Backend NestJS + Prisma + PostgreSQL (Supabase)
 docs/
   architecture.md
+AGENTS.md       Guia para agentes de IA
 ```
 
-O repositório usa npm workspaces. O app mobile é a única workspace ativa neste momento; `apps/api` só será criado quando o backend entrar no escopo de implementação.
+O repositório usa npm workspaces (`apps/mobile` e `apps/api`).
 
 ## Fluxo GitHub
 
@@ -50,4 +59,4 @@ O repositório usa npm workspaces. O app mobile é a única workspace ativa nest
 
 ## Arquitetura e segurança
 
-Consulte [docs/architecture.md](docs/architecture.md) para os limites entre mobile, backend futuro, persistência e assistente, além das decisões de segurança.
+Consulte [docs/architecture.md](docs/architecture.md) para os limites entre mobile, API, banco e assistente, além das decisões de segurança.
