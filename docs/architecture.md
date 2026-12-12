@@ -1,7 +1,7 @@
 # Arquitetura do DevRoadmap
 
 > Documento vivo. Atualize as seções **Estado atual** e **Roadmap** sempre que uma etapa for concluída.
-> Última atualização: 2026-12-10 (branch `feat/api-foundation`).
+> Última atualização: 2026-12-11 (branch `feat/api-admin-users`).
 
 ## 1. Visão do produto
 
@@ -101,14 +101,14 @@ NestJS 11, Prisma 6 (PostgreSQL/Supabase), `class-validator`, Passport JWT, bcry
 - Prefixo global `/api`. Swagger em `/docs`. Porta padrão `3333`.
 - `ValidationPipe` global com `whitelist`, `forbidNonWhitelisted` e `transform`.
 - CORS configurado por `CORS_ORIGIN` (lista separada por vírgula ou `*`).
-- Variáveis de ambiente: veja `apps/api/.env.example` (`PORT`, `CORS_ORIGIN`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `DATABASE_URL` com pooler na porta 6543, `DIRECT_URL` na porta 5432 para migrações).
+- Variáveis de ambiente: veja `apps/api/.env.example` (`PORT`, `CORS_ORIGIN`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `DATABASE_URL` com pooler na porta 6543, `DIRECT_URL` na porta 5432 para migrações, `ADMIN_NAME`/`ADMIN_EMAIL`/`ADMIN_PASSWORD` para o seed do primeiro admin).
 
 ### Módulos e endpoints
 | Módulo | Endpoints | Status |
 | --- | --- | --- |
 | `health` | `GET /api/health` (testa o banco com `SELECT 1`) | ✅ |
-| `auth` | `POST /api/auth/login`, `GET /api/auth/me` | ✅ (o `POST /api/auth/register` público existe, mas **deve ser removido**; veja a seção 5.1) |
-| `admin/users` | Gestão de usuários pelo admin (veja a seção 5.1) | ⏳ a implementar |
+| `auth` | `POST /api/auth/login`, `GET /api/auth/me` (sem cadastro público) | ✅ |
+| `admin/users` | `GET/POST /api/admin/users`, `PATCH/DELETE /api/admin/users/:id`, `PATCH /api/admin/users/:id/password`, `PATCH /api/admin/users/:id/status` (veja a seção 5.1) | ✅ |
 | `subjects` | `GET/POST /api/subjects`, `PATCH/DELETE /api/subjects/:id`, `POST /api/subjects/:subjectId/topics`, `GET /api/subjects/topics?subjectId=`, `PATCH/DELETE /api/subjects/topics/:topicId` | ✅ |
 | `tasks` | `GET /api/tasks?date=&subjectId=&status=`, `POST /api/tasks`, `PATCH /api/tasks/:id`, `PATCH /api/tasks/:id/toggle`, `DELETE /api/tasks/:id` | ✅ |
 | `essays` | — | ⏳ só o modelo Prisma |
@@ -116,8 +116,9 @@ NestJS 11, Prisma 6 (PostgreSQL/Supabase), `class-validator`, Passport JWT, bcry
 | `reviews` (StudyReview) | — | ⏳ só o modelo Prisma |
 | `settings` (UserSettings) | — (criado automaticamente quando o usuário é cadastrado) | ⏳ |
 
-- `login` retorna `{ accessToken, user: { id, name, email, createdAt } }` (depois do item 5.1, também `role`). O payload do JWT é `{ sub, email }`.
-- `JwtStrategy` confere se o usuário ainda existe em cada requisição. O decorator `@CurrentUser()` injeta `{ id, email, name }`.
+- `login` retorna `{ accessToken, user: { id, name, email, role, createdAt } }`. O payload do JWT é `{ sub, email, role }`, mas o papel válido é sempre o lido do banco.
+- `JwtStrategy` confere em cada requisição se o usuário ainda existe (`401`) e se está ativo (`403`). O decorator `@CurrentUser()` injeta `{ id, email, name, role }`.
+- Autorização por papel: `@Roles(...)` + `RolesGuard` (`src/auth/`). Rotas de estudo usam `@Roles('user')`; as de gestão, `@Roles('admin')`.
 
 ### 5.1 Usuários, admin e isolamento de dados (multiusuário)
 
@@ -202,7 +203,7 @@ Fora do escopo por enquanto: autoatendimento de senha (troca ou recuperação pe
 Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`), `StudyTask`, `Essay`, `ErrorQuestion`, `StudyReview`. Todos têm `userId` com `onDelete: Cascade` e índices por `userId`. Datas do cronograma são `String` (`YYYY-MM-DD`, horário `HH:mm`) para bater com o mobile.
 
 > [!WARNING]
-> Ainda **não há migrations** (`prisma/migrations/` não existe) nem `.env`. O primeiro passo para rodar a API é configurar o `.env` e executar `npm run prisma:migrate`.
+> As migrations estão em `prisma/migrations/` (`init` e `add_user_role_and_status`), geradas a partir do schema. Para rodar a API: preencher o `.env`, executar `npm run prisma:migrate` e depois `npm run prisma:seed` para criar o primeiro admin.
 
 ## 6. Contrato mobile ↔ API
 
@@ -214,15 +215,16 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 
 **Concluído**
 - [x] Mobile: todas as telas listadas na seção 1 (exceto Assistente), temas, animações e layout responsivo, com persistência local.
-- [x] API: fundação (config, Prisma, Swagger, health), autenticação JWT e CRUD de subjects/topics e tasks. *Ainda sem commit na branch `feat/api-foundation`.*
+- [x] API: fundação (config, Prisma, Swagger, health), autenticação JWT e CRUD de subjects/topics e tasks (branch `feat/api-foundation`), com a migration inicial.
+- [x] API: correções de revisão (branch `fix/api-review-fixes`): ciclo na hierarquia de conteúdos, validação dos filtros de `GET /tasks` e conteúdo sem disciplina em atividades.
+- [x] **API: admin e gestão de usuários** (seção 5.1, branch `feat/api-admin-users`): `role`/`isActive`, seed do admin, `register` público removido, `RolesGuard` e módulo `admin/users`.
 
 **Próximos passos (em ordem sugerida)**
-1. [ ] Configurar o `.env` e criar a migration inicial; fazer o commit da fundação da API.
-2. [ ] **API: admin e gestão de usuários** (seção 5.1): `role`/`isActive` no schema, seed do admin, remover o `register` público, `RolesGuard` e módulo `admin/users`.
-3. [ ] **Mobile: login e área admin** (seção 5.1): client HTTP (`src/services/api/`) com URL base via `EXPO_PUBLIC_API_URL` (é pública, sem segredos), `AuthProvider`, tela de login, `expo-secure-store`, navegação por papel e telas de gestão de usuários.
-4. [ ] API: CRUD de `essays`, `errors`, `reviews` e `settings`, seguindo o padrão da seção 5.
-5. [ ] Mobile: trocar os `*Storage.ts` por repositórios remotos atrás da mesma interface dos Providers e definir uma estratégia de migração dos dados locais existentes. É isso que efetiva o isolamento por usuário.
-6. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
+1. [ ] Preencher o `.env` com o Supabase, aplicar as migrations, rodar o seed e testar no Swagger (login do admin, gestão de usuários e rotas de estudo).
+2. [ ] **Mobile: login e área admin** (seção 5.1): client HTTP (`src/services/api/`) com URL base via `EXPO_PUBLIC_API_URL` (é pública, sem segredos), `AuthProvider`, tela de login, `expo-secure-store`, navegação por papel e telas de gestão de usuários.
+3. [ ] API: CRUD de `essays`, `errors`, `reviews` e `settings`, seguindo o padrão da seção 5.
+4. [ ] Mobile: trocar os `*Storage.ts` por repositórios remotos atrás da mesma interface dos Providers e definir uma estratégia de migração dos dados locais existentes. É isso que efetiva o isolamento por usuário.
+5. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
 6. [ ] Avaliar `packages/contracts` para compartilhar tipos.
 
 **Pendências conhecidas**
