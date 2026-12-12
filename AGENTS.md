@@ -1,0 +1,22 @@
+# Guia para agentes de IA
+
+Leia antes de qualquer alteração:
+
+1. **[docs/architecture.md](docs/architecture.md)**: decisões, estado atual, padrões obrigatórios e roadmap. É a fonte de verdade do projeto.
+2. **[apps/mobile/AGENTS.md](apps/mobile/AGENTS.md)**: regras específicas do Expo (consultar a documentação versionada, usar `npx expo install`).
+3. **[apps/api/README.md](apps/api/README.md)**: como configurar e rodar a API.
+
+## Resumo em 30 segundos
+- App de organização de estudos **multiusuário e fechado**: as contas são criadas **só pelo admin** (não há cadastro público) e cada usuário vê só os próprios dados. O admin só gerencia usuários e não tem dados de estudo. Monorepo npm com `apps/mobile` (Expo/React Native/NativeWind) e `apps/api` (NestJS + Prisma + PostgreSQL no Supabase).
+- O mobile está funcional, mas **só salva dados localmente** (AsyncStorage). **Ainda não consome a API.**
+- Próximos passos: admin e gestão de usuários na API, depois login e área admin no mobile (veja a seção 5.1 da arquitetura). O `POST /auth/register` público atual deve ser removido.
+- A API tem autenticação JWT própria e CRUD de subjects/topics e tasks. Essays, errors, reviews e settings existem só no schema Prisma.
+- **Não** usar Supabase Auth, RLS nem `supabase-js` no app: o Supabase é só o banco.
+
+## Regras
+- Textos de UI, mensagens de validação e erros da API ficam em **português (pt-BR)**.
+- Toda query da API filtra pelo `userId` do token. As rotas de estudo exigem `role = user`, e as de gestão, `role = admin`.
+- Mantenha enums e tipos do mobile (`*Types.ts`) iguais ao `schema.prisma`.
+- Antes de concluir uma tarefa, rode `npm run typecheck` e `npm run lint` na raiz.
+- **Ao concluir uma etapa, atualize a seção "Estado atual e roadmap" de `docs/architecture.md`.**
+- Trabalhe em branches `feat/`, `fix/`, `chore/` ou `docs/` a partir de `dev`.
