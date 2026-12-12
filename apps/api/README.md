@@ -2,15 +2,30 @@
 
 Backend em **NestJS + Prisma + PostgreSQL (Supabase)** para o aplicativo DevRoadmap.
 
-## Configuração inicial (Supabase)
+## Desenvolvimento local (Docker)
 
-1. Copie o arquivo de exemplo de variáveis de ambiente:
+O jeito mais rápido de rodar a API é com o PostgreSQL local do `compose.yaml` (porta **5433**, para não conflitar com outro Postgres na 5432). Na raiz do repositório:
+
+```bash
+cp apps/api/.env.example apps/api/.env   # já aponta para o banco local; preencha JWT_SECRET e ADMIN_*
+npm run db:up            # sobe o Postgres (Docker Desktop precisa estar aberto)
+npm run prisma:migrate   # cria as tabelas
+npm run prisma:seed      # cria o primeiro admin
+npm run api:dev          # http://localhost:3333/docs
+```
+
+- `npm run db:down` para o banco; os dados continuam no volume.
+- `npm run db:reset` apaga **todos os dados locais** e sobe um banco vazio (rode as migrations e o seed de novo).
+
+## Configuração com o Supabase (produção)
+
+1. Copie o arquivo de exemplo de variáveis de ambiente (ou use o `.env` que você já tem):
 
 ```bash
 cp apps/api/.env.example apps/api/.env
 ```
 
-2. No painel do **Supabase** (*Connect -> ORMs -> Prisma*), copie as strings de conexão e preencha no `apps/api/.env`:
+2. Comente as URLs do banco local e, no painel do **Supabase** (*Connect -> ORMs -> Prisma*), copie as strings de conexão e preencha no `apps/api/.env`:
    - `DATABASE_URL`: URL do *Transaction Pooler* (`?pgbouncer=true&connection_limit=1`)
    - `DIRECT_URL`: URL direta/sessão usada pelo Prisma para executar migrações
    - `JWT_SECRET`: gere uma string longa e aleatória (mínimo 32 caracteres)

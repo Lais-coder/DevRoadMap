@@ -203,7 +203,7 @@ Fora do escopo por enquanto: autoatendimento de senha (troca ou recuperação pe
 Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`), `StudyTask`, `Essay`, `ErrorQuestion`, `StudyReview`. Todos têm `userId` com `onDelete: Cascade` e índices por `userId`. Datas do cronograma são `String` (`YYYY-MM-DD`, horário `HH:mm`) para bater com o mobile.
 
 > [!WARNING]
-> As migrations estão em `prisma/migrations/` (`init` e `add_user_role_and_status`), geradas a partir do schema. Para rodar a API: preencher o `.env`, executar `npm run prisma:migrate` e depois `npm run prisma:seed` para criar o primeiro admin.
+> As migrations estão em `prisma/migrations/` (`init` e `add_user_role_and_status`). Em desenvolvimento, use o Postgres local do `compose.yaml` (`npm run db:up`, porta 5433); o passo a passo está em `apps/api/README.md`. Em produção, o banco é o Supabase.
 
 ## 6. Contrato mobile ↔ API
 
@@ -218,9 +218,10 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] API: fundação (config, Prisma, Swagger, health), autenticação JWT e CRUD de subjects/topics e tasks (branch `feat/api-foundation`), com a migration inicial.
 - [x] API: correções de revisão (branch `fix/api-review-fixes`): ciclo na hierarquia de conteúdos, validação dos filtros de `GET /tasks` e conteúdo sem disciplina em atividades.
 - [x] **API: admin e gestão de usuários** (seção 5.1, branch `feat/api-admin-users`): `role`/`isActive`, seed do admin, `register` público removido, `RolesGuard` e módulo `admin/users`.
+- [x] Banco local com Docker (`compose.yaml`, porta 5433, branch `chore/local-docker-db`): migrations e seed aplicados; login, gestão de usuários, rotas de estudo e as 3 correções validados de ponta a ponta.
 
 **Próximos passos (em ordem sugerida)**
-1. [ ] Preencher o `.env` com o Supabase, aplicar as migrations, rodar o seed e testar no Swagger (login do admin, gestão de usuários e rotas de estudo).
+1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
 2. [ ] **Mobile: login e área admin** (seção 5.1): client HTTP (`src/services/api/`) com URL base via `EXPO_PUBLIC_API_URL` (é pública, sem segredos), `AuthProvider`, tela de login, `expo-secure-store`, navegação por papel e telas de gestão de usuários.
 3. [ ] API: CRUD de `essays`, `errors`, `reviews` e `settings`, seguindo o padrão da seção 5.
 4. [ ] Mobile: trocar os `*Storage.ts` por repositórios remotos atrás da mesma interface dos Providers e definir uma estratégia de migração dos dados locais existentes. É isso que efetiva o isolamento por usuário.
