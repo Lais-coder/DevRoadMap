@@ -1,0 +1,259 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ThemeMode {
+  auto
+  light
+  dark
+}
+
+enum BackdropBlurLevel {
+  off
+  soft
+  intense
+}
+
+enum TopicStatus {
+  not_started
+  in_progress
+  completed
+  review
+}
+
+enum TopicPriority {
+  low
+  medium
+  high
+}
+
+enum StudyTaskStatus {
+  todo
+  doing
+  done
+}
+
+enum EssayStatus {
+  start
+  in_progress
+  finished
+  reviewing
+  result
+}
+
+enum EssayArea {
+  social_issues
+  rights_citizenship
+  health_science
+  education
+  technology
+  environment
+  arts_culture
+  economy_work
+}
+
+enum ErrorStatus {
+  review
+  practicing
+  mastered
+}
+
+enum ErrorCategory {
+  content_gap
+  interpretation
+  careless
+  time_pressure
+  formula_rule
+  other
+}
+
+enum ReviewStatus {
+  pending
+  in_progress
+  done
+}
+
+enum ReviewDifficulty {
+  easy
+  medium
+  hard
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  settings       UserSettings?
+  subjects       Subject[]
+  topics         Topic[]
+  studyTasks     StudyTask[]
+  essays         Essay[]
+  errorQuestions ErrorQuestion[]
+  studyReviews   StudyReview[]
+
+  @@map("users")
+}
+
+model UserSettings {
+  id           String            @id @default(cuid())
+  userId       String            @unique
+  mode         ThemeMode         @default(auto)
+  darkThemeId  String            @default("devroadmap-dark")
+  lightThemeId String            @default("devroadmap-light")
+  backdropBlur BackdropBlurLevel @default(soft)
+  ambientGlow  Boolean           @default(true)
+  updatedAt    DateTime          @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+model Subject {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  color       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topics         Topic[]
+  studyTasks     StudyTask[]
+  errorQuestions ErrorQuestion[]
+
+  @@index([userId])
+  @@map("subjects")
+}
+
+model Topic {
+  id        String        @id @default(cuid())
+  userId    String
+  subjectId String
+  parentId  String?
+  title     String
+  status    TopicStatus   @default(not_started)
+  priority  TopicPriority @default(medium)
+  notes     String?
+  studyLink String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject        Subject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  parent         Topic?          @relation("TopicHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children       Topic[]         @relation("TopicHierarchy")
+  studyTasks     StudyTask[]
+  errorQuestions ErrorQuestion[]
+
+  @@index([userId, subjectId])
+  @@index([parentId])
+  @@map("topics")
+}
+
+model StudyTask {
+  id              String          @id @default(cuid())
+  userId          String
+  subjectId       String?
+  topicId         String?
+  title           String
+  date            String
+  startTime       String
+  durationMinutes Int
+  description     String?
+  studyLink       String?
+  status          StudyTaskStatus @default(todo)
+  completed       Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject?      @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  topic   Topic?        @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  reviews StudyReview[]
+
+  @@index([userId, date])
+  @@index([userId, subjectId])
+  @@index([userId, status])
+  @@map("study_tasks")
+}
+
+model Essay {
+  id        String      @id @default(cuid())
+  userId    String
+  theme     String
+  area      EssayArea
+  status    EssayStatus @default(start)
+  score     Int?
+  feedback  String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([userId, area])
+  @@map("essays")
+}
+
+model ErrorQuestion {
+  id              String        @id @default(cuid())
+  userId          String
+  subjectId       String?
+  topicId         String?
+  title           String
+  source          String?
+  category        ErrorCategory
+  status          ErrorStatus   @default(review)
+  mistakeNotes    String?
+  correctionNotes String?
+  studyLink       String?
+  reviewCount     Int           @default(0)
+  lastReviewedAt  DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  topic   Topic?   @relation(fields: [topicId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+  @@index([userId, category])
+  @@index([userId, subjectId])
+  @@map("error_questions")
+}
+
+model StudyReview {
+  id                String           @id @default(cuid())
+  userId            String
+  taskId            String?
+  taskTitleSnapshot String
+  subjectIdSnapshot String?
+  topicIdSnapshot   String?
+  status            ReviewStatus     @default(pending)
+  difficulty        ReviewDifficulty @default(medium)
+  notes             String?
+  completedCount    Int              @default(0)
+  lastReviewedAt    DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  user User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task StudyTask? @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+  @@index([userId, difficulty])
+  @@index([taskId])
+  @@map("study_reviews")
+}
