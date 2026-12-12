@@ -1,95 +1,251 @@
 # Arquitetura do DevRoadmap
 
-## Direção do projeto
+> Documento vivo. Atualize as seções **Estado atual** e **Roadmap** sempre que uma etapa for concluída.
+> Última atualização: 2026-12-10 (branch `feat/api-foundation`).
 
-O DevRoadmap começa como um aplicativo mobile. A implementação será incremental, mantendo a interface, as regras de domínio, os serviços e a persistência em limites claros. Não será criado um backend vazio apenas para antecipar a arquitetura.
+## 1. Visão do produto
 
-## Estrutura do repositório
+O DevRoadmap é um aplicativo mobile (com suporte a web via Expo) para organizar estudos, acompanhar o progresso e planejar a evolução profissional.
+
+> [!IMPORTANT]
+> **O sistema é multiusuário e fechado.** Várias pessoas vão usar o app, e cada uma vê **somente os próprios dados**. As contas são criadas **apenas por um administrador**; não há cadastro público. Toda funcionalidade nova precisa respeitar esse isolamento. Os detalhes estão na seção 5.1.
+
+Módulos do app:
+
+| Módulo | Rota (Expo Router) | Feature (`apps/mobile/src/features/`) |
+| --- | --- | --- |
+| Visão geral (dashboard) | `(tabs)/index` | `dashboard/` |
+| Kanban de atividades | `(tabs)/kanban` | `dashboard/ActivityKanbanScreen` |
+| Minha semana (cronograma) | `(tabs)/week` | `week/` |
+| Calendário mensal | `(tabs)/calendar` | `calendar/` |
+| Disciplinas e conteúdos | `(tabs)/subjects` | `subjects/` |
+| Revisões | `(tabs)/reviews` | `reviews/` |
+| Caderno de erros | `(tabs)/errors` | `errors/` |
+| Redações | `(tabs)/essays` | `essays/` |
+| Configurações (aparência) | `(tabs)/settings` | `settings/` |
+| Assistente (IA) | `(tabs)/assistant` | *placeholder, ainda não implementado* |
+
+## 2. Estrutura do repositório
 
 ```text
 apps/
-  mobile/       Aplicativo Expo, React Native e TypeScript
-  api/          Backend próprio futuro, se regras de negócio exigirem
-packages/
-  contracts/    Futuras definições compartilhadas, somente se mobile e API precisarem delas
+  mobile/       App Expo 58 + React Native 0.88 + TypeScript + NativeWind (workspace @devroadmap/mobile)
+  api/          Backend NestJS 11 + Prisma 6 + PostgreSQL/Supabase (workspace @devroadmap/api)
 docs/
+  architecture.md   Este documento
+AGENTS.md           Guia rápido para agentes de IA
 ```
 
-`apps/api` e `packages/contracts` são destinos planejados, não diretórios implementados nesta etapa. A workspace npm atual é somente `apps/mobile`.
+- Monorepo com **npm workspaces** (`apps/mobile`, `apps/api`). Os scripts da raiz delegam às workspaces (`npm run start`, `npm run api:dev`, `npm run typecheck` etc.).
+- `packages/contracts` (tipos compartilhados entre mobile e API) **ainda não existe**. Por enquanto, os tipos do mobile (`*Types.ts`) e o schema Prisma são mantidos em sincronia manualmente (veja a seção 6).
 
-## Limites de responsabilidade
+## 3. Decisão arquitetural (atual)
 
-### Mobile
+```mermaid
+flowchart LR
+  M["App mobile (Expo)"] -- "HTTPS + Bearer JWT" --> A["API NestJS"]
+  A -- "Prisma" --> DB[("PostgreSQL no Supabase")]
+  A -. "futuro" .-> IA["Provedor de IA"]
+```
 
-- Apresentar Visão geral, Cronograma de estudos e Assistente, além dos módulos futuros.
-- Usar Expo Router em `apps/mobile/src/app/`; manter componentes compartilhados, funcionalidades e tema fora das rotas.
-- Centralizar os tokens visuais em `apps/mobile/src/theme/`.
-- Usar NativeWind com Tailwind CSS para os estilos dos componentes React Native.
-- Reutilizar uma única fonte de dados de tarefas em todas as telas.
-- No MVP, permitir descrever atividades, associar um link de estudo e criar ocorrências independentes nos dias escolhidos da semana selecionada.
-- Manter as telas desacopladas da persistência por meio de serviços e repositórios tipados.
-- Conter componentes visuais, estado de interface e chamadas a serviços.
-- O MVP atual persiste atividades localmente com AsyncStorage.
-- A persistência remota planejada deverá acessar Supabase por uma camada de serviço, sem expor chaves privilegiadas no cliente.
-- Não conter credenciais privadas nem ser a autoridade final para operações remotas.
+**Decisão:** o projeto usa um **backend próprio em NestJS** com autenticação própria (JWT + bcrypt). O **Supabase é usado só como PostgreSQL gerenciado**, acessado pelo Prisma.
 
-### Persistência remota planejada
+> [!IMPORTANT]
+> Esta decisão **substitui** a direção anterior deste documento, que previa o mobile acessando o Supabase diretamente com Supabase Auth (`auth.users`) e RLS. **Não** usar `supabase-js`, Supabase Auth nem RLS como mecanismo de autorização do app. A tabela `users` é própria (com `passwordHash`).
 
-- Supabase foi escolhido como plataforma PostgreSQL gerenciada, com autenticação e armazenamento privado.
-- `auth.users` será a fonte de identidade; não duplicar credenciais em `public.users`.
-- Dados privados devem estar vinculados ao usuário autenticado e protegidos por políticas RLS.
-- A chave `service_role` nunca pode ser incluída no aplicativo mobile.
-- Criar migrações graduais conforme cada módulo entrar em desenvolvimento.
-- Usar uma API própria somente quando regras de negócio ou integrações futuras justificarem sua manutenção.
+Motivos: centralizar regras de negócio e validação no servidor, manter chaves de IA fora do cliente e ter uma única camada de autorização.
 
-Inventário de entidades solicitado para o banco, a ser implementado em etapas:
+Consequências:
+- **A autorização acontece na API**: todo acesso ao banco filtra por `userId` do token (veja o padrão na seção 5).
+- Como o Prisma conecta como dono do banco, o RLS do Supabase não protege nada nesse caminho. Recomendação: **habilitar o RLS sem policies** nas tabelas `public.*` para bloquear o acesso pela API REST pública do Supabase (anon key).
+- O mobile **nunca** fala com o banco diretamente.
 
-| Entidade | Responsabilidade |
+## 4. Mobile (`apps/mobile`)
+
+### Stack e convenções
+- Expo SDK 58, Expo Router (rotas em `src/app/`), NativeWind/Tailwind, Reanimated, `lucide-react-native` para ícones.
+- **Antes de usar APIs do Expo, leia `apps/mobile/AGENTS.md`**: consulte a documentação versionada e use `npx expo install` para adicionar dependências.
+- Rotas ficam só em `src/app/`. Componentes compartilhados ficam em `src/components/`, as funcionalidades em `src/features/<feature>/` e o tema em `src/theme/`.
+- Layout: `src/app/(tabs)/_layout.tsx` renderiza `ResponsiveAppLayout`, com sidebar recolhível no desktop/web e drawer no mobile.
+
+### Padrão de cada feature
+```text
+features/<feature>/
+  <feature>Types.ts      Tipos de domínio + metadados de UI (labels, cores, "next status")
+  <feature>Storage.ts    Persistência (hoje no AsyncStorage) com validação defensiva dos dados lidos
+  <Feature>Provider.tsx  Context React: estado em memória + operações CRUD; única fonte de dados para as telas
+  <Feature>Screen.tsx    Tela principal
+  components/            Modais de formulário/detalhe, boards Kanban etc.
+```
+Os Providers ficam aninhados em `src/app/_layout.tsx`, nesta ordem: Theme > Errors > Reviews > Essays > Subjects > Tasks.
+
+### Persistência atual: só local (AsyncStorage)
+| Chave | Conteúdo |
 | --- | --- |
-| `auth.users` | Identidade e autenticação gerenciadas pelo Supabase (substitui `public.users`) |
-| `user_settings` | Preferências individuais |
-| `subjects` | Disciplinas |
-| `topics` | Assuntos, conteúdos e hierarquia de tópicos |
-| `courses` | Cursinhos cadastrados, sem dependência de fornecedor |
-| `lessons` | Aulas dos cursinhos |
-| `study_tasks` | Atividades do cronograma |
-| `calendar_events` | Compromissos adicionais, sem duplicar tarefas ou revisões |
-| `study_sessions` | Sessões e tempo de estudo realizado |
-| `reviews` | Revisões programadas |
-| `error_questions` | Questões do caderno de erros |
-| `error_categories` | Catálogo de categorias de erros |
-| `essays` | Redações |
-| `goals` | Metas de estudos |
-| `attachments` | Metadados e referências de arquivos no Storage privado |
-| `notes` | Anotações associadas a entidades por relações explícitas |
-| `notifications` | Notificações, quando as regras e canais forem definidos |
-| `study_materials` | Materiais complementares |
+| `@devroadmap/tasks/v1` | Atividades (`StudyTask[]`) |
+| `@devroadmap/subjects/v1` / `@devroadmap/topics/v1` | Disciplinas e conteúdos |
+| `@devroadmap/study-reviews/v1` | Revisões |
+| `@devroadmap/error-questions/v1` | Caderno de erros |
+| `@devroadmap/essays/v1` | Redações |
+| `@devroadmap/theme-settings/v1` | Preferências de aparência |
 
-### Backend próprio futuro
+> [!NOTE]
+> **O mobile ainda não consome a API.** Não existe client HTTP, tela de login nem armazenamento de token.
 
-- Validar entradas e aplicar regras de negócio antes de criar, editar ou excluir tarefas.
-- Ser a única camada autorizada a usar chaves privadas de provedores de IA.
-- Retornar resultados estruturados ao mobile; o modelo de IA não terá acesso direto ao banco de dados.
+## 5. API (`apps/api`)
 
-### Assistente
+### Stack
+NestJS 11, Prisma 6 (PostgreSQL/Supabase), `class-validator`, Passport JWT, bcryptjs (12 rounds), Helmet, Swagger.
 
-- No MVP inicial, a interface e eventuais respostas locais serão independentes do provedor de IA.
-- Operações de escrita deverão apresentar uma prévia e exigir confirmação.
-- Na integração futura, a IA interpretará solicitações; o backend validará e executará as operações.
+### Configuração (`src/main.ts`)
+- Prefixo global `/api`. Swagger em `/docs`. Porta padrão `3333`.
+- `ValidationPipe` global com `whitelist`, `forbidNonWhitelisted` e `transform`.
+- CORS configurado por `CORS_ORIGIN` (lista separada por vírgula ou `*`).
+- Variáveis de ambiente: veja `apps/api/.env.example` (`PORT`, `CORS_ORIGIN`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `DATABASE_URL` com pooler na porta 6543, `DIRECT_URL` na porta 5432 para migrações).
 
-## Decisões de segurança
+### Módulos e endpoints
+| Módulo | Endpoints | Status |
+| --- | --- | --- |
+| `health` | `GET /api/health` (testa o banco com `SELECT 1`) | ✅ |
+| `auth` | `POST /api/auth/login`, `GET /api/auth/me` | ✅ (o `POST /api/auth/register` público existe, mas **deve ser removido**; veja a seção 5.1) |
+| `admin/users` | Gestão de usuários pelo admin (veja a seção 5.1) | ⏳ a implementar |
+| `subjects` | `GET/POST /api/subjects`, `PATCH/DELETE /api/subjects/:id`, `POST /api/subjects/:subjectId/topics`, `GET /api/subjects/topics?subjectId=`, `PATCH/DELETE /api/subjects/topics/:topicId` | ✅ |
+| `tasks` | `GET /api/tasks?date=&subjectId=&status=`, `POST /api/tasks`, `PATCH /api/tasks/:id`, `PATCH /api/tasks/:id/toggle`, `DELETE /api/tasks/:id` | ✅ |
+| `essays` | — | ⏳ só o modelo Prisma |
+| `errors` (ErrorQuestion) | — | ⏳ só o modelo Prisma |
+| `reviews` (StudyReview) | — | ⏳ só o modelo Prisma |
+| `settings` (UserSettings) | — (criado automaticamente quando o usuário é cadastrado) | ⏳ |
 
-- Nunca incluir chaves de IA, senhas ou tokens privados no aplicativo.
-- Variáveis `EXPO_PUBLIC_*` são incorporadas ao cliente e não são adequadas para segredos.
-- Proteger operações remotas com autenticação e políticas RLS; validações de interface não substituem regras de acesso no banco.
-- Não tratar mensagens ou saídas do modelo como comandos confiáveis.
-- Revisar a necessidade de proteção e retenção dos dados antes de sincronizar informações pessoais.
+- `login` retorna `{ accessToken, user: { id, name, email, createdAt } }` (depois do item 5.1, também `role`). O payload do JWT é `{ sub, email }`.
+- `JwtStrategy` confere se o usuário ainda existe em cada requisição. O decorator `@CurrentUser()` injeta `{ id, email, name }`.
 
-## Fluxo de branches
+### 5.1 Usuários, admin e isolamento de dados (multiusuário)
 
-- `main`: versão estável.
-- `dev`: integração, criada a partir de `main`.
-- Branches de tarefa: criadas a partir de `dev`, publicadas no GitHub e integradas por pull request para `dev`.
-- Promover de `dev` para `main` somente após validação do incremento.
+**Requisitos (decididos com a dona do produto em 2026-12-10):**
+- O sistema é **fechado**: **não há cadastro público**. Somente o **admin** cadastra usuários.
+- O admin define a senha do usuário. **O usuário não troca a própria senha**: se esquecer, o admin redefine.
+- O admin pode **listar, cadastrar, editar nome/e-mail, redefinir senha, desativar/reativar e excluir** usuários. Excluir apaga todos os dados do usuário (cascade).
+- A conta admin **serve só para gerenciar usuários**: não tem dados de estudo e não acessa as rotas de estudo.
+- **Não existe promoção a admin** pela interface.
+- Cada usuário comum vê **somente os próprios dados**.
 
-Prefixos sugeridos: `feat/`, `fix/`, `chore/` e `docs/`.
+#### Mudanças no banco (Prisma)
+```prisma
+enum UserRole {
+  admin
+  user
+}
+
+model User {
+  // ...campos atuais
+  role     UserRole @default(user)
+  isActive Boolean  @default(true)
+}
+```
+
+#### Primeiro admin (bootstrap)
+- Criado por um **seed** (`prisma/seed.ts`, script `npm run prisma:seed`) que lê `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` do `.env`. O seed é idempotente: se o e-mail já existir, não duplica.
+- Essas variáveis entram no `.env.example` com valores fictícios. Nunca commitar valores reais.
+
+#### API
+- **Remover** `POST /api/auth/register` (e o `RegisterDto`, reaproveitando as validações no DTO de criação do admin).
+- `POST /api/auth/login`: só autentica se `isActive = true`. Com a senha correta e a conta desativada, retorna `403` ("Sua conta está desativada. Procure o administrador."). Com credenciais erradas, continua retornando `401` com a mensagem genérica. A resposta passa a incluir `role`.
+- `GET /api/auth/me` também retorna `role`.
+- `JwtStrategy`: rejeita usuários desativados ou removidos **a cada requisição**, para que o bloqueio valha na hora, mesmo com um token ainda válido. Passa a injetar `role` no `AuthenticatedUser`.
+- Autorização por papel: decorator `@Roles(...)` + `RolesGuard`.
+  - Rotas de estudo (`subjects`, `tasks` e futuras `essays`, `errors`, `reviews`, `settings`): `@Roles('user')`.
+  - Rotas de gestão: `@Roles('admin')`.
+- Módulo `admin` (`src/admin/`), com todas as rotas exigindo `admin`:
+
+| Método e rota | Ação | Body |
+| --- | --- | --- |
+| `GET /api/admin/users` | Lista os usuários comuns (sem `passwordHash`) | — |
+| `POST /api/admin/users` | Cadastra um usuário (`role = user`) e cria o `UserSettings` padrão | `{ name, email, password }` |
+| `PATCH /api/admin/users/:id` | Edita nome/e-mail | `{ name?, email? }` |
+| `PATCH /api/admin/users/:id/password` | Redefine a senha | `{ password }` |
+| `PATCH /api/admin/users/:id/status` | Desativa/reativa | `{ isActive }` |
+| `DELETE /api/admin/users/:id` | Exclui o usuário e todos os dados dele | — |
+
+- Regras de validação:
+  - o nome deve ter de 2 a 100 caracteres;
+  - o e-mail é normalizado (minúsculo e sem espaços) e é único (`409`, "Já existe uma conta cadastrada com este e-mail.");
+  - a senha deve ter de 8 a 128 caracteres e é salva como hash bcrypt.
+- As rotas de admin **só operam em usuários com `role = user`**. Um `:id` de admin retorna `404`, o que impede o admin de se excluir ou se desativar e de mexer em outro admin.
+- Cada registro de estudo tem `userId`. A API sempre usa o `userId` **do token**, nunca um enviado pelo cliente.
+
+#### Mobile
+- Tela de **Login** em `src/app/(auth)/login.tsx`. **Não há tela de cadastro público.** O login mostra uma mensagem do tipo "Solicite seu acesso ao administrador".
+- `AuthProvider` (`src/features/auth/`) com `user` (incluindo `role`), `token`, `signIn`, `signOut` e restauração da sessão via `/auth/me`.
+- O token é salvo com `expo-secure-store`, nunca no AsyncStorage.
+- Navegação por papel:
+  - sem sessão, vai para `(auth)/login`;
+  - `role = user` vai para `(tabs)`, o app de estudos;
+  - `role = admin` vai para `(admin)`, uma área separada, sem acesso às abas de estudo.
+- Área `(admin)`: lista de usuários (nome, e-mail, status), cadastro, edição, redefinição de senha, ativar/desativar e excluir (com modal de confirmação avisando que todos os dados serão apagados). Reaproveite os componentes visuais existentes (`AnimatedModal`, `ConfirmActionModal`, tema).
+- Logout limpa o token **e todo o estado em memória dos Providers**.
+- Se a API responder `401` ou `403` (sessão expirada ou conta desativada), o app faz logout e mostra a mensagem em português.
+
+Fora do escopo por enquanto: autoatendimento de senha (troca ou recuperação pelo próprio usuário), confirmação de e-mail, refresh token, múltiplos admins e limite de tentativas no login (rate limiting, recomendado antes de ir para produção).
+
+> [!WARNING]
+> Enquanto o mobile usar AsyncStorage, os dados ficam **por aparelho, não por usuário**. Não lance o uso por várias pessoas antes de integrar o mobile à API. Se for preciso manter algum cache local, separe as chaves por usuário (por exemplo, `@devroadmap/<userId>/tasks/v1`).
+
+### Padrão obrigatório para novos módulos (siga `tasks/` e `subjects/` como referência)
+1. Crie `<modulo>.module.ts`, `.controller.ts`, `.service.ts` e `dto/` (Create + Update via `PartialType`). Registre o módulo em `app.module.ts`.
+2. Controller com `@UseGuards(JwtAuthGuard, RolesGuard)`, `@Roles('user')` (rotas de estudo), `@ApiBearerAuth()` e `@ApiTags`. Sempre receba `@CurrentUser() user` e repasse `user.id` ao service.
+3. **Toda query filtra por `userId`.** Para editar ou excluir, use um `assert<Entity>Ownership(userId, id)` (`findFirst({ where: { id, userId } })`, lançando `NotFoundException`).
+4. Valide as relações (subject, topic, task) também por `userId` (veja `assertValidRelations` em `tasks.service.ts`).
+5. Normalize strings opcionais (`trim`; vazio vira `undefined`/`null`). Mensagens de validação e de erro ficam **em português**.
+6. Mantenha os limites de tamanho e formato iguais aos do formulário mobile correspondente.
+
+### Banco de dados (`prisma/schema.prisma`)
+Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`), `StudyTask`, `Essay`, `ErrorQuestion`, `StudyReview`. Todos têm `userId` com `onDelete: Cascade` e índices por `userId`. Datas do cronograma são `String` (`YYYY-MM-DD`, horário `HH:mm`) para bater com o mobile.
+
+> [!WARNING]
+> Ainda **não há migrations** (`prisma/migrations/` não existe) nem `.env`. O primeiro passo para rodar a API é configurar o `.env` e executar `npm run prisma:migrate`.
+
+## 6. Contrato mobile ↔ API
+
+- Os enums do Prisma usam os **mesmos valores string** que os tipos do mobile (`todo | doing | done`, `not_started | in_progress | completed | review` etc.). Ao mudar um lado, mude o outro.
+- O mobile hoje gera os IDs localmente. A API gera `cuid()`. Na migração para o remoto, o ID oficial passa a ser o do servidor.
+- Os campos opcionais no mobile são `undefined`. A API retorna `null`. O client HTTP deve converter `null` em `undefined`.
+
+## 7. Estado atual e roadmap
+
+**Concluído**
+- [x] Mobile: todas as telas listadas na seção 1 (exceto Assistente), temas, animações e layout responsivo, com persistência local.
+- [x] API: fundação (config, Prisma, Swagger, health), autenticação JWT e CRUD de subjects/topics e tasks. *Ainda sem commit na branch `feat/api-foundation`.*
+
+**Próximos passos (em ordem sugerida)**
+1. [ ] Configurar o `.env` e criar a migration inicial; fazer o commit da fundação da API.
+2. [ ] **API: admin e gestão de usuários** (seção 5.1): `role`/`isActive` no schema, seed do admin, remover o `register` público, `RolesGuard` e módulo `admin/users`.
+3. [ ] **Mobile: login e área admin** (seção 5.1): client HTTP (`src/services/api/`) com URL base via `EXPO_PUBLIC_API_URL` (é pública, sem segredos), `AuthProvider`, tela de login, `expo-secure-store`, navegação por papel e telas de gestão de usuários.
+4. [ ] API: CRUD de `essays`, `errors`, `reviews` e `settings`, seguindo o padrão da seção 5.
+5. [ ] Mobile: trocar os `*Storage.ts` por repositórios remotos atrás da mesma interface dos Providers e definir uma estratégia de migração dos dados locais existentes. É isso que efetiva o isolamento por usuário.
+6. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
+6. [ ] Avaliar `packages/contracts` para compartilhar tipos.
+
+**Pendências conhecidas**
+- `apps/mobile/src/features/subjects/subjectSeedData.ts` está vazio (remover ou implementar).
+- Não há testes automatizados (nem no mobile, nem na API).
+
+## 8. Assistente (planejado)
+
+- A IA interpreta as solicitações. **A API valida e executa** as operações, e o modelo não tem acesso direto ao banco.
+- Operações de escrita mostram uma prévia e exigem confirmação do usuário.
+- As chaves do provedor de IA existem só no servidor.
+
+## 9. Decisões de segurança
+
+- Nunca incluir chaves de IA, senhas, `JWT_SECRET`, `DATABASE_URL` nem a `service_role` do Supabase no app. Variáveis `EXPO_PUBLIC_*` são embutidas no cliente.
+- Senhas apenas como hash bcrypt. O login responde com uma mensagem genérica ("E-mail ou senha inválidos").
+- Autorização por `userId` em toda operação da API e por papel (`admin`/`user`) via `RolesGuard`. Usuários desativados são bloqueados a cada requisição. Validação de UI não substitui validação no servidor.
+- As credenciais do admin inicial (`ADMIN_*`) ficam só no `.env` do servidor.
+- Não tratar mensagens nem saídas do modelo de IA como comandos confiáveis.
+- `.env` nunca é commitado (só o `.env.example`).
+
+## 10. Fluxo de branches
+
+- `main`: versão estável. `dev`: integração, criada a partir de `main`.
+- Branches de tarefa saem de `dev` (`feat/`, `fix/`, `chore/`, `docs/`), são publicadas no GitHub e entram por pull request em `dev`.
+- Promover `dev` para `main` só após validar o incremento.
