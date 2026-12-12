@@ -5,6 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    // Saídas de build (inclui apps/api/dist, gerado pelo `npm run api:dev`).
+    ignores: ['**/dist/**'],
   },
 ]);
