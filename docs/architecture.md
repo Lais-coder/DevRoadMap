@@ -1,7 +1,7 @@
 # Arquitetura do DevRoadmap
 
 > Documento vivo. Atualize as seções **Estado atual** e **Roadmap** sempre que uma etapa for concluída.
-> Última atualização: 2026-12-11 (branch `feat/api-admin-users`).
+> Última atualização: 2026-12-11 (branch `feat/mobile-login`).
 
 ## 1. Visão do produto
 
@@ -218,11 +218,12 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] API: fundação (config, Prisma, Swagger, health), autenticação JWT e CRUD de subjects/topics e tasks (branch `feat/api-foundation`), com a migration inicial.
 - [x] API: correções de revisão (branch `fix/api-review-fixes`): ciclo na hierarquia de conteúdos, validação dos filtros de `GET /tasks` e conteúdo sem disciplina em atividades.
 - [x] **API: admin e gestão de usuários** (seção 5.1, branch `feat/api-admin-users`): `role`/`isActive`, seed do admin, `register` público removido, `RolesGuard` e módulo `admin/users`.
+- [x] **Mobile: login e logout** (branch `feat/mobile-login`): client HTTP (`src/services/api/apiClient.ts`, `EXPO_PUBLIC_API_URL`), `AuthProvider` com restauração da sessão via `/auth/me`, token no `expo-secure-store` (na web, `localStorage`, porque o secure-store não suporta web), tela `(auth)/login`, navegação por papel com `Stack.Protected` e botão "Sair" no menu. Os Providers de estudo ficam em `(tabs)/_layout.tsx` com `key={user.id}` e são desmontados no logout. A área `(admin)` ainda é só uma tela inicial com "Sair".
 - [x] Banco local com Docker (`compose.yaml`, porta 5433, branch `chore/local-docker-db`): migrations e seed aplicados; login, gestão de usuários, rotas de estudo e as 3 correções validados de ponta a ponta.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
-2. [ ] **Mobile: login e área admin** (seção 5.1): client HTTP (`src/services/api/`) com URL base via `EXPO_PUBLIC_API_URL` (é pública, sem segredos), `AuthProvider`, tela de login, `expo-secure-store`, navegação por papel e telas de gestão de usuários.
+2. [ ] **Mobile: gestão de usuários na área admin** (seção 5.1): lista, cadastro, edição, redefinição de senha, ativar/desativar e excluir, consumindo `/api/admin/users`.
 3. [ ] API: CRUD de `essays`, `errors`, `reviews` e `settings`, seguindo o padrão da seção 5.
 4. [ ] Mobile: trocar os `*Storage.ts` por repositórios remotos atrás da mesma interface dos Providers e definir uma estratégia de migração dos dados locais existentes. É isso que efetiva o isolamento por usuário.
 5. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
