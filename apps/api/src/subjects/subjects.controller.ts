@@ -21,6 +21,8 @@ import {
   type AuthenticatedUser,
 } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { Roles } from '../auth/roles.decorator';
+import { RolesGuard } from '../auth/roles.guard';
 import { CreateSubjectDto } from './dto/create-subject.dto';
 import { CreateTopicDto } from './dto/create-topic.dto';
 import { UpdateSubjectDto } from './dto/update-subject.dto';
@@ -29,7 +31,8 @@ import { SubjectsService } from './subjects.service';
 
 @ApiTags('Subjects & Topics')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@Roles('user')
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('subjects')
 export class SubjectsController {
   constructor(private readonly subjectsService: SubjectsService) {}

@@ -8,9 +8,9 @@ Leia antes de qualquer alteração:
 
 ## Resumo em 30 segundos
 - App de organização de estudos **multiusuário e fechado**: as contas são criadas **só pelo admin** (não há cadastro público) e cada usuário vê só os próprios dados. O admin só gerencia usuários e não tem dados de estudo. Monorepo npm com `apps/mobile` (Expo/React Native/NativeWind) e `apps/api` (NestJS + Prisma + PostgreSQL no Supabase).
-- O mobile está funcional, mas **só salva dados localmente** (AsyncStorage). **Ainda não consome a API.**
-- Próximos passos: admin e gestão de usuários na API, depois login e área admin no mobile (veja a seção 5.1 da arquitetura). O `POST /auth/register` público atual deve ser removido.
-- A API tem autenticação JWT própria e CRUD de subjects/topics e tasks. Essays, errors, reviews e settings existem só no schema Prisma.
+- O mobile já faz **login/logout pela API** (token no `expo-secure-store`; na web, `localStorage`) e separa as áreas por papel com `Stack.Protected`. Os **dados de estudo ainda são salvos só localmente** (AsyncStorage).
+- A área admin do mobile lista e cadastra usuários. Próximos passos: editar, redefinir senha, ativar/desativar e excluir (veja a seção 5.1 da arquitetura).
+- A API tem autenticação JWT própria (sem cadastro público), papéis `admin`/`user` com `RolesGuard`, gestão de usuários em `/api/admin/users` e CRUD de subjects/topics e tasks. Essays, errors, reviews e settings existem só no schema Prisma.
 - **Não** usar Supabase Auth, RLS nem `supabase-js` no app: o Supabase é só o banco.
 
 ## Regras

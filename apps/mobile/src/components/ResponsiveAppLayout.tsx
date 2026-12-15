@@ -32,6 +32,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { LucideIcon } from 'lucide-react-native';
+import { AccountSignOut } from '../features/auth/components/AccountSignOut';
 import { useTheme } from '../theme/ThemeProvider';
 import { AmbientBackdrop } from './AmbientBackdrop';
 import { AnimatedModal } from './AnimatedModal';
@@ -399,6 +400,15 @@ function TabletSidebar({
         />
       </ScrollView>
 
+      <View
+        className={[
+          'border-t border-dev-border py-3',
+          collapsed ? 'items-center' : 'px-4',
+        ].join(' ')}
+      >
+        <AccountSignOut compact={collapsed} />
+      </View>
+
       {!collapsed ? (
         <View className="flex-row items-center justify-between gap-2 border-t border-dev-border px-5 py-3.5">
           <Text className="flex-1 text-[10px] text-dev-textSecondary">
@@ -576,6 +586,10 @@ function MobileNavigationMenu({
             onNavigate={onClose}
           />
         </ScrollView>
+
+        <View className="border-t border-dev-border px-4 py-3">
+          <AccountSignOut />
+        </View>
 
         <View className="flex-row items-center justify-between gap-2 border-t border-dev-border px-4 py-3.5">
           <Text className="flex-1 text-[10px] text-dev-textSecondary">

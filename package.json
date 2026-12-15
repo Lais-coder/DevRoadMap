@@ -14,8 +14,12 @@
     "api:dev": "npm run dev --workspace @devroadmap/api",
     "api:build": "npm run build --workspace @devroadmap/api",
     "api:typecheck": "npm run typecheck --workspace @devroadmap/api",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose stop postgres",
+    "db:reset": "docker compose down -v postgres && docker compose up -d --wait postgres",
     "prisma:generate": "npm run prisma:generate --workspace @devroadmap/api",
     "prisma:migrate": "npm run prisma:migrate --workspace @devroadmap/api",
+    "prisma:seed": "npm run prisma:seed --workspace @devroadmap/api",
     "typecheck": "npm run typecheck --workspace @devroadmap/mobile && npm run typecheck --workspace @devroadmap/api",
     "lint": "expo lint"
   },

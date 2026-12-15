@@ -53,13 +53,45 @@ export class SubjectsService {
 
     const parent = await this.prisma.topic.findFirst({
       where: { id: parentId, userId, subjectId },
-      select: { id: true },
+      select: { id: true, parentId: true },
     });
 
     if (!parent) {
       throw new BadRequestException(
         'Conteúdo pai inválido para esta disciplina.',
       );
+    }
+
+    if (selfTopicId) {
+      await this.assertNoHierarchyCycle(userId, parent.parentId, selfTopicId);
+    }
+  }
+
+  /**
+   * Sobe pelos ancestrais do novo pai. Se encontrar o próprio conteúdo,
+   * a mudança criaria um ciclo (ex.: A → B → A).
+   */
+  private async assertNoHierarchyCycle(
+    userId: string,
+    startAncestorId: string | null,
+    selfTopicId: string,
+  ) {
+    const visited = new Set<string>();
+    let currentId = startAncestorId;
+
+    while (currentId && !visited.has(currentId)) {
+      if (currentId === selfTopicId) {
+        throw new BadRequestException(
+          'Um conteúdo não pode ficar abaixo de um dos próprios subconteúdos.',
+        );
+      }
+      visited.add(currentId);
+
+      const ancestor = await this.prisma.topic.findFirst({
+        where: { id: currentId, userId },
+        select: { parentId: true },
+      });
+      currentId = ancestor?.parentId ?? null;
     }
   }
 

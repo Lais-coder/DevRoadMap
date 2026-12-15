@@ -3,17 +3,18 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { ErrorsProvider } from '../features/errors/ErrorsProvider';
-import { EssaysProvider } from '../features/essays/EssaysProvider';
-import { ReviewsProvider } from '../features/reviews/ReviewsProvider';
-import { SubjectsProvider } from '../features/subjects/SubjectsProvider';
-import { TasksProvider } from '../features/tasks/TasksProvider';
+import { AuthProvider, useAuth } from '../features/auth/AuthProvider';
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
 
 import '../../global.css';
 
 function RootNavigator() {
   const { effectiveMode } = useTheme();
+  const { status, user } = useAuth();
+
+  const isSignedIn = status === 'signedIn' && user !== null;
+  const isStudent = isSignedIn && user.role === 'user';
+  const isAdmin = isSignedIn && user.role === 'admin';
 
   return (
     <>
@@ -23,7 +24,20 @@ function RootNavigator() {
           headerShown: false,
           contentStyle: { backgroundColor: 'transparent' },
         }}
-      />
+      >
+        {/* Sem sessão (ou restaurando): só a tela de login. */}
+        <Stack.Protected guard={!isSignedIn}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        {/* Usuário comum: app de estudos. */}
+        <Stack.Protected guard={isStudent}>
+          <Stack.Screen name="(tabs)" />
+        </Stack.Protected>
+        {/* Admin: área separada, sem acesso às telas de estudo. */}
+        <Stack.Protected guard={isAdmin}>
+          <Stack.Screen name="(admin)" />
+        </Stack.Protected>
+      </Stack>
     </>
   );
 }
@@ -33,17 +47,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <ErrorsProvider>
-            <ReviewsProvider>
-              <EssaysProvider>
-                <SubjectsProvider>
-                  <TasksProvider>
-                    <RootNavigator />
-                  </TasksProvider>
-                </SubjectsProvider>
-              </EssaysProvider>
-            </ReviewsProvider>
-          </ErrorsProvider>
+          <AuthProvider>
+            <RootNavigator />
+          </AuthProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

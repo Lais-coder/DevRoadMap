@@ -33,6 +33,12 @@ export class TasksService {
     subjectId?: string,
     topicId?: string,
   ) {
+    if (topicId && !subjectId) {
+      throw new BadRequestException(
+        'Informe a disciplina do conteúdo vinculado.',
+      );
+    }
+
     if (subjectId) {
       const subject = await this.prisma.subject.findFirst({
         where: { id: subjectId, userId },
@@ -105,8 +111,14 @@ export class TasksService {
       dto.subjectId !== undefined
         ? this.normalizeOptional(dto.subjectId)
         : (existing.subjectId ?? undefined);
-    const nextTopicId =
-      dto.topicId !== undefined
+    // Sem disciplina não há conteúdo: limpar a disciplina limpa o conteúdo.
+    const clearsTopicWithSubject =
+      dto.subjectId !== undefined &&
+      !nextSubjectId &&
+      dto.topicId === undefined;
+    const nextTopicId = clearsTopicWithSubject
+      ? undefined
+      : dto.topicId !== undefined
         ? this.normalizeOptional(dto.topicId)
         : (existing.topicId ?? undefined);
 
@@ -132,7 +144,7 @@ export class TasksService {
         ...(dto.subjectId !== undefined
           ? { subjectId: nextSubjectId ?? null }
           : {}),
-        ...(dto.topicId !== undefined
+        ...(dto.topicId !== undefined || clearsTopicWithSubject
           ? { topicId: nextTopicId ?? null }
           : {}),
         status: nextStatus,

@@ -35,7 +35,9 @@ npm run typecheck
 
 ## Executar a API
 
-Veja [apps/api/README.md](apps/api/README.md) (configurar o `.env`, rodar `npm run prisma:migrate` e depois `npm run api:dev`).
+Veja [apps/api/README.md](apps/api/README.md). Em desenvolvimento: `npm run db:up`, `npm run prisma:migrate`, `npm run prisma:seed` e `npm run api:dev`.
+
+O app exige login, então **a API precisa estar rodando** para entrar. O app procura a API em `http://localhost:3333/api`. Para o emulador Android ou um celular físico, crie `apps/mobile/.env` a partir do `.env.example` e ajuste `EXPO_PUBLIC_API_URL`.
 
 ## Organização
 

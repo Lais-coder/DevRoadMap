@@ -1,0 +1,27 @@
+# Banco PostgreSQL local para desenvolvimento da API.
+# Subir: npm run db:up   |   Parar: npm run db:down   |   Apagar os dados: npm run db:reset
+# Em produção o banco é o PostgreSQL do Supabase (veja apps/api/README.md).
+name: devroadmap
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: devroadmap-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: devroadmap
+      POSTGRES_PASSWORD: devroadmap
+      POSTGRES_DB: devroadmap
+    ports:
+      # Porta 5433 no host (evita conflito com outro Postgres na 5432). Só aceita conexões desta máquina.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devroadmap -d devroadmap"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
