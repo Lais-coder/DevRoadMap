@@ -24,15 +24,12 @@ import {
 } from 'class-validator';
 
 import { IsStudyLink } from '../../common/is-study-link.decorator';
-
-/** Item salvo no aparelho. `id` é o id local, usado só para as relações. */
-class ImportItemDto {
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  id: string;
-}
+import { ImportItemDto } from './import-item.dto';
+import {
+  ImportEssayDto,
+  ImportGoalDto,
+  ImportQuestionDto,
+} from './import-notebook.dto';
 
 export class ImportSubjectDto extends ImportItemDto {
   @ApiProperty()
@@ -178,4 +175,28 @@ export class ImportStudiesDto {
   @ValidateNested({ each: true })
   @Type(() => ImportTaskDto)
   tasks: ImportTaskDto[];
+
+  @ApiPropertyOptional({ type: [ImportEssayDto] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(2000)
+  @ValidateNested({ each: true })
+  @Type(() => ImportEssayDto)
+  essays?: ImportEssayDto[];
+
+  @ApiPropertyOptional({ type: [ImportQuestionDto] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(3000)
+  @ValidateNested({ each: true })
+  @Type(() => ImportQuestionDto)
+  questions?: ImportQuestionDto[];
+
+  @ApiPropertyOptional({ type: [ImportGoalDto] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(2000)
+  @ValidateNested({ each: true })
+  @Type(() => ImportGoalDto)
+  goals?: ImportGoalDto[];
 }

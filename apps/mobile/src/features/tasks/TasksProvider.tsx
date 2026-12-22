@@ -9,8 +9,8 @@ import {
 } from 'react';
 
 import { useApi } from '../auth/useApi';
+import { withoutMissingLinks } from '../subjects/studyLinks';
 import { useSubjects } from '../subjects/SubjectsProvider';
-import type { Subject, Topic } from '../subjects/subjectTypes';
 import type { NewStudyTask, StudyTask } from './taskTypes';
 import { createTasks, fetchTasks, patchTask, removeTask } from './tasksApi';
 
@@ -26,28 +26,6 @@ interface TasksContextValue {
 }
 
 const TasksContext = createContext<TasksContextValue | null>(null);
-
-/**
- * Excluir uma disciplina ou um conteúdo desfaz o vínculo no banco; aqui, a
- * atividade já carregada acompanha.
- */
-function withoutMissingLinks(
-  task: StudyTask,
-  subjects: Subject[],
-  topics: Topic[],
-): StudyTask {
-  const hasSubject = subjects.some((item) => item.id === task.subjectId);
-  const hasTopic =
-    hasSubject && topics.some((item) => item.id === task.topicId);
-  if (hasSubject === Boolean(task.subjectId) && hasTopic === Boolean(task.topicId)) {
-    return task;
-  }
-  return {
-    ...task,
-    subjectId: hasSubject ? task.subjectId : undefined,
-    topicId: hasTopic ? task.topicId : undefined,
-  };
-}
 
 export function TasksProvider({ children }: React.PropsWithChildren) {
   const api = useApi();

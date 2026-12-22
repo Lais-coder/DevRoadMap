@@ -84,10 +84,18 @@ async function main() {
         id: importId(userId, 'task', item.id),
       })),
     });
-    await tx.essay.createMany({ data: own(demo.essays) });
+    await tx.essay.createMany({
+      data: own(demo.essays).map((item) => ({
+        ...item,
+        id: importId(userId, 'essay', item.id),
+      })),
+    });
     await tx.errorQuestion.createMany({
       data: own(
-        demo.questions.map(({ reviews: _reviews, ...item }) => link(item)),
+        demo.questions.map(({ reviews: _reviews, ...item }) => ({
+          ...link(item),
+          id: importId(userId, 'question', item.id),
+        })),
       ),
     });
     await tx.errorReview.createMany({
@@ -96,11 +104,16 @@ async function main() {
         question.reviews.map(({ id: _id, ...review }) => ({
           ...review,
           userId,
-          questionId: question.id,
+          questionId: importId(userId, 'question', question.id),
         })),
       ),
     });
-    await tx.monthlyGoal.createMany({ data: own(demo.goals) });
+    await tx.monthlyGoal.createMany({
+      data: own(demo.goals).map((item) => ({
+        ...item,
+        id: importId(userId, 'goal', item.id),
+      })),
+    });
   });
 
   console.log(`Usuário de demonstração: ${DEMO_EMAIL}`);

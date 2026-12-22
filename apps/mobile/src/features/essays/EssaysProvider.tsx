@@ -8,7 +8,8 @@ import {
   useState,
 } from 'react';
 
-import { loadEssays, saveEssays } from './essayStorage';
+import { useApi } from '../auth/useApi';
+import { createEssay, fetchEssays, patchEssay, removeEssay } from './essaysApi';
 import type { Essay, EssayArea, EssayStatus, NewEssay } from './essayTypes';
 
 interface EssaysContextValue {
@@ -25,11 +26,8 @@ interface EssaysContextValue {
 
 const EssaysContext = createContext<EssaysContextValue | null>(null);
 
-function createEssayId() {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
 export function EssaysProvider({ children }: React.PropsWithChildren) {
+  const api = useApi();
   const [essays, setEssays] = useState<Essay[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -51,23 +49,9 @@ export function EssaysProvider({ children }: React.PropsWithChildren) {
     );
   }, []);
 
-  const reload = useCallback(async () => {
-    setIsLoading(true);
-    setLoadError(null);
-    isLoadedRef.current = false;
-    try {
-      const loaded = await loadEssays();
-      commitLoaded(loaded);
-    } catch (error) {
-      commitError(error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [commitError, commitLoaded]);
-
   useEffect(() => {
     let isMounted = true;
-    loadEssays()
+    fetchEssays(api)
       .then((loaded) => {
         if (isMounted) commitLoaded(loaded);
       })
@@ -81,110 +65,98 @@ export function EssaysProvider({ children }: React.PropsWithChildren) {
     return () => {
       isMounted = false;
     };
-  }, [commitError, commitLoaded]);
+  }, [api, commitError, commitLoaded]);
 
+  /** Uma operação por vez, para uma resposta não desfazer a outra. */
+  const enqueue = useCallback(<T,>(run: () => Promise<T>): Promise<T> => {
+    const operation = operationQueueRef.current.then(run);
+    operationQueueRef.current = operation.then(
+      () => undefined,
+      () => undefined,
+    );
+    return operation;
+  }, []);
+
+  const reload = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      await enqueue(async () => commitLoaded(await fetchEssays(api)));
+    } catch (error) {
+      commitError(error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [api, commitError, commitLoaded, enqueue]);
+
+  /** Grava na API e só então atualiza a tela com a resposta. */
   const mutate = useCallback(
     <T,>(
-      update: (current: Essay[]) => { next: Essay[]; result: T },
-    ): Promise<T> => {
-      const operation = operationQueueRef.current.then(async () => {
+      send: (current: Essay[]) => Promise<T>,
+      update: (current: Essay[], result: T) => Essay[],
+    ): Promise<T> =>
+      enqueue(async () => {
         if (!isLoadedRef.current) {
           throw new Error('As redações ainda não foram carregadas.');
         }
-        const { next, result } = update(essaysRef.current);
-        await saveEssays(next);
-        essaysRef.current = next;
-        setEssays(next);
+        const result = await send(essaysRef.current);
+        commitLoaded(update(essaysRef.current, result));
         return result;
-      });
-
-      operationQueueRef.current = operation.then(
-        () => undefined,
-        () => undefined,
-      );
-      return operation;
-    },
-    [],
+      }),
+    [commitLoaded, enqueue],
   );
 
   const addEssay = useCallback(
     (newEssay: NewEssay) =>
-      mutate((current) => {
-        const now = new Date().toISOString();
-        const created: Essay = {
-          ...newEssay,
-          id: createEssayId(),
-          createdAt: now,
-          updatedAt: now,
-        };
-        return {
-          next: [created, ...current],
-          result: created,
-        };
-      }),
-    [mutate],
+      mutate(
+        () => createEssay(api, newEssay),
+        (current, created) => [created, ...current],
+      ),
+    [api, mutate],
+  );
+
+  const patch = useCallback(
+    async (id: string, changes: Partial<NewEssay>) => {
+      await mutate(
+        async (current) => {
+          const essay = current.find((item) => item.id === id);
+          if (!essay) {
+            throw new Error(
+              'A redação que você tentou editar não foi encontrada.',
+            );
+          }
+          return patchEssay(api, id, { ...essay, ...changes });
+        },
+        (current, updated) =>
+          current.map((essay) => (essay.id === id ? updated : essay)),
+      );
+    },
+    [api, mutate],
   );
 
   const updateEssay = useCallback(
-    (id: string, changes: NewEssay) =>
-      mutate((current) => {
-        if (!current.some((essay) => essay.id === id)) {
-          throw new Error('A redação que você tentou editar não foi encontrada.');
-        }
-        const now = new Date().toISOString();
-        return {
-          next: current.map((essay) =>
-            essay.id === id ? { ...essay, ...changes, updatedAt: now } : essay,
-          ),
-          result: undefined,
-        };
-      }),
-    [mutate],
+    (id: string, changes: NewEssay) => patch(id, changes),
+    [patch],
   );
 
   const updateEssayStatus = useCallback(
-    (id: string, status: EssayStatus) =>
-      mutate((current) => {
-        if (!current.some((essay) => essay.id === id)) {
-          throw new Error('A redação que você tentou mover não foi encontrada.');
-        }
-        const now = new Date().toISOString();
-        return {
-          next: current.map((essay) =>
-            essay.id === id ? { ...essay, status, updatedAt: now } : essay,
-          ),
-          result: undefined,
-        };
-      }),
-    [mutate],
+    (id: string, status: EssayStatus) => patch(id, { status }),
+    [patch],
   );
 
   const updateEssayArea = useCallback(
-    (id: string, area: EssayArea) =>
-      mutate((current) => {
-        if (!current.some((essay) => essay.id === id)) {
-          throw new Error(
-            'A redação que você tentou atualizar não foi encontrada.',
-          );
-        }
-        const now = new Date().toISOString();
-        return {
-          next: current.map((essay) =>
-            essay.id === id ? { ...essay, area, updatedAt: now } : essay,
-          ),
-          result: undefined,
-        };
-      }),
-    [mutate],
+    (id: string, area: EssayArea) => patch(id, { area }),
+    [patch],
   );
 
   const deleteEssay = useCallback(
-    (id: string) =>
-      mutate((current) => ({
-        next: current.filter((essay) => essay.id !== id),
-        result: undefined,
-      })),
-    [mutate],
+    async (id: string) => {
+      await mutate(
+        () => removeEssay(api, id),
+        (current) => current.filter((essay) => essay.id !== id),
+      );
+    },
+    [api, mutate],
   );
 
   const value = useMemo(

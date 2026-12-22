@@ -4,8 +4,8 @@ Aplicativo mobile para organizar estudos, acompanhar o progresso e planejar a ev
 
 ## Estado do projeto
 
-- **Mobile** (Expo + React Native + TypeScript): telas de dashboard, semana, calendário, disciplinas, revisões, caderno de erros, redações e configurações funcionando, com dados salvos localmente.
-- **API** (NestJS + Prisma + PostgreSQL no Supabase): fundação, autenticação JWT e CRUD de disciplinas/conteúdos e atividades. O mobile ainda não está integrado à API.
+- **Mobile** (Expo + React Native + TypeScript): telas de dashboard, semana, calendário, disciplinas, revisões, caderno de erros, redações e configurações funcionando, com login e os dados de estudo salvos na conta pela API.
+- **API** (NestJS + Prisma + PostgreSQL no Supabase): fundação, autenticação JWT, gestão de usuários e rotas de disciplinas/conteúdos, atividades, caderno de erros e redações.
 - **Assistente de IA**: planejado.
 
 Detalhes, decisões e roadmap: [docs/architecture.md](docs/architecture.md). Agentes de IA: comecem por [AGENTS.md](AGENTS.md).

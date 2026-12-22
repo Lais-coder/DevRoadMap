@@ -8,20 +8,23 @@ import {
   useState,
 } from 'react';
 
+import { useApi, type Api } from '../auth/useApi';
+import { withoutMissingLinks } from '../subjects/studyLinks';
+import { useSubjects } from '../subjects/SubjectsProvider';
 import type { StudyTrack } from '../tracks/trackTypes';
 import {
-  applyReviewResult,
-  completeCorrection as finishCorrection,
-  createId,
-  getMissingCorrectionFields,
-  needsCorrection,
-} from './errorSchedule';
-import {
-  loadErrorQuestions,
-  loadMonthlyGoals,
-  saveErrorQuestions,
-  saveMonthlyGoals,
-} from './errorStorage';
+  createGoal,
+  createQuestion,
+  fetchGoals,
+  fetchQuestions,
+  patchGoal,
+  patchQuestion,
+  postReview,
+  putCorrection,
+  putMastery,
+  removeGoal,
+  removeQuestion,
+} from './errorsApi';
 import type {
   ErrorCorrection,
   ErrorQuestion,
@@ -56,10 +59,6 @@ interface ErrorsContextValue {
   ) => Promise<void>;
   updateMastery: (id: string, mastery: MasteryCriteria) => Promise<void>;
   deleteError: (id: string) => Promise<void>;
-  /** Troca os vínculos das questões depois de importar as disciplinas. */
-  updateLinks: (
-    relink: (question: ErrorQuestion) => ErrorQuestion,
-  ) => Promise<void>;
   addGoal: (track: StudyTrack, month: string, text: string) => Promise<void>;
   toggleGoal: (id: string) => Promise<void>;
   deleteGoal: (id: string) => Promise<void>;
@@ -109,15 +108,23 @@ function normalizeCorrection(input: ErrorCorrection): ErrorCorrection {
   };
 }
 
-async function loadSnapshot(): Promise<Snapshot> {
+async function loadSnapshot(api: Api): Promise<Snapshot> {
   const [errors, goals] = await Promise.all([
-    loadErrorQuestions(),
-    loadMonthlyGoals(),
+    fetchQuestions(api),
+    fetchGoals(api),
   ]);
   return { errors, goals };
 }
 
 export function ErrorsProvider({ children }: React.PropsWithChildren) {
+  const api = useApi();
+  const {
+    subjects,
+    topics,
+    isLoading: subjectsLoading,
+    loadError: subjectsError,
+  } = useSubjects();
+  const canCheckLinks = !subjectsLoading && !subjectsError;
   const [snapshot, setSnapshot] = useState<Snapshot>(EMPTY);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -139,22 +146,9 @@ export function ErrorsProvider({ children }: React.PropsWithChildren) {
     );
   }, []);
 
-  const reload = useCallback(async () => {
-    setIsLoading(true);
-    setLoadError(null);
-    isLoadedRef.current = false;
-    try {
-      commitLoaded(await loadSnapshot());
-    } catch (error) {
-      commitError(error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [commitError, commitLoaded]);
-
   useEffect(() => {
     let isMounted = true;
-    loadSnapshot()
+    loadSnapshot(api)
       .then((loaded) => {
         if (isMounted) commitLoaded(loaded);
       })
@@ -168,99 +162,90 @@ export function ErrorsProvider({ children }: React.PropsWithChildren) {
     return () => {
       isMounted = false;
     };
-  }, [commitError, commitLoaded]);
+  }, [api, commitError, commitLoaded]);
 
+  /** Uma operação por vez, para uma resposta não desfazer a outra. */
+  const enqueue = useCallback(<T,>(run: () => Promise<T>): Promise<T> => {
+    const operation = operationQueueRef.current.then(run);
+    operationQueueRef.current = operation.then(
+      () => undefined,
+      () => undefined,
+    );
+    return operation;
+  }, []);
+
+  const reload = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      await enqueue(async () => commitLoaded(await loadSnapshot(api)));
+    } catch (error) {
+      commitError(error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [api, commitError, commitLoaded, enqueue]);
+
+  /** Grava na API e só então atualiza a tela com a resposta. */
   const mutate = useCallback(
-    (update: (current: Snapshot) => Snapshot): Promise<void> => {
-      const operation = operationQueueRef.current.then(async () => {
+    <T,>(
+      send: () => Promise<T>,
+      update: (current: Snapshot, result: T) => Snapshot,
+    ): Promise<T> =>
+      enqueue(async () => {
         if (!isLoadedRef.current) {
           throw new Error(
             'Aguarde o carregamento do caderno de erros antes de salvar alterações.',
           );
         }
-
-        const current = snapshotRef.current;
-        const next = update(current);
-        if (next.errors !== current.errors) {
-          await saveErrorQuestions(next.errors);
-        }
-        if (next.goals !== current.goals) await saveMonthlyGoals(next.goals);
-        snapshotRef.current = next;
-        setSnapshot(next);
-      });
-
-      operationQueueRef.current = operation.catch(() => undefined);
-      return operation;
-    },
-    [],
+        const result = await send();
+        commitLoaded(update(snapshotRef.current, result));
+        return result;
+      }),
+    [commitLoaded, enqueue],
   );
 
+  /** Para as operações em que a API devolve a questão atualizada. */
   const mutateQuestion = useCallback(
-    (id: string, update: (question: ErrorQuestion) => ErrorQuestion) =>
-      mutate((current) => ({
+    async (send: () => Promise<ErrorQuestion>) => {
+      await mutate(send, (current, updated) => ({
         ...current,
         errors: current.errors.map((item) =>
-          item.id === id
-            ? { ...update(item), updatedAt: new Date().toISOString() }
-            : item,
+          item.id === updated.id ? updated : item,
         ),
-      })),
+      }));
+    },
     [mutate],
   );
 
   const addError = useCallback(
-    async (input: NewErrorQuestion): Promise<ErrorQuestion> => {
-      const now = new Date().toISOString();
-      const draft: ErrorQuestion = {
-        ...normalizeInput(input),
-        id: createId(),
-        number: 0,
-        status: 'pending',
-        theoryReviewed: false,
-        reviews: [],
-        canExplain: false,
-        solvesSimilar: false,
-        createdAt: now,
-        updatedAt: now,
-      };
-      let created = draft;
-      await mutate((current) => {
-        const last = current.errors.reduce(
-          (max, item) => Math.max(max, item.number),
-          0,
-        );
-        created = { ...draft, number: last + 1 };
-        return { ...current, errors: [created, ...current.errors] };
-      });
-      return created;
+    async (input: NewErrorQuestion) => {
+      const normalized = normalizeInput(input);
+      return mutate(
+        () => createQuestion(api, normalized),
+        (current, created) => ({
+          ...current,
+          errors: [created, ...current.errors],
+        }),
+      );
     },
-    [mutate],
+    [api, mutate],
   );
 
   const updateError = useCallback(
     async (id: string, changes: NewErrorQuestion) => {
       const normalized = normalizeInput(changes);
-      await mutateQuestion(id, (item) => ({ ...item, ...normalized }));
+      await mutateQuestion(() => patchQuestion(api, id, normalized));
     },
-    [mutateQuestion],
+    [api, mutateQuestion],
   );
 
   const saveCorrection = useCallback(
-    async (id: string, correction: ErrorCorrection, complete: boolean) => {
-      const normalized = normalizeCorrection(correction);
-      await mutateQuestion(id, (item) => {
-        const updated = { ...item, ...normalized };
-        if (!complete) return updated;
-        const missing = getMissingCorrectionFields(item, normalized);
-        if (missing.length > 0) {
-          throw new Error(`Para concluir, preencha: ${missing.join(', ')}.`);
-        }
-        return needsCorrection(item)
-          ? finishCorrection(updated, new Date())
-          : updated;
-      });
-    },
-    [mutateQuestion],
+    (id: string, correction: ErrorCorrection, complete: boolean) =>
+      mutateQuestion(() =>
+        putCorrection(api, id, normalizeCorrection(correction), complete),
+      ),
+    [api, mutateQuestion],
   );
 
   const recordReview = useCallback(
@@ -269,72 +254,89 @@ export function ErrorsProvider({ children }: React.PropsWithChildren) {
       reviewId: string,
       result: ReviewResult,
       mastery: MasteryCriteria,
-    ) =>
-      mutateQuestion(id, (item) =>
-        applyReviewResult(item, reviewId, result, mastery, new Date()),
-      ),
-    [mutateQuestion],
+    ) => mutateQuestion(() => postReview(api, id, reviewId, result, mastery)),
+    [api, mutateQuestion],
   );
 
   const updateMastery = useCallback(
     (id: string, mastery: MasteryCriteria) =>
-      mutateQuestion(id, (item) => ({ ...item, ...mastery })),
-    [mutateQuestion],
+      mutateQuestion(() => putMastery(api, id, mastery)),
+    [api, mutateQuestion],
   );
 
   const deleteError = useCallback(
-    (id: string) =>
-      mutate((current) => ({
-        ...current,
-        errors: current.errors.filter((item) => item.id !== id),
-      })),
-    [mutate],
-  );
-
-  const updateLinks = useCallback(
-    (relink: (question: ErrorQuestion) => ErrorQuestion) =>
-      mutate((current) => ({ ...current, errors: current.errors.map(relink) })),
-    [mutate],
+    async (id: string) => {
+      await mutate(
+        () => removeQuestion(api, id),
+        (current) => ({
+          ...current,
+          errors: current.errors.filter((item) => item.id !== id),
+        }),
+      );
+    },
+    [api, mutate],
   );
 
   const addGoal = useCallback(
     async (track: StudyTrack, month: string, text: string) => {
       const trimmed = text.trim();
       if (!trimmed) throw new Error('Escreva a meta antes de adicionar.');
-      await mutate((current) => ({
-        ...current,
-        goals: [
-          ...current.goals,
-          { id: createId(), track, month, text: trimmed, done: false },
-        ],
-      }));
+      await mutate(
+        () => createGoal(api, track, month, trimmed),
+        (current, created) => ({
+          ...current,
+          goals: [...current.goals, created],
+        }),
+      );
     },
-    [mutate],
+    [api, mutate],
   );
 
   const toggleGoal = useCallback(
-    (id: string) =>
-      mutate((current) => ({
-        ...current,
-        goals: current.goals.map((goal) =>
-          goal.id === id ? { ...goal, done: !goal.done } : goal,
-        ),
-      })),
-    [mutate],
+    async (id: string) => {
+      await mutate(
+        () => {
+          const goal = snapshotRef.current.goals.find((item) => item.id === id);
+          return patchGoal(api, id, !goal?.done);
+        },
+        (current, updated) => ({
+          ...current,
+          goals: current.goals.map((goal) =>
+            goal.id === id ? updated : goal,
+          ),
+        }),
+      );
+    },
+    [api, mutate],
   );
 
   const deleteGoal = useCallback(
-    (id: string) =>
-      mutate((current) => ({
-        ...current,
-        goals: current.goals.filter((goal) => goal.id !== id),
-      })),
-    [mutate],
+    async (id: string) => {
+      await mutate(
+        () => removeGoal(api, id),
+        (current) => ({
+          ...current,
+          goals: current.goals.filter((goal) => goal.id !== id),
+        }),
+      );
+    },
+    [api, mutate],
+  );
+
+  const errors = useMemo(
+    () =>
+      canCheckLinks
+        ? snapshot.errors.map((item) =>
+            withoutMissingLinks(item, subjects, topics),
+          )
+        : snapshot.errors,
+    [canCheckLinks, snapshot.errors, subjects, topics],
   );
 
   const value = useMemo<ErrorsContextValue>(
     () => ({
-      ...snapshot,
+      errors,
+      goals: snapshot.goals,
       isLoading,
       loadError,
       reload,
@@ -344,13 +346,13 @@ export function ErrorsProvider({ children }: React.PropsWithChildren) {
       recordReview,
       updateMastery,
       deleteError,
-      updateLinks,
       addGoal,
       toggleGoal,
       deleteGoal,
     }),
     [
-      snapshot,
+      errors,
+      snapshot.goals,
       isLoading,
       loadError,
       reload,
@@ -360,7 +362,6 @@ export function ErrorsProvider({ children }: React.PropsWithChildren) {
       recordReview,
       updateMastery,
       deleteError,
-      updateLinks,
       addGoal,
       toggleGoal,
       deleteGoal,

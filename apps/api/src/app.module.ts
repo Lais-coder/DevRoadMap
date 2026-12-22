@@ -3,6 +3,8 @@ import { ConfigModule } from '@nestjs/config';
 
 import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
+import { ErrorsModule } from './errors/errors.module';
+import { EssaysModule } from './essays/essays.module';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { StudiesImportModule } from './studies-import/studies-import.module';
@@ -18,6 +20,8 @@ import { TasksModule } from './tasks/tasks.module';
     AdminModule,
     SubjectsModule,
     TasksModule,
+    EssaysModule,
+    ErrorsModule,
     StudiesImportModule,
   ],
 })

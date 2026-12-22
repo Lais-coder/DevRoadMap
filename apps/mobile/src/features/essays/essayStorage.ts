@@ -9,6 +9,10 @@ import {
   type EssayStatus,
 } from './essayTypes';
 
+/**
+ * Formato antigo, de quando os dados ficavam só no aparelho. É lido apenas
+ * para importar para a conta (`features/import`) e nunca é apagado.
+ */
 const ESSAYS_STORAGE_KEY = '@devroadmap/essays/v1';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -50,7 +54,7 @@ function isEssay(value: unknown): value is Essay {
   );
 }
 
-export async function loadEssays(): Promise<Essay[]> {
+export async function loadLocalEssays(): Promise<Essay[]> {
   const raw = await AsyncStorage.getItem(ESSAYS_STORAGE_KEY);
   if (raw === null) return [];
 
@@ -66,8 +70,4 @@ export async function loadEssays(): Promise<Essay[]> {
   }
 
   return parsed.filter(isEssay);
-}
-
-export async function saveEssays(essays: Essay[]): Promise<void> {
-  await AsyncStorage.setItem(ESSAYS_STORAGE_KEY, JSON.stringify(essays));
 }
