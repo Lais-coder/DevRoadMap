@@ -14,6 +14,7 @@ npm run prisma:seed      # cria o primeiro admin
 npm run api:dev          # http://localhost:3333/docs
 ```
 
+- `npm run prisma:seed:demo` cria o usuário `demo@example.com` com dados de exemplo e mostra a senha (só em banco local; rodar de novo recria tudo). No app, os mesmos dados são carregados em *Configurações > Sistema*, em desenvolvimento.
 - `npm run db:down` para o banco; os dados continuam no volume.
 - `npm run db:reset` apaga **todos os dados locais** e sobe um banco vazio (rode as migrations e o seed de novo).
 

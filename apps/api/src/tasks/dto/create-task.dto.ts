@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { StudyTaskStatus } from '@prisma/client';
+import { StudyTaskStatus, StudyTrack } from '@prisma/client';
 import {
   IsEnum,
   IsInt,
@@ -66,6 +66,14 @@ export class CreateTaskDto {
   @IsString()
   @IsNotEmpty()
   topicId?: string;
+
+  /** `null` remove o foco: vale o da disciplina. */
+  @ApiPropertyOptional({ enum: StudyTrack, nullable: true })
+  @IsOptional()
+  @IsEnum(StudyTrack, {
+    message: 'Foco inválido. Use: uece, concurso, enem ou ingles.',
+  })
+  track?: StudyTrack | null;
 
   @ApiPropertyOptional({ enum: StudyTaskStatus, default: StudyTaskStatus.todo })
   @IsOptional()

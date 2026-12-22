@@ -1,3 +1,5 @@
+import type { StudyTrack } from '../tracks/trackTypes';
+
 export type EssayStatus =
   | 'start'
   | 'in_progress'
@@ -19,6 +21,7 @@ export interface Essay {
   id: string;
   theme: string;
   area: EssayArea;
+  track?: StudyTrack;
   status: EssayStatus;
   score?: number;
   feedback?: string;

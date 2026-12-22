@@ -28,6 +28,7 @@ import {
   type ThemeMode,
 } from '../../theme/themeCatalog';
 import { useTheme } from '../../theme/ThemeProvider';
+import { DemoDataCard } from '../demo/DemoDataCard';
 import { useEssays } from '../essays/EssaysProvider';
 import { useSubjects } from '../subjects/SubjectsProvider';
 import { useTasks } from '../tasks/TasksProvider';
@@ -502,6 +503,8 @@ export function SettingsScreen() {
                     localmente no dispositivo via AsyncStorage.
                   </Text>
                 </View>
+
+                {__DEV__ ? <DemoDataCard /> : null}
 
                 <Pressable
                   accessibilityRole="button"

@@ -11,6 +11,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
+import { TrackSelect } from '../../tracks/components/TrackChips';
+import type { StudyTrack } from '../../tracks/trackTypes';
 import {
   ESSAY_AREAS,
   ESSAY_STATUSES,
@@ -25,6 +27,7 @@ interface EssayFormModalProps {
   visible: boolean;
   essay?: Essay;
   initialStatus?: EssayStatus;
+  initialTrack?: StudyTrack;
   onClose: () => void;
   onSave: (data: NewEssay) => Promise<void>;
 }
@@ -33,6 +36,7 @@ export function EssayFormModal({
   visible,
   essay,
   initialStatus,
+  initialTrack,
   onClose,
   onSave,
 }: EssayFormModalProps) {
@@ -42,6 +46,7 @@ export function EssayFormModal({
   const [status, setStatus] = useState<EssayStatus>(
     essay?.status ?? initialStatus ?? 'start',
   );
+  const [track, setTrack] = useState(essay ? essay.track : initialTrack);
   const [scoreText, setScoreText] = useState(
     essay?.score !== undefined ? String(essay.score) : '',
   );
@@ -107,6 +112,7 @@ export function EssayFormModal({
       await onSave({
         theme: normalizedTheme,
         area,
+        track,
         status,
         score: parsedScore,
         feedback: normalizedFeedback || undefined,
@@ -222,6 +228,12 @@ export function EssayFormModal({
                   />
                 </View>
               </View>
+
+              <TrackSelect
+                value={track}
+                onChange={setTrack}
+                hint="A redação aparece na página escolhida."
+              />
 
               {essay ? (
                 <View className="gap-2">

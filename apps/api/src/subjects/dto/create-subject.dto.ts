@@ -1,5 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { StudyTrack } from '@prisma/client';
 import {
+  ArrayUnique,
+  IsArray,
+  IsEnum,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -26,4 +30,14 @@ export class CreateSubjectDto {
     message: 'Informe uma cor hexadecimal válida (ex.: #8BAA98).',
   })
   color: string;
+
+  @ApiPropertyOptional({ enum: StudyTrack, isArray: true })
+  @IsOptional()
+  @IsArray({ message: 'Os focos de estudo devem ser uma lista.' })
+  @ArrayUnique({ message: 'Não repita focos de estudo.' })
+  @IsEnum(StudyTrack, {
+    each: true,
+    message: 'Foco inválido. Use: uece, concurso, enem ou ingles.',
+  })
+  tracks?: StudyTrack[];
 }

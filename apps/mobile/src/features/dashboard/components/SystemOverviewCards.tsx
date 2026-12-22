@@ -4,15 +4,17 @@ import { Platform, Pressable, Text, View } from 'react-native';
 
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useEssays } from '../../essays/EssaysProvider';
-import { useReviews } from '../../reviews/ReviewsProvider';
+import { buildAgenda } from '../../errors/errorSchedule';
+import { useErrors } from '../../errors/ErrorsProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import { useTasks } from '../../tasks/TasksProvider';
+import { getDateKey } from '../../tasks/taskTypes';
 
 export function SystemOverviewCards() {
   const { colors, settings } = useTheme();
   const { tasks, isLoading: tasksLoading } = useTasks();
   const { subjects, topics, isLoading: subjectsLoading } = useSubjects();
-  const { reviews, isLoading: reviewsLoading } = useReviews();
+  const { errors, isLoading: errorsLoading } = useErrors();
   const { essays, isLoading: essaysLoading } = useEssays();
 
   const blurClass =
@@ -28,10 +30,8 @@ export function SystemOverviewCards() {
   const completedTopics = topics.filter(
     (topic) => topic.status === 'completed',
   ).length;
-  const pendingReviews = reviews.filter(
-    (review) => review.status !== 'done',
-  ).length;
-  const doneReviews = reviews.filter((review) => review.status === 'done').length;
+  const agenda = buildAgenda(errors, getDateKey(new Date()));
+  const dueReviews = agenda.overdue.length + agenda.today.length;
   const resultEssays = essays.filter((essay) => essay.status === 'result').length;
 
   const cards = [
@@ -68,12 +68,14 @@ export function SystemOverviewCards() {
     {
       key: 'reviews',
       label: 'Revisões',
-      value: reviewsLoading ? '—' : String(reviews.length),
-      subtitle: reviewsLoading
+      value: errorsLoading ? '—' : String(dueReviews),
+      subtitle: errorsLoading
         ? 'Carregando...'
-        : pendingReviews > 0
-          ? `${pendingReviews} para revisar`
-          : `${doneReviews} ${doneReviews === 1 ? 'revisada' : 'revisadas'}`,
+        : agenda.overdue.length > 0
+          ? `${agenda.overdue.length} ${agenda.overdue.length === 1 ? 'atrasada' : 'atrasadas'}`
+          : dueReviews > 0
+            ? 'para hoje'
+            : 'em dia',
       icon: RotateCw,
       route: '/reviews' as const,
     },

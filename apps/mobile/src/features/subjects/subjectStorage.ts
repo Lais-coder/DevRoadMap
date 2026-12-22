@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { isValidStudyLink } from '../tasks/studyLink';
+import { isStudyTrack } from '../tracks/trackTypes';
 import {
   SUBJECT_COLORS,
   type Subject,
@@ -91,6 +92,10 @@ export async function loadSubjectsSnapshot(): Promise<SubjectsSnapshot> {
     subjects = parsed.filter(isSubject).map((subject) => ({
       ...subject,
       color: subject.color || SUBJECT_COLORS[0],
+      // Disciplinas salvas antes das páginas de estudo não têm `tracks`.
+      tracks: Array.isArray(subject.tracks)
+        ? subject.tracks.filter(isStudyTrack)
+        : [],
     }));
   }
 

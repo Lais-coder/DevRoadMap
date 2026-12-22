@@ -8,32 +8,67 @@ import {
   useState,
 } from 'react';
 
-import { loadErrorQuestions, saveErrorQuestions } from './errorStorage';
+import type { StudyTrack } from '../tracks/trackTypes';
+import {
+  applyReviewResult,
+  completeCorrection as finishCorrection,
+  createId,
+  getMissingCorrectionFields,
+  needsCorrection,
+} from './errorSchedule';
+import {
+  loadErrorQuestions,
+  loadMonthlyGoals,
+  saveErrorQuestions,
+  saveMonthlyGoals,
+} from './errorStorage';
 import type {
-  ErrorCategory,
+  ErrorCorrection,
   ErrorQuestion,
-  ErrorStatus,
+  MasteryCriteria,
+  MonthlyGoal,
   NewErrorQuestion,
+  ReviewResult,
 } from './errorTypes';
 
 interface ErrorsContextValue {
   errors: ErrorQuestion[];
+  goals: MonthlyGoal[];
   isLoading: boolean;
   loadError: string | null;
   reload: () => Promise<void>;
   addError: (input: NewErrorQuestion) => Promise<ErrorQuestion>;
   updateError: (id: string, changes: NewErrorQuestion) => Promise<void>;
-  updateErrorStatus: (id: string, status: ErrorStatus) => Promise<void>;
-  updateErrorCategory: (id: string, category: ErrorCategory) => Promise<void>;
-  incrementReviewCount: (id: string) => Promise<void>;
+  /**
+   * Salva o diagnóstico e a correção. Com `complete`, exige todos os passos e,
+   * se a questão estiver pendente ou recorrente, inicia o ciclo de revisões.
+   */
+  saveCorrection: (
+    id: string,
+    correction: ErrorCorrection,
+    complete: boolean,
+  ) => Promise<void>;
+  recordReview: (
+    id: string,
+    reviewId: string,
+    result: ReviewResult,
+    mastery: MasteryCriteria,
+  ) => Promise<void>;
+  updateMastery: (id: string, mastery: MasteryCriteria) => Promise<void>;
   deleteError: (id: string) => Promise<void>;
+  addGoal: (track: StudyTrack, month: string, text: string) => Promise<void>;
+  toggleGoal: (id: string) => Promise<void>;
+  deleteGoal: (id: string) => Promise<void>;
 }
+
+interface Snapshot {
+  errors: ErrorQuestion[];
+  goals: MonthlyGoal[];
+}
+
+const EMPTY: Snapshot = { errors: [], goals: [] };
 
 const ErrorsContext = createContext<ErrorsContextValue | null>(null);
-
-function createErrorId() {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
 
 function normalizeOptionalText(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
@@ -41,30 +76,54 @@ function normalizeOptionalText(value: string | undefined): string | undefined {
 }
 
 function normalizeInput(input: NewErrorQuestion): NewErrorQuestion {
+  const title = input.title.trim();
+  if (!title) {
+    throw new Error('Informe a questão ou o resumo do erro.');
+  }
   return {
-    title: input.title.trim(),
+    title,
+    kind: input.kind,
     source: normalizeOptionalText(input.source),
+    track: input.track,
     subjectId: normalizeOptionalText(input.subjectId),
     topicId: normalizeOptionalText(input.topicId),
+    contentLabel: normalizeOptionalText(input.contentLabel),
     category: input.category,
-    status: input.status,
-    mistakeNotes: normalizeOptionalText(input.mistakeNotes),
-    correctionNotes: normalizeOptionalText(input.correctionNotes),
     studyLink: normalizeOptionalText(input.studyLink),
   };
 }
 
+function normalizeCorrection(input: ErrorCorrection): ErrorCorrection {
+  return {
+    category: input.category,
+    contentLabel: normalizeOptionalText(input.contentLabel),
+    mistakeNotes: normalizeOptionalText(input.mistakeNotes),
+    correctionNotes: normalizeOptionalText(input.correctionNotes),
+    theoryReviewed: input.theoryReviewed,
+    learningNotes: normalizeOptionalText(input.learningNotes),
+    preventionNotes: normalizeOptionalText(input.preventionNotes),
+  };
+}
+
+async function loadSnapshot(): Promise<Snapshot> {
+  const [errors, goals] = await Promise.all([
+    loadErrorQuestions(),
+    loadMonthlyGoals(),
+  ]);
+  return { errors, goals };
+}
+
 export function ErrorsProvider({ children }: React.PropsWithChildren) {
-  const [errors, setErrors] = useState<ErrorQuestion[]>([]);
+  const [snapshot, setSnapshot] = useState<Snapshot>(EMPTY);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const errorsRef = useRef<ErrorQuestion[]>([]);
+  const snapshotRef = useRef<Snapshot>(EMPTY);
   const isLoadedRef = useRef(false);
   const operationQueueRef = useRef<Promise<void>>(Promise.resolve());
 
-  const commitLoaded = useCallback((loaded: ErrorQuestion[]) => {
-    errorsRef.current = loaded;
-    setErrors(loaded);
+  const commitLoaded = useCallback((loaded: Snapshot) => {
+    snapshotRef.current = loaded;
+    setSnapshot(loaded);
     isLoadedRef.current = true;
   }, []);
 
@@ -81,8 +140,7 @@ export function ErrorsProvider({ children }: React.PropsWithChildren) {
     setLoadError(null);
     isLoadedRef.current = false;
     try {
-      const loaded = await loadErrorQuestions();
-      commitLoaded(loaded);
+      commitLoaded(await loadSnapshot());
     } catch (error) {
       commitError(error);
     } finally {
@@ -92,7 +150,7 @@ export function ErrorsProvider({ children }: React.PropsWithChildren) {
 
   useEffect(() => {
     let isMounted = true;
-    loadErrorQuestions()
+    loadSnapshot()
       .then((loaded) => {
         if (isMounted) commitLoaded(loaded);
       })
@@ -109,12 +167,7 @@ export function ErrorsProvider({ children }: React.PropsWithChildren) {
   }, [commitError, commitLoaded]);
 
   const mutate = useCallback(
-    <T,>(
-      update: (current: ErrorQuestion[]) => {
-        next: ErrorQuestion[];
-        result: T;
-      },
-    ): Promise<T> => {
+    (update: (current: Snapshot) => Snapshot): Promise<void> => {
       const operation = operationQueueRef.current.then(async () => {
         if (!isLoadedRef.current) {
           throw new Error(
@@ -122,43 +175,60 @@ export function ErrorsProvider({ children }: React.PropsWithChildren) {
           );
         }
 
-        const { next, result } = update(errorsRef.current);
-        await saveErrorQuestions(next);
-        errorsRef.current = next;
-        setErrors(next);
-        return result;
+        const current = snapshotRef.current;
+        const next = update(current);
+        if (next.errors !== current.errors) {
+          await saveErrorQuestions(next.errors);
+        }
+        if (next.goals !== current.goals) await saveMonthlyGoals(next.goals);
+        snapshotRef.current = next;
+        setSnapshot(next);
       });
 
-      operationQueueRef.current = operation.then(
-        () => undefined,
-        () => undefined,
-      );
-
+      operationQueueRef.current = operation.catch(() => undefined);
       return operation;
     },
     [],
   );
 
+  const mutateQuestion = useCallback(
+    (id: string, update: (question: ErrorQuestion) => ErrorQuestion) =>
+      mutate((current) => ({
+        ...current,
+        errors: current.errors.map((item) =>
+          item.id === id
+            ? { ...update(item), updatedAt: new Date().toISOString() }
+            : item,
+        ),
+      })),
+    [mutate],
+  );
+
   const addError = useCallback(
     async (input: NewErrorQuestion): Promise<ErrorQuestion> => {
-      const normalized = normalizeInput(input);
-      if (!normalized.title) {
-        throw new Error('Informe a questão ou o erro encontrado.');
-      }
-
       const now = new Date().toISOString();
-      const created: ErrorQuestion = {
-        id: createErrorId(),
-        ...normalized,
-        reviewCount: 0,
+      const draft: ErrorQuestion = {
+        ...normalizeInput(input),
+        id: createId(),
+        number: 0,
+        status: 'pending',
+        theoryReviewed: false,
+        reviews: [],
+        canExplain: false,
+        solvesSimilar: false,
         createdAt: now,
         updatedAt: now,
       };
-
-      return mutate((current) => ({
-        next: [created, ...current],
-        result: created,
-      }));
+      let created = draft;
+      await mutate((current) => {
+        const last = current.errors.reduce(
+          (max, item) => Math.max(max, item.number),
+          0,
+        );
+        created = { ...draft, number: last + 1 };
+        return { ...current, errors: [created, ...current.errors] };
+      });
+      return created;
     },
     [mutate],
   );
@@ -166,108 +236,122 @@ export function ErrorsProvider({ children }: React.PropsWithChildren) {
   const updateError = useCallback(
     async (id: string, changes: NewErrorQuestion) => {
       const normalized = normalizeInput(changes);
-      if (!normalized.title) {
-        throw new Error('Informe a questão ou o erro encontrado.');
-      }
-
-      await mutate((current) => ({
-        next: current.map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                ...normalized,
-                updatedAt: new Date().toISOString(),
-              }
-            : item,
-        ),
-        result: undefined,
-      }));
+      await mutateQuestion(id, (item) => ({ ...item, ...normalized }));
     },
-    [mutate],
+    [mutateQuestion],
   );
 
-  const updateErrorStatus = useCallback(
-    async (id: string, status: ErrorStatus) => {
-      await mutate((current) => ({
-        next: current.map((item) =>
-          item.id === id
-            ? { ...item, status, updatedAt: new Date().toISOString() }
-            : item,
-        ),
-        result: undefined,
-      }));
+  const saveCorrection = useCallback(
+    async (id: string, correction: ErrorCorrection, complete: boolean) => {
+      const normalized = normalizeCorrection(correction);
+      await mutateQuestion(id, (item) => {
+        const updated = { ...item, ...normalized };
+        if (!complete) return updated;
+        const missing = getMissingCorrectionFields(item, normalized);
+        if (missing.length > 0) {
+          throw new Error(`Para concluir, preencha: ${missing.join(', ')}.`);
+        }
+        return needsCorrection(item)
+          ? finishCorrection(updated, new Date())
+          : updated;
+      });
     },
-    [mutate],
+    [mutateQuestion],
   );
 
-  const updateErrorCategory = useCallback(
-    async (id: string, category: ErrorCategory) => {
-      await mutate((current) => ({
-        next: current.map((item) =>
-          item.id === id
-            ? { ...item, category, updatedAt: new Date().toISOString() }
-            : item,
-        ),
-        result: undefined,
-      }));
-    },
-    [mutate],
+  const recordReview = useCallback(
+    (
+      id: string,
+      reviewId: string,
+      result: ReviewResult,
+      mastery: MasteryCriteria,
+    ) =>
+      mutateQuestion(id, (item) =>
+        applyReviewResult(item, reviewId, result, mastery, new Date()),
+      ),
+    [mutateQuestion],
   );
 
-  const incrementReviewCount = useCallback(
-    async (id: string) => {
-      const now = new Date().toISOString();
-      await mutate((current) => ({
-        next: current.map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                reviewCount: item.reviewCount + 1,
-                lastReviewedAt: now,
-                updatedAt: now,
-              }
-            : item,
-        ),
-        result: undefined,
-      }));
-    },
-    [mutate],
+  const updateMastery = useCallback(
+    (id: string, mastery: MasteryCriteria) =>
+      mutateQuestion(id, (item) => ({ ...item, ...mastery })),
+    [mutateQuestion],
   );
 
   const deleteError = useCallback(
-    async (id: string) => {
+    (id: string) =>
+      mutate((current) => ({
+        ...current,
+        errors: current.errors.filter((item) => item.id !== id),
+      })),
+    [mutate],
+  );
+
+  const addGoal = useCallback(
+    async (track: StudyTrack, month: string, text: string) => {
+      const trimmed = text.trim();
+      if (!trimmed) throw new Error('Escreva a meta antes de adicionar.');
       await mutate((current) => ({
-        next: current.filter((item) => item.id !== id),
-        result: undefined,
+        ...current,
+        goals: [
+          ...current.goals,
+          { id: createId(), track, month, text: trimmed, done: false },
+        ],
       }));
     },
+    [mutate],
+  );
+
+  const toggleGoal = useCallback(
+    (id: string) =>
+      mutate((current) => ({
+        ...current,
+        goals: current.goals.map((goal) =>
+          goal.id === id ? { ...goal, done: !goal.done } : goal,
+        ),
+      })),
+    [mutate],
+  );
+
+  const deleteGoal = useCallback(
+    (id: string) =>
+      mutate((current) => ({
+        ...current,
+        goals: current.goals.filter((goal) => goal.id !== id),
+      })),
     [mutate],
   );
 
   const value = useMemo<ErrorsContextValue>(
     () => ({
-      errors,
+      ...snapshot,
       isLoading,
       loadError,
       reload,
       addError,
       updateError,
-      updateErrorStatus,
-      updateErrorCategory,
-      incrementReviewCount,
+      saveCorrection,
+      recordReview,
+      updateMastery,
       deleteError,
+      addGoal,
+      toggleGoal,
+      deleteGoal,
     }),
     [
-      errors,
+      snapshot,
       isLoading,
       loadError,
       reload,
       addError,
       updateError,
-      updateErrorStatus,
-      updateErrorCategory,
-      incrementReviewCount,
+      saveCorrection,
+      recordReview,
+      updateMastery,
       deleteError,
+      addGoal,
+      toggleGoal,
+      deleteGoal,
     ],
   );
 

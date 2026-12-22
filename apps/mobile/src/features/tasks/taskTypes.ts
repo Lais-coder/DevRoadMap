@@ -1,3 +1,5 @@
+import type { StudyTrack } from '../tracks/trackTypes';
+
 export interface StudyTask {
   id: string;
   title: string;
@@ -8,6 +10,7 @@ export interface StudyTask {
   studyLink?: string;
   subjectId?: string;
   topicId?: string;
+  track?: StudyTrack;
   status: StudyTaskStatus;
   completed: boolean;
 }

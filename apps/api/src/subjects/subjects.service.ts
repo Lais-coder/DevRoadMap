@@ -109,6 +109,7 @@ export class SubjectsService {
         name: dto.name.trim(),
         description: this.normalizeOptional(dto.description),
         color: dto.color,
+        tracks: dto.tracks ?? [],
       },
     });
   }
@@ -124,6 +125,7 @@ export class SubjectsService {
           ? { description: this.normalizeOptional(dto.description) ?? null }
           : {}),
         ...(dto.color !== undefined ? { color: dto.color } : {}),
+        ...(dto.tracks ? { tracks: dto.tracks } : {}),
       },
     });
   }
