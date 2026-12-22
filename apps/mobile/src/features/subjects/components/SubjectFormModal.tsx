@@ -1,14 +1,9 @@
 import { Check, X } from 'lucide-react-native';
 import { useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text, TextInput } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { TrackMultiSelect } from '../../tracks/components/TrackChips';
@@ -98,7 +93,7 @@ export function SubjectFormModal({
             >
               <View className="flex-row items-start justify-between">
                 <View className="flex-1 gap-1">
-                  <Text className="text-[22px] font-bold text-dev-text">
+                  <Text className="text-[22px] text-dev-text">
                     {subject ? 'Editar disciplina' : 'Nova disciplina'}
                   </Text>
                   <Text className="text-sm text-dev-textSecondary">
@@ -117,7 +112,7 @@ export function SubjectFormModal({
               </View>
 
               <View className="gap-2">
-                <Text className="text-sm font-semibold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Nome da disciplina
                 </Text>
                 <TextInput
@@ -132,7 +127,7 @@ export function SubjectFormModal({
               </View>
 
               <View className="gap-2">
-                <Text className="text-sm font-semibold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Descrição (opcional)
                 </Text>
                 <TextInput
@@ -151,7 +146,7 @@ export function SubjectFormModal({
               <TrackMultiSelect value={tracks} onChange={setTracks} />
 
               <View className="gap-2">
-                <Text className="text-sm font-semibold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Cor de identificação
                 </Text>
                 <View className="flex-row flex-wrap gap-3">
@@ -194,7 +189,7 @@ export function SubjectFormModal({
                   disabled={isSaving}
                   className="min-h-12 flex-1 items-center justify-center rounded-2xl border border-dev-border bg-dev-secondary active:opacity-80"
                 >
-                  <Text className="font-semibold text-dev-text">Cancelar</Text>
+                  <Text className="text-dev-text">Cancelar</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -202,7 +197,7 @@ export function SubjectFormModal({
                   disabled={isSaving}
                   className="min-h-12 flex-1 items-center justify-center rounded-2xl bg-dev-primary active:opacity-80"
                 >
-                  <Text className="font-bold text-dev-on-primary">
+                  <Text className="text-dev-on-primary">
                     {isSaving ? 'Salvando...' : subject ? 'Salvar' : 'Criar'}
                   </Text>
                 </Pressable>

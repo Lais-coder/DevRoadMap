@@ -1,27 +1,22 @@
 import { router } from 'expo-router';
 import { Sparkles } from 'lucide-react-native';
-import { useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '../../components/AppText';
 import { ScreenHeader } from '../../components/ScreenHeader';
-import { WeekSelector } from '../../components/WeekSelector';
 import { useTheme } from '../../theme/ThemeProvider';
+import { groupTasksByDate } from '../calendar/calendarUtils';
 import { QuestionQueue } from '../errors/components/QuestionQueue';
 import { useErrors } from '../errors/ErrorsProvider';
 import { StudiesImportCard } from '../import/StudiesImportCard';
 import { useTasks } from '../tasks/TasksProvider';
+import { AgendaPanel } from '../week/components/AgendaPanel';
+import { useTaskActions } from '../week/useTaskActions';
 
 import { ProgressCard } from './components/ProgressCard';
 import { SystemOverviewCards } from './components/SystemOverviewCards';
-import { TodayTasks } from './components/TodayTasks';
-import { getDateKey } from '../tasks/taskTypes';
 
 export function DashboardScreen() {
   const { colors } = useTheme();
@@ -31,9 +26,8 @@ export function DashboardScreen() {
   const { tasks, isLoading, loadError, reload } = useTasks();
   const { errors } = useErrors();
   const completedCount = tasks.filter((task) => task.completed).length;
-  const selectedDateTasks = tasks.filter(
-    (task) => task.date === getDateKey(selectedDate),
-  );
+  const tasksByDate = useMemo(() => groupTasksByDate(tasks), [tasks]);
+  const actions = useTaskActions({ selectedDate });
 
   return (
     <SafeAreaView className="flex-1 bg-transparent" edges={['top']}>
@@ -55,21 +49,18 @@ export function DashboardScreen() {
           </Pressable>
         )}
         <StudiesImportCard />
-        <SystemOverviewCards />
-        <QuestionQueue errors={errors} />
-        <View className={isWideTablet ? 'flex-row items-start gap-8' : 'gap-6'}>
-          <View
-            className={
-              isWideTablet ? 'min-w-0 flex-[1.15] gap-6' : 'gap-6'
-            }
-          >
-            <TodayTasks
+        <View className={isWideTablet ? 'flex-row items-start gap-6' : 'gap-6'}>
+          <View className={isWideTablet ? 'min-w-0 flex-1' : ''}>
+            <AgendaPanel
+              tasksByDate={tasksByDate}
               selectedDate={selectedDate}
-              tasks={selectedDateTasks}
               isLoading={isLoading}
-              onPlanPress={() => router.push('/assistant')}
-              onSchedulePress={() => router.push('/week')}
+              actions={actions}
+              onSelectDate={setSelectedDate}
+              onOpenAgenda={() => router.push('/week')}
             />
+          </View>
+          <View className={isWideTablet ? 'w-[340px]' : ''}>
             <ProgressCard
               completedCount={completedCount}
               totalCount={tasks.length}
@@ -77,15 +68,11 @@ export function DashboardScreen() {
               hasLoadError={Boolean(loadError)}
             />
           </View>
-          <View className={isWideTablet ? 'min-w-0 flex-1' : ''}>
-            <WeekSelector
-              selectedDate={selectedDate}
-              tasks={tasks}
-              onSelectDate={setSelectedDate}
-            />
-          </View>
         </View>
+        <SystemOverviewCards />
+        <QuestionQueue errors={errors} />
       </ScrollView>
+      {actions.modals}
 
       <Pressable
         accessibilityRole="button"

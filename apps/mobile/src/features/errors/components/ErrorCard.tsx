@@ -1,5 +1,6 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import { getDateKey } from '../../tasks/taskTypes';
@@ -65,7 +66,7 @@ export function ErrorCard({
         className="gap-2 active:opacity-80"
       >
         <View className="flex-row flex-wrap items-center gap-1.5">
-          <Text className="text-xs font-bold text-dev-textSecondary">
+          <Text className="text-xs text-dev-textSecondary">
             Nº {errorItem.number}
           </Text>
           {showStatus ? (
@@ -83,7 +84,7 @@ export function ErrorCard({
             />
           ) : null}
         </View>
-        <Text className="text-sm font-bold text-dev-text" numberOfLines={3}>
+        <Text className="text-sm text-dev-text" numberOfLines={3}>
           {errorItem.title}
         </Text>
         {content || errorItem.source ? (
@@ -94,7 +95,7 @@ export function ErrorCard({
         <ReviewProgress errorItem={errorItem} />
       </Pressable>
       <View className="flex-row flex-wrap items-center justify-between gap-2 border-t border-dev-border/70 pt-3">
-        <Text className="min-w-[140px] flex-1 text-xs font-semibold text-dev-textSecondary">
+        <Text className="min-w-[140px] flex-1 text-xs text-dev-textSecondary">
           {nextStep}
         </Text>
         {needsCorrection(errorItem) ? (

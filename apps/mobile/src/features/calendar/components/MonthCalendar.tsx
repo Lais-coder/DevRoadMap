@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react-native';
 import { useMemo } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import type { StudyTask } from '../../tasks/taskTypes';
 import {
@@ -44,7 +45,7 @@ function TaskChip({ task, onPress }: { task: StudyTask; onPress: () => void }) {
         ].join(' ')}
       >
         <Text className="text-dev-textSecondary">{task.startTime} </Text>
-        <Text className="font-semibold">{task.title}</Text>
+        {task.title}
       </Text>
     </Pressable>
   );
@@ -79,7 +80,7 @@ export function MonthGrid({
         {(compact ? WEEKDAY_SHORT : WEEKDAY_LABELS).map((label, index) => (
           <Text
             key={`${label}-${index}`}
-            className="flex-1 py-2 text-center text-[10px] font-semibold text-dev-textSecondary"
+            className="flex-1 py-2 text-center text-[10px] text-dev-textSecondary"
           >
             {label}
           </Text>
@@ -120,7 +121,7 @@ export function MonthGrid({
                   >
                     <Text
                       className={[
-                        'text-[12px] font-semibold',
+                        'text-[12px]',
                         isToday
                           ? 'text-dev-on-primary'
                           : inMonth
@@ -186,7 +187,7 @@ export function MonthGrid({
                         onPress={() => onSelectDay(day)}
                         className="rounded-md px-1 py-0.5 active:bg-dev-secondary"
                       >
-                        <Text className="text-[11px] font-semibold text-dev-textSecondary">
+                        <Text className="text-[11px] text-dev-textSecondary">
                           Mais {hidden}
                         </Text>
                       </Pressable>
@@ -229,7 +230,7 @@ export function MiniCalendar({
   return (
     <View className="gap-2">
       <View className="flex-row items-center justify-between">
-        <Text className="text-[13px] font-semibold text-dev-text">
+        <Text className="text-[13px] text-dev-text">
           {formatMonthTitle(month)}
         </Text>
         <View className="flex-row">
@@ -255,7 +256,7 @@ export function MiniCalendar({
         {WEEKDAY_SHORT.map((label, index) => (
           <Text
             key={`${label}-${index}`}
-            className="flex-1 text-center text-[10px] font-semibold text-dev-textSecondary"
+            className="flex-1 text-center text-[10px] text-dev-textSecondary"
           >
             {label}
           </Text>
@@ -286,10 +287,10 @@ export function MiniCalendar({
                     className={[
                       'text-[10px]',
                       isToday
-                        ? 'font-bold text-dev-on-primary'
+                        ? 'text-dev-on-primary'
                         : isSameMonth(day, month)
                           ? hasTasks
-                            ? 'font-bold text-dev-text'
+                            ? 'text-dev-primaryLight'
                             : 'text-dev-text'
                           : 'text-dev-textSecondary/60',
                     ].join(' ')}
@@ -316,7 +317,7 @@ export function CreateButton({ onPress }: { onPress: () => void }) {
       className="h-12 flex-row items-center gap-2 self-start rounded-2xl bg-dev-secondary px-5 active:opacity-80"
     >
       <Plus color={colors.primaryLight} size={20} />
-      <Text className="text-sm font-semibold text-dev-text">Criar</Text>
+      <Text className="text-sm text-dev-text">Criar</Text>
     </Pressable>
   );
 }

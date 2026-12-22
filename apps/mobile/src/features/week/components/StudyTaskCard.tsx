@@ -6,8 +6,9 @@ import {
   Pencil,
   Trash2,
 } from 'lucide-react-native';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import type { StudyTask } from '../../tasks/taskTypes';
@@ -80,8 +81,8 @@ export function StudyTaskCard({
               numberOfLines={2}
               className={`min-w-0 flex-1 ${
                 task.completed
-                  ? 'text-[15px] font-semibold text-dev-textSecondary line-through'
-                  : 'text-[15px] font-semibold text-dev-text'
+                  ? 'text-[15px] text-dev-textSecondary line-through'
+                  : 'text-[15px] text-dev-text'
               }`}
             >
               {task.title}
@@ -100,7 +101,7 @@ export function StudyTaskCard({
                 />
                 <Text
                   numberOfLines={1}
-                  className="max-w-[140px] text-[10px] font-semibold text-dev-textSecondary"
+                  className="max-w-[140px] text-[10px] text-dev-textSecondary"
                 >
                   {linkedSubject.name}
                 </Text>
@@ -126,7 +127,7 @@ export function StudyTaskCard({
             className="mt-1 flex-row items-center gap-1 self-start"
           >
             <ExternalLink color={colors.primaryLight} size={14} />
-            <Text className="text-xs font-semibold text-dev-primaryLight">
+            <Text className="text-xs text-dev-primaryLight">
               Abrir material
             </Text>
           </Pressable>

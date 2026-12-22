@@ -1,14 +1,9 @@
 import { X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text, TextInput } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { TrackSelect } from '../../tracks/components/TrackChips';
@@ -148,7 +143,7 @@ export function EssayFormModal({
             >
               <View className="flex-row items-start justify-between">
                 <View className="flex-1 gap-1">
-                  <Text className="text-[22px] font-bold text-dev-text">
+                  <Text className="text-[22px] text-dev-text">
                     {essay ? 'Editar redação' : 'Nova redação'}
                   </Text>
                   <Text className="text-sm text-dev-textSecondary">
@@ -167,7 +162,7 @@ export function EssayFormModal({
               </View>
 
               <View className="gap-2">
-                <Text className="text-sm font-semibold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Tema da redação
                 </Text>
                 <TextInput
@@ -185,7 +180,7 @@ export function EssayFormModal({
 
               <View className="gap-4 md:flex-row">
                 <View className="flex-1 gap-2">
-                  <Text className="text-sm font-semibold text-dev-text">
+                  <Text className="text-sm text-dev-text">
                     Área temática
                   </Text>
                   <JiraSelectButton
@@ -207,7 +202,7 @@ export function EssayFormModal({
                 </View>
 
                 <View className="flex-1 gap-2">
-                  <Text className="text-sm font-semibold text-dev-text">
+                  <Text className="text-sm text-dev-text">
                     Status
                   </Text>
                   <JiraSelectButton
@@ -237,7 +232,7 @@ export function EssayFormModal({
 
               {essay ? (
                 <View className="gap-2">
-                  <Text className="text-sm font-semibold text-dev-text">
+                  <Text className="text-sm text-dev-text">
                     Nota (opcional, 0 a 1000)
                   </Text>
                   <TextInput
@@ -254,7 +249,7 @@ export function EssayFormModal({
               ) : null}
 
               <View className="gap-2">
-                <Text className="text-sm font-semibold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Observações da correção (opcional)
                 </Text>
                 <TextInput
@@ -283,7 +278,7 @@ export function EssayFormModal({
                   disabled={isSaving}
                   className="min-h-12 flex-1 items-center justify-center rounded-2xl border border-dev-border bg-dev-secondary active:opacity-80"
                 >
-                  <Text className="font-semibold text-dev-text">Cancelar</Text>
+                  <Text className="text-dev-text">Cancelar</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -291,7 +286,7 @@ export function EssayFormModal({
                   disabled={isSaving}
                   className="min-h-12 flex-1 items-center justify-center rounded-2xl bg-dev-primary active:opacity-80"
                 >
-                  <Text className="font-bold text-dev-on-primary">
+                  <Text className="text-dev-on-primary">
                     {isSaving ? 'Salvando...' : essay ? 'Salvar' : 'Criar'}
                   </Text>
                 </Pressable>

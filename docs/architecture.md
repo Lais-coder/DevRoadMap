@@ -16,7 +16,7 @@ Módulos do app:
 | --- | --- | --- |
 | Visão geral (dashboard) | `(tabs)/index` | `dashboard/` |
 | Kanban de atividades | `(tabs)/kanban` | `dashboard/ActivityKanbanScreen` |
-| Minha semana (cronograma) | `(tabs)/week` | `week/` |
+| Agenda (semana, lista do dia, a seguir e mês) | `(tabs)/week` | `week/` |
 | Calendário mensal | `(tabs)/calendar` | `calendar/` |
 | Páginas de estudo: UECE, Concurso, ENEM e Inglês | `(tabs)/uece`, `concurso`, `enem`, `ingles` | `tracks/TrackScreen` |
 | Disciplinas e conteúdos | `(tabs)/subjects` | `subjects/` |
@@ -80,6 +80,9 @@ features/<feature>/
   components/            Modais de formulário/detalhe, boards Kanban etc.
 ```
 Os Providers de estudo ficam aninhados em `src/app/(tabs)/_layout.tsx`, nesta ordem: Subjects > Tasks > Errors > Essays > StudiesImport. As revisões não têm Provider próprio: usam o `ErrorsProvider`.
+
+### Fonte
+O app usa a Plus Jakarta Sans. Importe `Text` e `TextInput` de `src/components/AppText.tsx`, **nunca do `react-native`**, que não tem fonte padrão global. **O app não usa negrito**: a hierarquia vem do tamanho e da cor, e `font-extrabold` é só do logotipo. Cada peso é um arquivo (`src/theme/fonts.ts`) ligado a uma classe em `tailwind.config.js`; as outras classes de peso e `fontWeight` não têm efeito.
 
 ### Persistência atual
 **Na conta, pela API:** todos os dados de estudo (disciplinas, conteúdos, atividades, questões com revisões, metas e redações). O Provider grava na API e só atualiza a tela com a resposta; não há cache local nem uso sem conexão. Use `useApi()` (`features/auth`): ele envia o token e volta para o login se a sessão for inválida.
@@ -254,6 +257,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Mobile: disciplinas, conteúdos e atividades pela API** (branch `feat/mobile-remote-studies`): Providers remotos, importação dos dados do aparelho (`POST /studies-import`), criação em lote (`POST /tasks/batch`) e limites da API iguais aos do formulário. Excluir um conteúdo exclui os subconteúdos.
 - [x] **Caderno de erros, metas e redações na conta** (branch `feat/mobile-remote-notebook`): módulos `errors` e `essays` na API, com as regras do caderno no servidor; Providers remotos no mobile e importação dos dados do aparelho. Todos os dados de estudo ficam isolados por usuário.
 - [x] **Mobile: gestão completa de usuários** (branch `feat/mobile-admin-manage-users`): tocar no usuário abre o `ManageUserModal`, uma janela única com um passo por ação (editar, redefinir senha, desativar/reativar e excluir com aviso).
+- [x] **Nova fonte e Agenda refeita** (branch `feat/mobile-agenda-layout`): Plus Jakarta Sans em todo o app; "Cronograma de estudos" virou "Agenda", com filtro por foco, faixa da semana, cartão "A seguir" e mês com a contagem de atividades. O `AgendaPanel` (semana + lista do dia) e o `useTaskActions` (criar, ver, editar, concluir e excluir) são compartilhados com a Visão geral.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.

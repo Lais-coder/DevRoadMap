@@ -1,7 +1,8 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '../../../components/AppText';
 import { FadeInView } from '../../../components/FadeInView';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useErrors } from '../ErrorsProvider';
@@ -41,7 +42,7 @@ export function NotebookPage({
                   <Icon color={colors.primaryLight} size={19} />
                 </View>
                 <View className="min-w-0 flex-1">
-                  <Text className="text-2xl font-extrabold text-dev-text">
+                  <Text className="text-2xl text-dev-text">
                     {title}
                   </Text>
                   <Text className="text-sm text-dev-textSecondary">
@@ -57,7 +58,7 @@ export function NotebookPage({
               </View>
             ) : loadError ? (
               <Card>
-                <Text className="text-center text-sm font-medium text-dev-danger">
+                <Text className="text-center text-sm text-dev-danger">
                   {loadError}
                 </Text>
                 <ActionButton

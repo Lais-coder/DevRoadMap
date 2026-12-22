@@ -7,8 +7,9 @@ import {
   X,
 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 import {
@@ -85,7 +86,7 @@ export function EssayDetailModal({
           <View className="flex-row items-center justify-between border-b border-dev-border px-5 py-3.5">
             <View className="flex-row items-center gap-2">
               <FileText color={colors.primaryLight} size={17} />
-              <Text className="text-sm font-semibold text-dev-textSecondary">
+              <Text className="text-sm text-dev-textSecondary">
                 Redação · {currentStatus.label}
               </Text>
             </View>
@@ -110,17 +111,17 @@ export function EssayDetailModal({
                   className="h-2.5 w-2.5 rounded-full"
                   style={{ backgroundColor: area.color }}
                 />
-                <Text className="text-xs font-semibold text-dev-text">
+                <Text className="text-xs text-dev-text">
                   {area.label}
                 </Text>
               </View>
 
-              <Text className="text-[21px] font-bold leading-7 text-dev-text md:text-[24px]">
+              <Text className="text-[21px] leading-7 text-dev-text md:text-[24px]">
                 {essay.theme}
               </Text>
 
               <View className="gap-2.5">
-                <Text className="text-sm font-bold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Observações da correção
                 </Text>
                 <View className="rounded-2xl border border-dev-border bg-dev-background p-4">
@@ -157,13 +158,13 @@ export function EssayDetailModal({
                   <View className="flex-row items-center justify-between">
                     <View className="flex-row items-center gap-2">
                       <Award color={colors.primaryLight} size={17} />
-                      <Text className="text-xs font-semibold text-dev-textSecondary">
+                      <Text className="text-xs text-dev-textSecondary">
                         Nota obtida
                       </Text>
                     </View>
-                    <Text className="text-lg font-extrabold text-dev-primaryLight">
+                    <Text className="text-lg text-dev-primaryLight">
                       {essay.score}
-                      <Text className="text-xs font-semibold text-dev-textSecondary">
+                      <Text className="text-xs text-dev-textSecondary">
                         /1000
                       </Text>
                     </Text>
@@ -179,7 +180,7 @@ export function EssayDetailModal({
 
               {/* Informações com botão dropdown da Área */}
               <View className="gap-3.5 rounded-2xl border border-dev-border bg-dev-background/60 p-4">
-                <Text className="text-sm font-bold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Informações
                 </Text>
 
@@ -245,7 +246,7 @@ export function EssayDetailModal({
                   className="min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-dev-secondary active:opacity-80"
                 >
                   <Pencil color={colors.textSecondary} size={16} />
-                  <Text className="text-sm font-semibold text-dev-text">
+                  <Text className="text-sm text-dev-text">
                     Editar
                   </Text>
                 </Pressable>

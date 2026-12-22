@@ -11,12 +11,11 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
-  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
 
+import { Text, TextInput } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
 import type { Topic } from '../subjectTypes';
@@ -154,11 +153,11 @@ export function SubjectKanbanBoard({
             className="h-2 w-2 rounded-full"
             style={{ backgroundColor: column.color }}
           />
-          <Text className="text-[11px] font-bold tracking-[0.6px] text-dev-textSecondary">
+          <Text className="text-[11px] tracking-[0.6px] text-dev-textSecondary">
             {column.title}
           </Text>
           <View className="rounded-md bg-dev-secondary px-2 py-0.5">
-            <Text className="text-[11px] font-bold text-dev-textSecondary">
+            <Text className="text-[11px] text-dev-textSecondary">
               {columnTasks.length}
             </Text>
           </View>
@@ -184,7 +183,7 @@ export function SubjectKanbanBoard({
                 >
                   <Text
                     numberOfLines={3}
-                    className={`text-[13px] font-semibold leading-5 ${
+                    className={`text-[13px] leading-5 ${
                       isDone
                         ? 'text-dev-textSecondary line-through'
                         : 'text-dev-text'
@@ -197,7 +196,7 @@ export function SubjectKanbanBoard({
                     <View className="self-start rounded-md bg-dev-secondary px-2 py-0.5">
                       <Text
                         numberOfLines={1}
-                        className="max-w-[200px] text-[10px] font-semibold text-dev-primaryLight"
+                        className="max-w-[200px] text-[10px] text-dev-primaryLight"
                       >
                         {linkedTopic.title}
                       </Text>
@@ -217,7 +216,7 @@ export function SubjectKanbanBoard({
                         <Clock3 color={colors.onPrimary} size={9} />
                       </View>
                     )}
-                    <Text className="text-[11px] font-medium text-dev-textSecondary">
+                    <Text className="text-[11px] text-dev-textSecondary">
                       {formatShortDate(task.date)} ·{' '}
                       {formatDuration(task.durationMinutes)}
                     </Text>
@@ -258,7 +257,7 @@ export function SubjectKanbanBoard({
           className="mt-1 min-h-9 flex-row items-center justify-center gap-1.5 rounded-lg border border-dashed border-dev-border/80 bg-dev-background/40 active:bg-dev-secondary"
         >
           <Plus color={colors.textSecondary} size={15} />
-          <Text className="text-xs font-semibold text-dev-textSecondary">
+          <Text className="text-xs text-dev-textSecondary">
             Criar
           </Text>
         </Pressable>
@@ -299,7 +298,7 @@ export function SubjectKanbanBoard({
               }`}
             >
               <Text
-                className={`text-xs font-semibold ${
+                className={`text-xs ${
                   selectedTopicId === null
                     ? 'text-dev-primaryLight'
                     : 'text-dev-textSecondary'
@@ -326,7 +325,7 @@ export function SubjectKanbanBoard({
                 >
                   <Text
                     numberOfLines={1}
-                    className={`max-w-[160px] text-xs font-semibold ${
+                    className={`max-w-[160px] text-xs ${
                       isSelected
                         ? 'text-dev-primaryLight'
                         : 'text-dev-textSecondary'

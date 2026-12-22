@@ -8,8 +8,9 @@ import {
   Target,
 } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import { Text } from '../../components/AppText';
 import { FadeInView } from '../../components/FadeInView';
 import { useTheme } from '../../theme/ThemeProvider';
 import {
@@ -276,7 +277,7 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
                 className="gap-0.5 active:opacity-80"
               >
                 <Text
-                  className="text-sm font-semibold text-dev-text"
+                  className="text-sm text-dev-text"
                   numberOfLines={2}
                 >
                   {essay.theme}
@@ -316,7 +317,7 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
             <SectionTitle title={section.title} />
             {section.items.map((task) => (
               <View key={task.id} className="gap-1.5">
-                <Text className="text-xs font-semibold text-dev-textSecondary">
+                <Text className="text-xs text-dev-textSecondary">
                   {task.completed && task.date !== today
                     ? formatDateKey(task.date)
                     : describeReviewDate(task.date, today)}
@@ -356,7 +357,7 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
     <View className="gap-6">
       <PerformanceView errors={errors} />
       <View className="gap-4">
-        <Text className="text-lg font-extrabold text-dev-text">Análise</Text>
+        <Text className="text-lg text-dev-text">Análise</Text>
         <StrategyView
           errors={errors}
           track={track}
@@ -425,7 +426,7 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
         </View>
       ) : loadError ? (
         <Card>
-          <Text className="text-center text-sm font-medium text-dev-danger">
+          <Text className="text-center text-sm text-dev-danger">
             {loadError}
           </Text>
           <ActionButton

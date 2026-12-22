@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { RotateCw } from 'lucide-react-native';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '../../components/AppText';
 import { ErrorCard } from '../errors/components/ErrorCard';
 import {
   ActionButton,
@@ -73,7 +74,7 @@ export function ReviewsScreen() {
 
       {isEmpty ? (
         <Card className="items-center !p-8">
-          <Text className="text-center text-base font-bold text-dev-text">
+          <Text className="text-center text-base text-dev-text">
             Nenhuma revisão programada
           </Text>
           <Text className="max-w-[460px] text-center text-sm text-dev-textSecondary">

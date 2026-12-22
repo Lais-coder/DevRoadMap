@@ -8,14 +8,10 @@ import {
   Sparkles,
 } from 'lucide-react-native';
 import { useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '../../components/AppText';
 import { FadeInView } from '../../components/FadeInView';
 import { useTheme } from '../../theme/ThemeProvider';
 import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
@@ -191,7 +187,7 @@ export function ActivityKanbanScreen() {
               <View className="min-w-0 flex-1">
                 <Text
                   numberOfLines={1}
-                  className="text-[22px] font-bold text-dev-text"
+                  className="text-[22px] text-dev-text"
                 >
                   Quadro de atividades
                 </Text>
@@ -209,7 +205,7 @@ export function ActivityKanbanScreen() {
               className="min-h-10 flex-row items-center gap-1.5 rounded-xl bg-dev-primary px-4 active:opacity-80 disabled:opacity-50"
             >
               <Plus color={colors.onPrimary} size={17} />
-              <Text className="text-xs font-bold text-dev-on-primary">
+              <Text className="text-xs text-dev-on-primary">
                 Criar
               </Text>
             </Pressable>
@@ -243,7 +239,7 @@ export function ActivityKanbanScreen() {
                     size={15}
                   />
                   <Text
-                    className={`text-xs font-semibold ${
+                    className={`text-xs ${
                       isSelected
                         ? 'text-dev-primaryLight'
                         : 'text-dev-textSecondary'

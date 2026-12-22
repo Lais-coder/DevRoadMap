@@ -9,7 +9,14 @@ module.exports = {
     './src/**/*.{js,jsx,ts,tsx}',
   ],
   presets: [nativewindPreset],
+  // Os pesos (`font-normal` e `font-extrabold`) vêm de `fontFamily`: cada um é um arquivo.
+  corePlugins: { fontWeight: false },
   theme: {
+    // Nomes registrados em `src/theme/fonts.ts`.
+    fontFamily: {
+      normal: 'PlusJakartaSans_400Regular',
+      extrabold: 'PlusJakartaSans_800ExtraBold',
+    },
     extend: {
       colors: {
         dev: {

@@ -13,11 +13,11 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '../../components/AppText';
 import { FadeInView } from '../../components/FadeInView';
 import { useTheme } from '../../theme/ThemeProvider';
 import { showActionError } from '../errors/components/ErrorUi';
@@ -191,7 +191,7 @@ export function EssaysScreen() {
               <View className="min-w-0 flex-1">
                 <Text
                   numberOfLines={1}
-                  className="text-[22px] font-bold text-dev-text"
+                  className="text-[22px] text-dev-text"
                 >
                   Redações
                 </Text>
@@ -209,7 +209,7 @@ export function EssaysScreen() {
               className="min-h-10 flex-row items-center gap-1.5 rounded-xl bg-dev-primary px-4 active:opacity-80 disabled:opacity-50"
             >
               <Plus color={colors.onPrimary} size={17} />
-              <Text className="text-xs font-bold text-dev-on-primary">
+              <Text className="text-xs text-dev-on-primary">
                 Nova redação
               </Text>
             </Pressable>
@@ -243,7 +243,7 @@ export function EssaysScreen() {
                     size={15}
                   />
                   <Text
-                    className={`text-xs font-semibold ${
+                    className={`text-xs ${
                       isSelected
                         ? 'text-dev-primaryLight'
                         : 'text-dev-textSecondary'
@@ -268,7 +268,7 @@ export function EssaysScreen() {
               className="min-h-11 flex-row items-center justify-center gap-2 rounded-xl bg-dev-secondary"
             >
               <RotateCw color={colors.primaryLight} size={17} />
-              <Text className="font-semibold text-dev-text">
+              <Text className="text-dev-text">
                 Tentar novamente
               </Text>
             </Pressable>
@@ -309,7 +309,7 @@ export function EssaysScreen() {
                 }`}
               >
                 <Text
-                  className={`text-xs font-semibold ${
+                  className={`text-xs ${
                     listFilter === 'all'
                       ? 'text-dev-primaryLight'
                       : 'text-dev-textSecondary'
@@ -336,7 +336,7 @@ export function EssaysScreen() {
                     }`}
                   >
                     <Text
-                      className={`text-xs font-semibold ${
+                      className={`text-xs ${
                         isSelected
                           ? 'text-dev-primaryLight'
                           : 'text-dev-textSecondary'
@@ -354,7 +354,7 @@ export function EssaysScreen() {
                 className={`items-center rounded-2xl border border-dev-border px-5 py-10 ${surfaceClass} ${blurClass}`}
               >
                 <FileText color={colors.primaryLight} size={24} />
-                <Text className="mt-2.5 text-[15px] font-bold text-dev-text">
+                <Text className="mt-2.5 text-[15px] text-dev-text">
                   Nenhuma redação encontrada
                 </Text>
                 <Text className="mt-1 max-w-[280px] text-center text-xs text-dev-textSecondary">
@@ -390,7 +390,7 @@ export function EssaysScreen() {
                         <View className="min-w-0 flex-1 gap-0.5">
                           <Text
                             numberOfLines={2}
-                            className="text-sm font-semibold text-dev-text"
+                            className="text-sm text-dev-text"
                           >
                             {essay.theme}
                           </Text>
@@ -404,13 +404,13 @@ export function EssaysScreen() {
                         {essay.score !== undefined ? (
                           <View className="flex-row items-center gap-1 rounded-md bg-dev-primary/15 px-2.5 py-1">
                             <Award color={colors.primaryLight} size={12} />
-                            <Text className="text-xs font-bold text-dev-primaryLight">
+                            <Text className="text-xs text-dev-primaryLight">
                               {essay.score}/1000
                             </Text>
                           </View>
                         ) : null}
                         <View className="rounded-md bg-dev-secondary px-2.5 py-1">
-                          <Text className="text-xs font-semibold text-dev-textSecondary">
+                          <Text className="text-xs text-dev-textSecondary">
                             {statusConfig.label}
                           </Text>
                         </View>
@@ -428,40 +428,40 @@ export function EssaysScreen() {
               <View
                 className={`min-w-[150px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
               >
-                <Text className="text-xs font-semibold text-dev-textSecondary">
+                <Text className="text-xs text-dev-textSecondary">
                   Total de redações
                 </Text>
-                <Text className="text-2xl font-extrabold text-dev-text">
+                <Text className="text-2xl text-dev-text">
                   {summary.total}
                 </Text>
               </View>
               <View
                 className={`min-w-[150px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
               >
-                <Text className="text-xs font-semibold text-dev-textSecondary">
+                <Text className="text-xs text-dev-textSecondary">
                   Com resultado
                 </Text>
-                <Text className="text-2xl font-extrabold text-dev-primaryLight">
+                <Text className="text-2xl text-dev-primaryLight">
                   {summary.resultCount}
                 </Text>
               </View>
               <View
                 className={`min-w-[150px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
               >
-                <Text className="text-xs font-semibold text-dev-textSecondary">
+                <Text className="text-xs text-dev-textSecondary">
                   Média das notas
                 </Text>
-                <Text className="text-2xl font-extrabold text-dev-text">
+                <Text className="text-2xl text-dev-text">
                   {summary.avgScore !== null ? `${summary.avgScore}` : '—'}
                 </Text>
               </View>
               <View
                 className={`min-w-[150px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
               >
-                <Text className="text-xs font-semibold text-dev-textSecondary">
+                <Text className="text-xs text-dev-textSecondary">
                   Maior nota
                 </Text>
-                <Text className="text-2xl font-extrabold text-dev-primaryLight">
+                <Text className="text-2xl text-dev-primaryLight">
                   {summary.bestScore !== null ? `${summary.bestScore}` : '—'}
                 </Text>
               </View>
@@ -472,7 +472,7 @@ export function EssaysScreen() {
               <View
                 className={`flex-1 gap-3 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
               >
-                <Text className="text-sm font-bold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Por andamento
                 </Text>
                 <View className="gap-2.5">
@@ -487,7 +487,7 @@ export function EssaysScreen() {
                     return (
                       <View key={status.id} className="gap-1">
                         <View className="flex-row justify-between">
-                          <Text className="text-xs font-medium text-dev-text">
+                          <Text className="text-xs text-dev-text">
                             {status.label}
                           </Text>
                           <Text className="text-xs text-dev-textSecondary">
@@ -509,7 +509,7 @@ export function EssaysScreen() {
               <View
                 className={`flex-1 gap-3 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
               >
-                <Text className="text-sm font-bold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Por área temática
                 </Text>
                 <View className="gap-2.5">
@@ -529,7 +529,7 @@ export function EssaysScreen() {
                               className="h-2.5 w-2.5 rounded-full"
                               style={{ backgroundColor: area.color }}
                             />
-                            <Text className="text-xs font-medium text-dev-text">
+                            <Text className="text-xs text-dev-text">
                               {area.label}
                             </Text>
                           </View>

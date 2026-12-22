@@ -28,13 +28,13 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { LucideIcon } from 'lucide-react-native';
+import { Text } from './AppText';
 import { AccountSignOut } from '../features/auth/components/AccountSignOut';
 import { STUDY_TRACKS, type StudyTrack } from '../features/tracks/trackTypes';
 import { useTheme } from '../theme/ThemeProvider';
@@ -68,7 +68,7 @@ const ROUTE_TITLES: Record<AppPath, string> = {
   '/': 'Visão geral',
   '/kanban': 'Quadro de atividades',
   '/calendar': 'Calendário',
-  '/week': 'Cronograma de estudos',
+  '/week': 'Agenda',
   '/uece': 'UECE',
   '/concurso': 'Concurso',
   '/enem': 'ENEM',
@@ -84,7 +84,7 @@ const principalItems: NavigationItem[] = [
   { label: 'Visão geral', icon: House, path: '/' },
   { label: 'Quadro de atividades', icon: LayoutDashboard, path: '/kanban' },
   { label: 'Calendário', icon: CalendarRange, path: '/calendar' },
-  { label: 'Cronograma de estudos', icon: CalendarDays, path: '/week' },
+  { label: 'Agenda', icon: CalendarDays, path: '/week' },
 ];
 
 const TRACK_ICONS: Record<StudyTrack, LucideIcon> = {
@@ -202,7 +202,7 @@ function SidebarItem({
             className={[
               'min-w-0 flex-1 text-[13px]',
               isSelected
-                ? 'font-semibold text-dev-primaryLight'
+                ? 'text-dev-primaryLight'
                 : 'text-dev-textSecondary',
             ].join(' ')}
           >
@@ -257,7 +257,7 @@ function SidebarSection({
         <Icon color={colors.textSecondary} size={17} />
         {!collapsed && (
           <>
-            <Text className="flex-1 text-[11px] font-bold tracking-[1px] text-dev-textSecondary">
+            <Text className="flex-1 text-[11px] tracking-[1px] text-dev-textSecondary">
               {title.toUpperCase()}
             </Text>
             {expanded ? (
@@ -387,7 +387,7 @@ function TabletSidebar({
               <Text className="text-[17px] font-extrabold text-dev-text">
                 Dev<Text className="text-dev-primaryLight">Roadmap</Text>
               </Text>
-              <Text className="mt-0.5 text-[8px] font-semibold tracking-[1.2px] text-dev-textSecondary">
+              <Text className="mt-0.5 text-[8px] tracking-[1.2px] text-dev-textSecondary">
                 PLANEJE · ESTUDE · EVOLUA
               </Text>
             </View>
@@ -577,7 +577,7 @@ function MobileNavigationMenu({
               <Text className="text-[16px] font-extrabold text-dev-text">
                 Dev<Text className="text-dev-primaryLight">Roadmap</Text>
               </Text>
-              <Text className="mt-0.5 text-[8px] font-semibold tracking-[1.2px] text-dev-textSecondary">
+              <Text className="mt-0.5 text-[8px] tracking-[1.2px] text-dev-textSecondary">
                 PLANEJE · ESTUDE · EVOLUA
               </Text>
             </View>

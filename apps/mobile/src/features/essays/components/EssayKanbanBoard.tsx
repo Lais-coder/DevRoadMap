@@ -7,8 +7,9 @@ import {
   Search,
 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 
+import { Text, TextInput } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import {
   ESSAY_AREAS,
@@ -114,7 +115,7 @@ export function EssayKanbanBoard({
             }`}
           >
             <Text
-              className={`text-xs font-semibold ${
+              className={`text-xs ${
                 selectedArea === null
                   ? 'text-dev-primaryLight'
                   : 'text-dev-textSecondary'
@@ -142,7 +143,7 @@ export function EssayKanbanBoard({
                   style={{ backgroundColor: area.color }}
                 />
                 <Text
-                  className={`text-xs font-semibold ${
+                  className={`text-xs ${
                     isSelected
                       ? 'text-dev-text'
                       : 'text-dev-textSecondary'
@@ -175,11 +176,11 @@ export function EssayKanbanBoard({
                   className="h-2 w-2 rounded-full"
                   style={{ backgroundColor: column.color }}
                 />
-                <Text className="text-[11px] font-bold tracking-[0.6px] text-dev-textSecondary">
+                <Text className="text-[11px] tracking-[0.6px] text-dev-textSecondary">
                   {column.columnTitle}
                 </Text>
                 <View className="rounded-md bg-dev-secondary px-2 py-0.5">
-                  <Text className="text-[11px] font-bold text-dev-textSecondary">
+                  <Text className="text-[11px] text-dev-textSecondary">
                     {columnEssays.length}
                   </Text>
                 </View>
@@ -209,7 +210,7 @@ export function EssayKanbanBoard({
                             />
                             <Text
                               numberOfLines={1}
-                              className="max-w-[155px] text-[10px] font-semibold text-dev-textSecondary"
+                              className="max-w-[155px] text-[10px] text-dev-textSecondary"
                             >
                               {area.label}
                             </Text>
@@ -218,7 +219,7 @@ export function EssayKanbanBoard({
                           {essay.score !== undefined ? (
                             <View className="flex-row items-center gap-1 rounded-md bg-dev-primary/15 px-2 py-0.5">
                               <Award color={colors.primaryLight} size={11} />
-                              <Text className="text-[10px] font-bold text-dev-primaryLight">
+                              <Text className="text-[10px] text-dev-primaryLight">
                                 {essay.score}/1000
                               </Text>
                             </View>
@@ -227,7 +228,7 @@ export function EssayKanbanBoard({
 
                         <Text
                           numberOfLines={3}
-                          className={`text-[13px] font-semibold leading-5 ${
+                          className={`text-[13px] leading-5 ${
                             isResult ? 'text-dev-primaryLight' : 'text-dev-text'
                           }`}
                         >
@@ -251,7 +252,7 @@ export function EssayKanbanBoard({
                       </Pressable>
 
                       <View className="flex-row items-center justify-between gap-2 border-t border-dev-border/60 pt-2">
-                        <Text className="text-[11px] font-medium text-dev-textSecondary">
+                        <Text className="text-[11px] text-dev-textSecondary">
                           {formatShortDate(essay.createdAt)}
                         </Text>
 
@@ -300,7 +301,7 @@ export function EssayKanbanBoard({
                 className="mt-1 min-h-9 flex-row items-center justify-center gap-1.5 rounded-lg border border-dashed border-dev-border/80 bg-dev-background/40 active:bg-dev-secondary"
               >
                 <Plus color={colors.textSecondary} size={15} />
-                <Text className="text-xs font-semibold text-dev-textSecondary">
+                <Text className="text-xs text-dev-textSecondary">
                   Criar
                 </Text>
               </Pressable>

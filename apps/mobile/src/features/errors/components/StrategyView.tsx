@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { addMonths, formatMonthTitle } from '../../calendar/calendarUtils';
 import { useSubjects } from '../../subjects/SubjectsProvider';
@@ -50,7 +51,7 @@ function QuestionRows({
       onPress={() => onOpen(item)}
       className="gap-1.5 rounded-xl border border-dev-border bg-dev-secondary/60 px-3.5 py-2.5 active:opacity-80"
     >
-      <Text className="text-sm font-semibold text-dev-text" numberOfLines={2}>
+      <Text className="text-sm text-dev-text" numberOfLines={2}>
         Nº {item.number} · {item.title}
       </Text>
       <View className="flex-row flex-wrap items-center gap-2">
@@ -140,7 +141,7 @@ export function StrategyView({
               ) : (
                 items.map((group) => (
                   <View key={group.key}>
-                    <Text className="text-sm font-semibold text-dev-text">
+                    <Text className="text-sm text-dev-text">
                       {group.label}
                     </Text>
                     <Text className="text-xs text-dev-textSecondary">

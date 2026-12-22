@@ -1,14 +1,9 @@
 import { useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronDown, X } from 'lucide-react-native';
 
+import { Text, TextInput } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
@@ -280,7 +275,7 @@ export function TaskFormModal({
                   onValueChange={setStartHour}
                 />
               </View>
-              <Text className="text-xl font-bold text-dev-text">:</Text>
+              <Text className="text-xl text-dev-text">:</Text>
               <View>
                 <WheelPicker
                   accessibilityLabel="Minuto de início"
@@ -300,7 +295,7 @@ export function TaskFormModal({
                   onValueChange={handleDurationHoursChange}
                 />
               </View>
-              <Text className="text-xs font-semibold text-dev-text">h</Text>
+              <Text className="text-xs text-dev-text">h</Text>
               <View>
                 <WheelPicker
                   key={durationHours}
@@ -339,7 +334,7 @@ export function TaskFormModal({
             >
               <View className="flex-row items-start justify-between">
                 <View className="flex-1 gap-1">
-                  <Text className="text-[22px] font-bold text-dev-text">
+                  <Text className="text-[22px] text-dev-text">
                     {task ? 'Editar atividade' : 'Nova atividade'}
                   </Text>
                   <Text className="text-sm text-dev-textSecondary">
@@ -358,7 +353,7 @@ export function TaskFormModal({
               </View>
 
               <View className="gap-2">
-                <Text className="text-sm font-semibold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   O que você vai estudar?
                 </Text>
                 <TextInput
@@ -377,7 +372,7 @@ export function TaskFormModal({
 
               {subjects.length > 0 && (
                 <View className="gap-2">
-                  <Text className="text-sm font-semibold text-dev-text">
+                  <Text className="text-sm text-dev-text">
                     Disciplina
                   </Text>
                   <ScrollView
@@ -399,7 +394,7 @@ export function TaskFormModal({
                       }`}
                     >
                       <Text
-                        className={`text-xs font-semibold ${
+                        className={`text-xs ${
                           !subjectId
                             ? 'text-dev-primaryLight'
                             : 'text-dev-textSecondary'
@@ -432,7 +427,7 @@ export function TaskFormModal({
                             style={{ backgroundColor: subject.color }}
                           />
                           <Text
-                            className={`text-xs font-semibold ${
+                            className={`text-xs ${
                               isSelected
                                 ? 'text-dev-text'
                                 : 'text-dev-textSecondary'
@@ -447,7 +442,7 @@ export function TaskFormModal({
 
                   {subjectTopics.length > 0 && (
                     <View className="mt-1 gap-2">
-                      <Text className="text-xs font-semibold text-dev-textSecondary">
+                      <Text className="text-xs text-dev-textSecondary">
                         Conteúdo (opcional)
                       </Text>
                       <ScrollView
@@ -466,7 +461,7 @@ export function TaskFormModal({
                           }`}
                         >
                           <Text
-                            className={`text-xs font-semibold ${
+                            className={`text-xs ${
                               !topicId
                                 ? 'text-dev-primaryLight'
                                 : 'text-dev-textSecondary'
@@ -491,7 +486,7 @@ export function TaskFormModal({
                             >
                               <Text
                                 numberOfLines={1}
-                                className={`max-w-[180px] text-xs font-semibold ${
+                                className={`max-w-[180px] text-xs ${
                                   isSelected
                                     ? 'text-dev-text'
                                     : 'text-dev-textSecondary'
@@ -509,7 +504,7 @@ export function TaskFormModal({
               )}
 
               <View className="gap-2">
-                <Text className="text-sm font-semibold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Descrição
                 </Text>
                 <TextInput
@@ -526,7 +521,7 @@ export function TaskFormModal({
               </View>
 
               <View className="gap-2">
-                <Text className="text-sm font-semibold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Link para estudar
                 </Text>
                 <TextInput
@@ -545,7 +540,7 @@ export function TaskFormModal({
 
               {!task && (
                 <View className="gap-2">
-                  <Text className="text-sm font-semibold text-dev-text">
+                  <Text className="text-sm text-dev-text">
                     Dias desta semana
                   </Text>
                   <View className="flex-row justify-between gap-1">
@@ -565,7 +560,7 @@ export function TaskFormModal({
                           }`}
                         >
                           <Text
-                            className={`text-xs font-semibold ${
+                            className={`text-xs ${
                               isSelected
                                 ? 'text-dev-primaryLight'
                                 : 'text-dev-textSecondary'
@@ -578,7 +573,7 @@ export function TaskFormModal({
                     })}
                   </View>
                   <View className="gap-1 rounded-xl border border-dev-border bg-dev-background px-3 py-2.5">
-                    <Text className="text-sm font-semibold text-dev-text">
+                    <Text className="text-sm text-dev-text">
                       {selectedWeekdays.length === 1
                         ? '1 atividade será criada na semana selecionada'
                         : `${selectedWeekdays.length} atividades serão criadas na semana selecionada`}
@@ -606,7 +601,7 @@ export function TaskFormModal({
                     <Text className="text-xs text-dev-textSecondary">
                       Horário
                     </Text>
-                    <Text className="text-lg font-semibold text-dev-text">
+                    <Text className="text-lg text-dev-text">
                       {String(startHour).padStart(2, '0')}:
                       {String(startMinute).padStart(2, '0')}
                     </Text>
@@ -640,7 +635,7 @@ export function TaskFormModal({
                     <Text className="text-xs text-dev-textSecondary">
                       Duração
                     </Text>
-                    <Text className="text-lg font-semibold text-dev-text">
+                    <Text className="text-lg text-dev-text">
                       {formatDuration(durationMinutes)}
                     </Text>
                   </View>
@@ -672,7 +667,7 @@ export function TaskFormModal({
                   disabled={isSaving}
                   className="min-h-12 flex-1 items-center justify-center rounded-2xl border border-dev-border bg-dev-secondary active:opacity-80"
                 >
-                  <Text className="font-semibold text-dev-text">Cancelar</Text>
+                  <Text className="text-dev-text">Cancelar</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -681,7 +676,7 @@ export function TaskFormModal({
                   disabled={isSaving}
                   className="min-h-12 flex-1 items-center justify-center rounded-2xl bg-dev-primary active:opacity-80"
                 >
-                  <Text className="font-bold text-dev-on-primary">
+                  <Text className="text-dev-on-primary">
                     {isSaving ? 'Salvando...' : task ? 'Salvar' : 'Adicionar'}
                   </Text>
                 </Pressable>

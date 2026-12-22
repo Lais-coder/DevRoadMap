@@ -1,7 +1,8 @@
 import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import {
@@ -42,7 +43,7 @@ export function NotebookView({
   if (errors.length === 0) {
     return (
       <Card className="items-center !p-8">
-        <Text className="text-center text-base font-bold text-dev-text">
+        <Text className="text-center text-base text-dev-text">
           Seu caderno de erros de {trackLabel} está vazio
         </Text>
         <Text className="max-w-[480px] text-center text-sm text-dev-textSecondary">

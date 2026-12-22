@@ -1,15 +1,12 @@
 import { useRef } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import type {
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollViewInstance,
 } from 'react-native';
+
+import { Text } from '../../../components/AppText';
 
 const ITEM_HEIGHT = 36;
 
@@ -83,7 +80,7 @@ export function WheelPicker({
             <Text
               className={`text-xl ${
                 option === value
-                  ? 'font-bold text-dev-text'
+                  ? 'text-dev-text'
                   : 'text-dev-textSecondary'
               }`}
             >

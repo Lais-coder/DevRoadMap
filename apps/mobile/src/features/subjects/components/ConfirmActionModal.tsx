@@ -1,6 +1,7 @@
 import { X } from 'lucide-react-native';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 
@@ -35,7 +36,7 @@ export function ConfirmActionModal({
     >
       <View className="w-full max-w-[420px] gap-4 rounded-[24px] border border-dev-border bg-dev-surface p-5">
           <View className="flex-row items-center justify-between">
-            <Text className="text-lg font-bold text-dev-text">{title}</Text>
+            <Text className="text-lg text-dev-text">{title}</Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Fechar confirmação"
@@ -56,7 +57,7 @@ export function ConfirmActionModal({
               disabled={isLoading}
               className="min-h-11 flex-1 items-center justify-center rounded-xl bg-dev-secondary active:opacity-80"
             >
-              <Text className="font-semibold text-dev-text">Cancelar</Text>
+              <Text className="text-dev-text">Cancelar</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -64,7 +65,7 @@ export function ConfirmActionModal({
               disabled={isLoading}
               className="min-h-11 flex-1 items-center justify-center rounded-xl bg-dev-danger active:opacity-80"
             >
-              <Text className="font-bold text-dev-on-danger">
+              <Text className="text-dev-on-danger">
                 {isLoading ? 'Excluindo...' : confirmLabel}
               </Text>
             </Pressable>

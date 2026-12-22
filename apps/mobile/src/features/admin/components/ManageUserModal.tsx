@@ -8,8 +8,9 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 import {
@@ -71,7 +72,7 @@ function MenuRow({
       <Icon color={isDanger ? colors.danger : colors.primaryLight} size={18} />
       <View className="min-w-0 flex-1">
         <Text
-          className={`text-sm font-bold ${isDanger ? 'text-dev-danger' : 'text-dev-text'}`}
+          className={`text-sm ${isDanger ? 'text-dev-danger' : 'text-dev-text'}`}
         >
           {label}
         </Text>

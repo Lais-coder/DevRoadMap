@@ -4,12 +4,12 @@ import {
   ActivityIndicator,
   Pressable,
   ScrollView,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '../../components/AppText';
 import { useTheme } from '../../theme/ThemeProvider';
 import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
 import { openSafeStudyLink } from '../tasks/studyLink';
@@ -138,7 +138,7 @@ export function CalendarScreen() {
   const selectedDayAgenda = (
     <View className="gap-2">
       <View className="flex-row items-center justify-between">
-        <Text className="text-[13px] font-semibold text-dev-text">
+        <Text className="text-[13px] text-dev-text">
           {formatFullDate(selectedDate)}
         </Text>
         <Pressable
@@ -146,7 +146,7 @@ export function CalendarScreen() {
           onPress={() => openCreateForm(selectedDate)}
           className="rounded-lg px-2 py-1 active:bg-dev-secondary"
         >
-          <Text className="text-xs font-semibold text-dev-primaryLight">+ Adicionar</Text>
+          <Text className="text-xs text-dev-primaryLight">+ Adicionar</Text>
         </Pressable>
       </View>
       {selectedTasks.length === 0 ? (
@@ -170,7 +170,7 @@ export function CalendarScreen() {
           onPress={goToToday}
           className="rounded-full border border-dev-border px-4 py-1.5 active:bg-dev-secondary"
         >
-          <Text className="text-sm font-semibold text-dev-text">Hoje</Text>
+          <Text className="text-sm text-dev-text">Hoje</Text>
         </Pressable>
         <View className="flex-row">
           <Pressable
@@ -190,7 +190,7 @@ export function CalendarScreen() {
             <ChevronRight color={colors.text} size={20} />
           </Pressable>
         </View>
-        <Text className="flex-1 text-xl font-semibold text-dev-text">
+        <Text className="flex-1 text-xl text-dev-text">
           {formatMonthTitle(visibleMonth)}
         </Text>
         {isLoading && <ActivityIndicator color={colors.primaryLight} />}

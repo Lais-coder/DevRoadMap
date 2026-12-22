@@ -1,12 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 
 export interface TabItem<T extends string> {
@@ -53,7 +48,7 @@ export function TabBar<T extends string>({
               />
             </View>
             <Text
-              className={`text-sm font-semibold ${selected ? 'text-dev-primaryLight' : 'text-dev-textSecondary'}`}
+              className={`text-sm ${selected ? 'text-dev-primaryLight' : 'text-dev-textSecondary'}`}
             >
               {shortLabel && isNarrow ? shortLabel : label}
             </Text>

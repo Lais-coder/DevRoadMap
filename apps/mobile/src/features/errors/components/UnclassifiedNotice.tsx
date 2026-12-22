@@ -1,5 +1,6 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import { hasAnyTrack, STUDY_TRACKS } from '../../tracks/trackTypes';
 import { useErrors } from '../ErrorsProvider';
@@ -32,7 +33,7 @@ export function UnclassifiedNotice() {
       />
       {items.slice(0, MAX_ITEMS).map((item) => (
         <View key={item.id} className="gap-2 border-t border-dev-border pt-3">
-          <Text className="text-sm font-semibold text-dev-text">
+          <Text className="text-sm text-dev-text">
             Nº {item.number} · {item.title}
           </Text>
           <View className="flex-row flex-wrap gap-2">

@@ -6,12 +6,11 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text, TextInput } from '../../components/AppText';
 import { AmbientBackdrop } from '../../components/AmbientBackdrop';
 import { FadeInView } from '../../components/FadeInView';
 import { ApiError } from '../../services/api/apiClient';
@@ -95,7 +94,7 @@ export function LoginScreen() {
                     <Text className="text-2xl font-extrabold text-dev-text">
                       Dev<Text className="text-dev-primaryLight">Roadmap</Text>
                     </Text>
-                    <Text className="mt-1 text-[10px] font-semibold tracking-[1.4px] text-dev-textSecondary">
+                    <Text className="mt-1 text-[10px] tracking-[1.4px] text-dev-textSecondary">
                       PLANEJE · ESTUDE · EVOLUA
                     </Text>
                   </View>
@@ -116,7 +115,7 @@ export function LoginScreen() {
 
                 <View className="gap-4">
                   <View className="gap-2">
-                    <Text className="text-sm font-semibold text-dev-text">
+                    <Text className="text-sm text-dev-text">
                       E-mail
                     </Text>
                     <View className="min-h-12 flex-row items-center gap-3 rounded-2xl border border-dev-border bg-dev-background px-4">
@@ -146,7 +145,7 @@ export function LoginScreen() {
                   </View>
 
                   <View className="gap-2">
-                    <Text className="text-sm font-semibold text-dev-text">
+                    <Text className="text-sm text-dev-text">
                       Senha
                     </Text>
                     <View className="min-h-12 flex-row items-center gap-3 rounded-2xl border border-dev-border bg-dev-background pl-4 pr-1">
@@ -201,7 +200,7 @@ export function LoginScreen() {
                   {isSubmitting && (
                     <ActivityIndicator color={colors.onPrimary} size="small" />
                   )}
-                  <Text className="text-base font-bold text-dev-on-primary">
+                  <Text className="text-base text-dev-on-primary">
                     {isSubmitting ? 'Entrando...' : 'Entrar'}
                   </Text>
                 </Pressable>

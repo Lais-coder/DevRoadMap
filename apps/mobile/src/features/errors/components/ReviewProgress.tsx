@@ -1,5 +1,6 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { needsCorrection } from '../errorSchedule';
 import { REVIEW_STAGES, type ErrorQuestion } from '../errorTypes';
@@ -34,7 +35,7 @@ export function ReviewProgress({ errorItem }: { errorItem: ErrorQuestion }) {
               }}
             />
             <Text
-              className={`text-[11px] ${isDone ? 'font-bold text-dev-text' : 'text-dev-textSecondary'}`}
+              className={`text-[11px] ${isDone ? 'text-dev-text' : 'text-dev-textSecondary'}`}
             >
               {stage.days}d
             </Text>

@@ -1,6 +1,7 @@
 import { Route } from 'lucide-react-native';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from './AppText';
 import { useTheme } from '../theme/ThemeProvider';
 
 function getGreeting(date: Date) {
@@ -36,14 +37,14 @@ export function ScreenHeader() {
             <Text className="text-dev-text">Dev</Text>
             <Text className="text-dev-primaryLight">Roadmap</Text>
           </Text>
-          <Text className="mt-0.5 text-[8px] font-semibold tracking-[1.4px] text-dev-textSecondary">
+          <Text className="mt-0.5 text-[8px] tracking-[1.4px] text-dev-textSecondary">
             PLANEJE · ESTUDE · EVOLUA
           </Text>
         </View>
       </View>
 
       <View className="gap-1">
-        <Text className="text-[27px] font-bold -tracking-[0.7px] text-dev-text">
+        <Text className="text-[27px] -tracking-[0.7px] text-dev-text">
           {getGreeting(today)}!
         </Text>
         <Text className="text-[14px] text-dev-textSecondary">

@@ -13,12 +13,12 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '../../components/AppText';
 import { FadeInView } from '../../components/FadeInView';
 import {
   DARK_THEMES,
@@ -130,10 +130,10 @@ export function SettingsScreen() {
       >
         {/* Cabeçalho */}
         <View className="gap-1.5">
-          <Text className="text-[11px] font-bold tracking-[1.4px] text-dev-primaryLight">
+          <Text className="text-[11px] tracking-[1.4px] text-dev-primaryLight">
             PREFERÊNCIAS
           </Text>
-          <Text className="text-[28px] font-bold text-dev-text">
+          <Text className="text-[28px] text-dev-text">
             Configurações
           </Text>
           <Text className="text-sm text-dev-textSecondary">
@@ -174,7 +174,7 @@ export function SettingsScreen() {
                   <Text
                     className={`text-sm ${
                       isSelected
-                        ? 'font-semibold text-dev-text'
+                        ? 'text-dev-text'
                         : 'text-dev-textSecondary'
                     }`}
                   >
@@ -192,7 +192,7 @@ export function SettingsScreen() {
               <View className="gap-7">
                 {/* Seção Tema + Descrição */}
                 <View className="gap-1.5">
-                  <Text className="text-[18px] font-bold text-dev-text">
+                  <Text className="text-[18px] text-dev-text">
                     Tema
                   </Text>
                   <Text className="text-xs leading-5 text-dev-textSecondary">
@@ -204,7 +204,7 @@ export function SettingsScreen() {
 
                 {/* MODO: Automático / Claro / Escuro */}
                 <View className="gap-3">
-                  <Text className="text-[11px] font-bold tracking-[1px] text-dev-textSecondary">
+                  <Text className="text-[11px] tracking-[1px] text-dev-textSecondary">
                     MODO
                   </Text>
                   <View className={isTwoColumns ? 'flex-row gap-3' : 'gap-2.5'}>
@@ -236,7 +236,7 @@ export function SettingsScreen() {
                               size={18}
                             />
                             <View className="min-w-0 flex-1">
-                              <Text className="text-sm font-bold text-dev-text">
+                              <Text className="text-sm text-dev-text">
                                 {label}
                               </Text>
                               <Text className="text-xs text-dev-textSecondary">
@@ -269,7 +269,7 @@ export function SettingsScreen() {
 
                 {/* FUNDO E EFEITOS */}
                 <View className="gap-3">
-                  <Text className="text-[11px] font-bold tracking-[1px] text-dev-textSecondary">
+                  <Text className="text-[11px] tracking-[1px] text-dev-textSecondary">
                     FUNDO E EFEITOS
                   </Text>
                   <View
@@ -277,7 +277,7 @@ export function SettingsScreen() {
                   >
                     <View className="flex-row flex-wrap items-center justify-between gap-3">
                       <View className="min-w-[200px] flex-1 gap-0.5">
-                        <Text className="text-sm font-semibold text-dev-text">
+                        <Text className="text-sm text-dev-text">
                           Fundo desfocado e escurecido
                         </Text>
                         <Text className="text-xs text-dev-textSecondary">
@@ -300,7 +300,7 @@ export function SettingsScreen() {
                               }`}
                             >
                               <Text
-                                className={`text-xs font-semibold ${
+                                className={`text-xs ${
                                   isSelected
                                     ? 'text-dev-primaryLight'
                                     : 'text-dev-textSecondary'
@@ -320,7 +320,7 @@ export function SettingsScreen() {
                       <View className="min-w-[200px] flex-1 flex-row items-center gap-2.5">
                         <Sparkles color={colors.primaryLight} size={17} />
                         <View className="flex-1 gap-0.5">
-                          <Text className="text-sm font-semibold text-dev-text">
+                          <Text className="text-sm text-dev-text">
                             Brilho ambiente
                           </Text>
                           <Text className="text-xs text-dev-textSecondary">
@@ -343,7 +343,7 @@ export function SettingsScreen() {
                         ].join(' ')}
                       >
                         <Text
-                          className={`text-xs font-semibold ${
+                          className={`text-xs ${
                             settings.ambientGlow
                               ? 'text-dev-primaryLight'
                               : 'text-dev-textSecondary'
@@ -359,7 +359,7 @@ export function SettingsScreen() {
                 {/* Tema escuro */}
                 <View className="gap-3">
                   <View className="gap-0.5">
-                    <Text className="text-[15px] font-bold text-dev-text">
+                    <Text className="text-[15px] text-dev-text">
                       Tema escuro
                     </Text>
                     <Text className="text-xs text-dev-textSecondary">
@@ -401,7 +401,7 @@ export function SettingsScreen() {
                 {/* Tema claro */}
                 <View className="gap-3">
                   <View className="gap-0.5">
-                    <Text className="text-[15px] font-bold text-dev-text">
+                    <Text className="text-[15px] text-dev-text">
                       Tema claro
                     </Text>
                     <Text className="text-xs text-dev-textSecondary">
@@ -443,7 +443,7 @@ export function SettingsScreen() {
             ) : (
               <View className="gap-5">
                 <View className="gap-1.5">
-                  <Text className="text-[18px] font-bold text-dev-text">
+                  <Text className="text-[18px] text-dev-text">
                     Sistema
                   </Text>
                   <Text className="text-xs leading-5 text-dev-textSecondary">
@@ -456,10 +456,10 @@ export function SettingsScreen() {
                   className={`gap-4 rounded-2xl border border-dev-border p-4 ${panelSurfaceClass} ${blurClass}`}
                 >
                   <View className="flex-row items-center justify-between">
-                    <Text className="text-xs font-semibold text-dev-textSecondary">
+                    <Text className="text-xs text-dev-textSecondary">
                       Tema ativo agora
                     </Text>
-                    <Text className="text-sm font-bold text-dev-text">
+                    <Text className="text-sm text-dev-text">
                       {activeTheme.name} (
                       {effectiveMode === 'dark' ? 'Escuro' : 'Claro'})
                     </Text>
@@ -470,7 +470,7 @@ export function SettingsScreen() {
                       <Text className="text-[11px] text-dev-textSecondary">
                         Atividades salvas
                       </Text>
-                      <Text className="mt-1 text-lg font-bold text-dev-text">
+                      <Text className="mt-1 text-lg text-dev-text">
                         {tasks.length}
                       </Text>
                     </View>
@@ -478,7 +478,7 @@ export function SettingsScreen() {
                       <Text className="text-[11px] text-dev-textSecondary">
                         Disciplinas
                       </Text>
-                      <Text className="mt-1 text-lg font-bold text-dev-text">
+                      <Text className="mt-1 text-lg text-dev-text">
                         {subjects.length}
                       </Text>
                     </View>
@@ -486,7 +486,7 @@ export function SettingsScreen() {
                       <Text className="text-[11px] text-dev-textSecondary">
                         Conteúdos
                       </Text>
-                      <Text className="mt-1 text-lg font-bold text-dev-text">
+                      <Text className="mt-1 text-lg text-dev-text">
                         {topics.length}
                       </Text>
                     </View>
@@ -494,7 +494,7 @@ export function SettingsScreen() {
                       <Text className="text-[11px] text-dev-textSecondary">
                         Redações
                       </Text>
-                      <Text className="mt-1 text-lg font-bold text-dev-text">
+                      <Text className="mt-1 text-lg text-dev-text">
                         {essays.length}
                       </Text>
                     </View>
@@ -515,7 +515,7 @@ export function SettingsScreen() {
                   className="min-h-11 flex-row items-center justify-center gap-2 self-start rounded-xl border border-dev-border bg-dev-secondary px-4 active:opacity-80"
                 >
                   <RotateCcw color={colors.primaryLight} size={16} />
-                  <Text className="text-xs font-semibold text-dev-text">
+                  <Text className="text-xs text-dev-text">
                     Restaurar aparência padrão
                   </Text>
                 </Pressable>
