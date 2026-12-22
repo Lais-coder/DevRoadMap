@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { isValidStudyLink } from '../tasks/studyLink';
 import { isStudyTrack } from '../tracks/trackTypes';
+import type { SubjectsSnapshot } from './subjectsApi';
 import {
   SUBJECT_COLORS,
   type Subject,
@@ -10,6 +11,10 @@ import {
   type TopicStatus,
 } from './subjectTypes';
 
+/**
+ * Formato antigo, de quando os dados ficavam só no aparelho. É lido apenas
+ * para importar para a conta (`features/import`) e nunca é apagado.
+ */
 const SUBJECTS_STORAGE_KEY = '@devroadmap/subjects/v1';
 const TOPICS_STORAGE_KEY = '@devroadmap/topics/v1';
 
@@ -67,12 +72,7 @@ function isTopic(value: unknown): value is Topic {
   );
 }
 
-export interface SubjectsSnapshot {
-  subjects: Subject[];
-  topics: Topic[];
-}
-
-export async function loadSubjectsSnapshot(): Promise<SubjectsSnapshot> {
+export async function loadLocalSubjects(): Promise<SubjectsSnapshot> {
   const [rawSubjects, rawTopics] = await Promise.all([
     AsyncStorage.getItem(SUBJECTS_STORAGE_KEY),
     AsyncStorage.getItem(TOPICS_STORAGE_KEY),
@@ -117,14 +117,4 @@ export async function loadSubjectsSnapshot(): Promise<SubjectsSnapshot> {
   }
 
   return { subjects, topics };
-}
-
-export async function saveSubjectsSnapshot(snapshot: SubjectsSnapshot) {
-  await Promise.all([
-    AsyncStorage.setItem(
-      SUBJECTS_STORAGE_KEY,
-      JSON.stringify(snapshot.subjects),
-    ),
-    AsyncStorage.setItem(TOPICS_STORAGE_KEY, JSON.stringify(snapshot.topics)),
-  ]);
 }

@@ -15,6 +15,7 @@ import { WeekSelector } from '../../components/WeekSelector';
 import { useTheme } from '../../theme/ThemeProvider';
 import { QuestionQueue } from '../errors/components/QuestionQueue';
 import { useErrors } from '../errors/ErrorsProvider';
+import { StudiesImportCard } from '../import/StudiesImportCard';
 import { useTasks } from '../tasks/TasksProvider';
 
 import { ProgressCard } from './components/ProgressCard';
@@ -53,6 +54,7 @@ export function DashboardScreen() {
             </Text>
           </Pressable>
         )}
+        <StudiesImportCard />
         <SystemOverviewCards />
         <QuestionQueue errors={errors} />
         <View className={isWideTablet ? 'flex-row items-start gap-8' : 'gap-6'}>

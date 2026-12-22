@@ -210,7 +210,24 @@ export class SubjectsService {
 
   async deleteTopic(userId: string, topicId: string) {
     await this.assertTopicOwnership(userId, topicId);
-    await this.prisma.topic.delete({ where: { id: topicId } });
+
+    // Os subconteúdos saem junto, em todos os níveis.
+    const topics = await this.prisma.topic.findMany({
+      where: { userId },
+      select: { id: true, parentId: true },
+    });
+    const ids = new Set([topicId]);
+    let previousSize = 0;
+    while (ids.size > previousSize) {
+      previousSize = ids.size;
+      for (const topic of topics) {
+        if (topic.parentId && ids.has(topic.parentId)) ids.add(topic.id);
+      }
+    }
+
+    await this.prisma.topic.deleteMany({
+      where: { userId, id: { in: [...ids] } },
+    });
     return { deleted: true, id: topicId };
   }
 }

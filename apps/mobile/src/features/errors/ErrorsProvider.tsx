@@ -56,6 +56,10 @@ interface ErrorsContextValue {
   ) => Promise<void>;
   updateMastery: (id: string, mastery: MasteryCriteria) => Promise<void>;
   deleteError: (id: string) => Promise<void>;
+  /** Troca os vínculos das questões depois de importar as disciplinas. */
+  updateLinks: (
+    relink: (question: ErrorQuestion) => ErrorQuestion,
+  ) => Promise<void>;
   addGoal: (track: StudyTrack, month: string, text: string) => Promise<void>;
   toggleGoal: (id: string) => Promise<void>;
   deleteGoal: (id: string) => Promise<void>;
@@ -287,6 +291,12 @@ export function ErrorsProvider({ children }: React.PropsWithChildren) {
     [mutate],
   );
 
+  const updateLinks = useCallback(
+    (relink: (question: ErrorQuestion) => ErrorQuestion) =>
+      mutate((current) => ({ ...current, errors: current.errors.map(relink) })),
+    [mutate],
+  );
+
   const addGoal = useCallback(
     async (track: StudyTrack, month: string, text: string) => {
       const trimmed = text.trim();
@@ -334,6 +344,7 @@ export function ErrorsProvider({ children }: React.PropsWithChildren) {
       recordReview,
       updateMastery,
       deleteError,
+      updateLinks,
       addGoal,
       toggleGoal,
       deleteGoal,
@@ -349,6 +360,7 @@ export function ErrorsProvider({ children }: React.PropsWithChildren) {
       recordReview,
       updateMastery,
       deleteError,
+      updateLinks,
       addGoal,
       toggleGoal,
       deleteGoal,

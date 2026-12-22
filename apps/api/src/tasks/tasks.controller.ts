@@ -19,6 +19,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { CreateTaskDto } from './dto/create-task.dto';
+import { CreateTasksBatchDto } from './dto/create-tasks-batch.dto';
 import { ListTasksQueryDto } from './dto/list-tasks-query.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { TasksService } from './tasks.service';
@@ -47,6 +48,15 @@ export class TasksController {
     @Body() dto: CreateTaskDto,
   ) {
     return this.tasksService.create(user.id, dto);
+  }
+
+  @Post('batch')
+  @ApiOperation({ summary: 'Cria várias atividades de uma vez (tudo ou nada)' })
+  createBatch(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: CreateTasksBatchDto,
+  ) {
+    return this.tasksService.createBatch(user.id, dto.tasks);
   }
 
   @Patch(':id')

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { useApi, type Api } from '../auth/useApi';
 import {
   ActionButton,
   SectionTitle,
@@ -15,29 +16,30 @@ import {
 import { useErrors } from '../errors/ErrorsProvider';
 import { loadEssays, saveEssays } from '../essays/essayStorage';
 import { useEssays } from '../essays/EssaysProvider';
-import {
-  loadSubjectsSnapshot,
-  saveSubjectsSnapshot,
-} from '../subjects/subjectStorage';
+import { relinkQuestion, sendStudies } from '../import/studiesImport';
+import { removeSubject } from '../subjects/subjectsApi';
 import { useSubjects } from '../subjects/SubjectsProvider';
-import { loadStudyTasks, saveStudyTasks } from '../tasks/taskStorage';
+import { removeTask } from '../tasks/tasksApi';
 import { useTasks } from '../tasks/TasksProvider';
 import { buildDemoData, isDemoItem, type DemoData } from './demoData';
 
-const EMPTY: DemoData = {
-  subjects: [],
-  topics: [],
-  tasks: [],
-  essays: [],
-  questions: [],
-  goals: [],
-};
+/** Exemplos que ficam no aparelho: redações, questões e metas. */
+type LocalDemo = Pick<DemoData, 'essays' | 'questions' | 'goals'>;
+
+/** Exemplos que ficam na conta. A importação devolve os ids de cada um. */
+async function removeRemoteDemo(api: Api, demo: DemoData) {
+  const ids = await sendStudies(api, demo);
+  await Promise.all(
+    Object.values(ids.tasks).map((id) => removeTask(api, id)),
+  );
+  await Promise.all(
+    Object.values(ids.subjects).map((id) => removeSubject(api, id)),
+  );
+}
 
 /** Troca só os registros de exemplo; os dados da pessoa são preservados. */
-async function replaceDemoData(demo: DemoData) {
-  const [snapshot, tasks, essays, questions, goals] = await Promise.all([
-    loadSubjectsSnapshot(),
-    loadStudyTasks(),
+async function replaceLocalDemo(demo: LocalDemo) {
+  const [essays, questions, goals] = await Promise.all([
     loadEssays(),
     loadErrorQuestions(),
     loadMonthlyGoals(),
@@ -50,11 +52,6 @@ async function replaceDemoData(demo: DemoData) {
     0,
   );
 
-  await saveSubjectsSnapshot({
-    subjects: [...own(snapshot.subjects), ...demo.subjects],
-    topics: [...own(snapshot.topics), ...demo.topics],
-  });
-  await saveStudyTasks([...own(tasks), ...demo.tasks]);
   await saveEssays([...own(essays), ...demo.essays]);
   await saveErrorQuestions([
     ...demo.questions.map((item) => ({
@@ -68,6 +65,7 @@ async function replaceDemoData(demo: DemoData) {
 
 /** Só em desenvolvimento: enche o app para avaliar as telas com conteúdo. */
 export function DemoDataCard() {
+  const api = useApi();
   const { errors, reload: reloadErrors } = useErrors();
   const { reload: reloadSubjects } = useSubjects();
   const { reload: reloadTasks } = useTasks();
@@ -75,10 +73,20 @@ export function DemoDataCard() {
   const [isBusy, setIsBusy] = useState(false);
   const hasDemo = errors.some(isDemoItem);
 
-  async function apply(demo: DemoData) {
+  async function apply(keep: boolean) {
     setIsBusy(true);
     try {
-      await replaceDemoData(demo);
+      const demo = buildDemoData(new Date());
+      await removeRemoteDemo(api, demo);
+      if (keep) {
+        const ids = await sendStudies(api, demo);
+        await replaceLocalDemo({
+          ...demo,
+          questions: demo.questions.map((item) => relinkQuestion(item, ids)),
+        });
+      } else {
+        await replaceLocalDemo({ essays: [], questions: [], goals: [] });
+      }
       await Promise.all([
         reloadErrors(),
         reloadSubjects(),
@@ -108,14 +116,14 @@ export function DemoDataCard() {
           label={hasDemo ? 'Recarregar exemplos' : 'Carregar dados de exemplo'}
           variant={hasDemo ? 'secondary' : 'primary'}
           disabled={isBusy}
-          onPress={() => void apply(buildDemoData(new Date()))}
+          onPress={() => void apply(true)}
         />
         {hasDemo ? (
           <ActionButton
             label="Remover dados de exemplo"
             variant="danger"
             disabled={isBusy}
-            onPress={() => void apply(EMPTY)}
+            onPress={() => void apply(false)}
           />
         ) : null}
       </View>

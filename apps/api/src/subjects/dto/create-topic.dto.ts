@@ -5,9 +5,10 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
-  IsUrl,
   MaxLength,
 } from 'class-validator';
+
+import { IsStudyLink } from '../../common/is-study-link.decorator';
 
 export class CreateTopicDto {
   @ApiProperty({ example: 'Funções do 2º grau' })
@@ -40,10 +41,6 @@ export class CreateTopicDto {
 
   @ApiPropertyOptional({ example: 'https://developer.mozilla.org/' })
   @IsOptional()
-  @IsUrl(
-    { protocols: ['http', 'https'], require_protocol: true },
-    { message: 'O link de estudo deve começar com http:// ou https://.' },
-  )
-  @MaxLength(500)
+  @IsStudyLink()
   studyLink?: string;
 }

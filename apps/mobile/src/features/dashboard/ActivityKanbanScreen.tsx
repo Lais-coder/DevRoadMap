@@ -9,7 +9,6 @@ import {
 } from 'lucide-react-native';
 import { useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   Text,
@@ -29,16 +28,10 @@ import { TaskFormModal } from '../week/components/TaskFormModal';
 import { ActivityKanbanBoard } from './components/ActivityKanbanBoard';
 import { ActivityListView } from './components/ActivityListView';
 import { ActivitySummaryView } from './components/ActivitySummaryView';
+import { showActionError } from '../errors/components/ErrorUi';
 
 type ActivityTab = 'summary' | 'board' | 'list';
 type BoardMode = 'day' | 'week';
-
-function showTaskError(error: unknown) {
-  Alert.alert(
-    'Não foi possível atualizar',
-    error instanceof Error ? error.message : 'Tente novamente.',
-  );
-}
 
 export function ActivityKanbanScreen() {
   const { colors } = useTheme();
@@ -68,7 +61,7 @@ export function ActivityKanbanScreen() {
   ): Promise<boolean> {
     const task = tasks.find((item) => item.id === taskId);
     if (!task) {
-      showTaskError(new Error('A atividade que você tentou mover não foi encontrada.'));
+      showActionError(new Error('A atividade que você tentou mover não foi encontrada.'));
       return false;
     }
 
@@ -86,7 +79,7 @@ export function ActivityKanbanScreen() {
       });
       return true;
     } catch (error) {
-      showTaskError(error);
+      showActionError(error);
       return false;
     }
   }
@@ -97,7 +90,7 @@ export function ActivityKanbanScreen() {
   ): Promise<boolean> {
     const task = tasks.find((item) => item.id === taskId);
     if (!task) {
-      showTaskError(new Error('A atividade que você tentou mover não foi encontrada.'));
+      showActionError(new Error('A atividade que você tentou mover não foi encontrada.'));
       return false;
     }
 
@@ -115,7 +108,7 @@ export function ActivityKanbanScreen() {
       });
       return true;
     } catch (error) {
-      showTaskError(error);
+      showActionError(error);
       return false;
     }
   }
@@ -136,7 +129,7 @@ export function ActivityKanbanScreen() {
     try {
       await toggleTask(taskId);
     } catch (error) {
-      showTaskError(error);
+      showActionError(error);
     }
   }
 
@@ -147,7 +140,7 @@ export function ActivityKanbanScreen() {
       await deleteTask(taskToDelete.id);
       setTaskToDelete(null);
     } catch (error) {
-      showTaskError(error);
+      showActionError(error);
     } finally {
       setIsDeleting(false);
     }
@@ -157,7 +150,7 @@ export function ActivityKanbanScreen() {
     try {
       await openSafeStudyLink(url);
     } catch (error) {
-      showTaskError(error);
+      showActionError(error);
     }
   }
 

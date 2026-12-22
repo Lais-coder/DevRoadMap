@@ -6,12 +6,13 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
-  IsUrl,
   Matches,
   Max,
   MaxLength,
   Min,
 } from 'class-validator';
+
+import { IsStudyLink } from '../../common/is-study-link.decorator';
 
 export class CreateTaskDto {
   @ApiProperty({ example: 'Revisar funções quadráticas' })
@@ -34,10 +35,10 @@ export class CreateTaskDto {
   })
   startTime: string;
 
-  @ApiProperty({ example: 45, minimum: 5, maximum: 720 })
+  @ApiProperty({ example: 45, minimum: 1, maximum: 1440 })
   @IsInt({ message: 'A duração deve ser um número inteiro de minutos.' })
-  @Min(5, { message: 'A duração mínima é de 5 minutos.' })
-  @Max(720, { message: 'A duração máxima é de 720 minutos.' })
+  @Min(1, { message: 'A duração mínima é de 1 minuto.' })
+  @Max(1440, { message: 'A duração máxima é de 1440 minutos.' })
   durationMinutes: number;
 
   @ApiPropertyOptional()
@@ -48,11 +49,7 @@ export class CreateTaskDto {
 
   @ApiPropertyOptional({ example: 'https://developer.mozilla.org/' })
   @IsOptional()
-  @IsUrl(
-    { protocols: ['http', 'https'], require_protocol: true },
-    { message: 'O link de estudo deve começar com http:// ou https://.' },
-  )
-  @MaxLength(500)
+  @IsStudyLink()
   studyLink?: string;
 
   @ApiPropertyOptional()

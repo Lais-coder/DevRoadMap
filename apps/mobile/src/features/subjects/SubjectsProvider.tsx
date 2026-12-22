@@ -8,11 +8,17 @@ import {
   useState,
 } from 'react';
 
+import { useApi } from '../auth/useApi';
 import {
-  loadSubjectsSnapshot,
-  saveSubjectsSnapshot,
+  createSubject,
+  createTopic,
+  fetchSubjectsSnapshot,
+  patchSubject,
+  patchTopic,
+  removeSubject,
+  removeTopic,
   type SubjectsSnapshot,
-} from './subjectStorage';
+} from './subjectsApi';
 import type {
   NewSubject,
   NewTopic,
@@ -38,11 +44,23 @@ interface SubjectsContextValue {
 
 const SubjectsContext = createContext<SubjectsContextValue | null>(null);
 
-function createEntityId() {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+function replaceById<T extends { id: string }>(items: T[], updated: T) {
+  return items.map((item) => (item.id === updated.id ? updated : item));
+}
+
+/** A API exclui o conteúdo com os subconteúdos de todos os níveis. */
+function withoutTopicTree(topics: Topic[], rootId: string): Topic[] {
+  const childIds = topics
+    .filter((topic) => topic.parentId === rootId)
+    .map((topic) => topic.id);
+  return childIds.reduce(
+    withoutTopicTree,
+    topics.filter((topic) => topic.id !== rootId),
+  );
 }
 
 export function SubjectsProvider({ children }: React.PropsWithChildren) {
+  const api = useApi();
   const [snapshot, setSnapshot] = useState<SubjectsSnapshot>({
     subjects: [],
     topics: [],
@@ -67,23 +85,9 @@ export function SubjectsProvider({ children }: React.PropsWithChildren) {
     );
   }, []);
 
-  const reload = useCallback(async () => {
-    setIsLoading(true);
-    setLoadError(null);
-    isLoadedRef.current = false;
-    try {
-      const loaded = await loadSubjectsSnapshot();
-      commitLoaded(loaded);
-    } catch (error) {
-      commitError(error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [commitError, commitLoaded]);
-
   useEffect(() => {
     let isMounted = true;
-    loadSubjectsSnapshot()
+    fetchSubjectsSnapshot(api)
       .then((loaded) => {
         if (isMounted) commitLoaded(loaded);
       })
@@ -97,158 +101,134 @@ export function SubjectsProvider({ children }: React.PropsWithChildren) {
     return () => {
       isMounted = false;
     };
-  }, [commitError, commitLoaded]);
+  }, [api, commitError, commitLoaded]);
 
+  /** Uma operação por vez, para uma resposta não desfazer a outra. */
+  const enqueue = useCallback(<T,>(run: () => Promise<T>): Promise<T> => {
+    const operation = operationQueueRef.current.then(run);
+    operationQueueRef.current = operation.then(
+      () => undefined,
+      () => undefined,
+    );
+    return operation;
+  }, []);
+
+  const reload = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      await enqueue(async () => commitLoaded(await fetchSubjectsSnapshot(api)));
+    } catch (error) {
+      commitError(error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [api, commitError, commitLoaded, enqueue]);
+
+  /** Grava na API e só então atualiza a tela com a resposta. */
   const mutate = useCallback(
     <T,>(
-      update: (current: SubjectsSnapshot) => {
-        next: SubjectsSnapshot;
-        result: T;
-      },
-    ): Promise<T> => {
-      const operation = operationQueueRef.current.then(async () => {
+      send: () => Promise<T>,
+      update: (current: SubjectsSnapshot, result: T) => SubjectsSnapshot,
+    ): Promise<T> =>
+      enqueue(async () => {
         if (!isLoadedRef.current) {
           throw new Error('As disciplinas ainda não foram carregadas.');
         }
-
-        const { next, result } = update(snapshotRef.current);
-        await saveSubjectsSnapshot(next);
-        snapshotRef.current = next;
-        setSnapshot(next);
+        const result = await send();
+        commitLoaded(update(snapshotRef.current, result));
         return result;
-      });
-
-      operationQueueRef.current = operation.then(
-        () => undefined,
-        () => undefined,
-      );
-      return operation;
-    },
-    [],
+      }),
+    [commitLoaded, enqueue],
   );
 
   const addSubject = useCallback(
     (newSubject: NewSubject) =>
-      mutate((current) => {
-        const created: Subject = {
-          ...newSubject,
-          id: createEntityId(),
-          createdAt: new Date().toISOString(),
-        };
-        return {
-          next: {
-            ...current,
-            subjects: [...current.subjects, created],
-          },
-          result: created,
-        };
-      }),
-    [mutate],
+      mutate(
+        () => createSubject(api, newSubject),
+        (current, created) => ({
+          ...current,
+          subjects: [...current.subjects, created],
+        }),
+      ),
+    [api, mutate],
   );
 
   const updateSubject = useCallback(
-    (id: string, changes: NewSubject) =>
-      mutate((current) => {
-        if (!current.subjects.some((subject) => subject.id === id)) {
-          throw new Error('A disciplina que você tentou editar não foi encontrada.');
-        }
-        return {
-          next: {
-            ...current,
-            subjects: current.subjects.map((subject) =>
-              subject.id === id ? { ...subject, ...changes } : subject,
-            ),
-          },
-          result: undefined,
-        };
-      }),
-    [mutate],
+    async (id: string, changes: NewSubject) => {
+      await mutate(
+        () => patchSubject(api, id, changes),
+        (current, updated) => ({
+          ...current,
+          subjects: replaceById(current.subjects, updated),
+        }),
+      );
+    },
+    [api, mutate],
   );
 
   const deleteSubject = useCallback(
-    (id: string) =>
-      mutate((current) => ({
-        next: {
+    async (id: string) => {
+      await mutate(
+        () => removeSubject(api, id),
+        (current) => ({
           subjects: current.subjects.filter((subject) => subject.id !== id),
           topics: current.topics.filter((topic) => topic.subjectId !== id),
-        },
-        result: undefined,
-      })),
-    [mutate],
+        }),
+      );
+    },
+    [api, mutate],
   );
 
   const addTopic = useCallback(
     (newTopic: NewTopic) =>
-      mutate((current) => {
-        if (!current.subjects.some((subject) => subject.id === newTopic.subjectId)) {
-          throw new Error('A disciplina selecionada não foi encontrada.');
-        }
-        const created: Topic = {
-          ...newTopic,
-          id: createEntityId(),
-          createdAt: new Date().toISOString(),
-        };
-        return {
-          next: {
-            ...current,
-            topics: [...current.topics, created],
-          },
-          result: created,
-        };
-      }),
-    [mutate],
+      mutate(
+        () => createTopic(api, newTopic),
+        (current, created) => ({
+          ...current,
+          topics: [...current.topics, created],
+        }),
+      ),
+    [api, mutate],
   );
 
   const updateTopic = useCallback(
-    (id: string, changes: NewTopic) =>
-      mutate((current) => {
-        if (!current.topics.some((topic) => topic.id === id)) {
-          throw new Error('O conteúdo que você tentou editar não foi encontrado.');
-        }
-        return {
-          next: {
-            ...current,
-            topics: current.topics.map((topic) =>
-              topic.id === id ? { ...topic, ...changes } : topic,
-            ),
-          },
-          result: undefined,
-        };
-      }),
-    [mutate],
+    async (id: string, changes: NewTopic) => {
+      await mutate(
+        () => patchTopic(api, id, changes),
+        (current, updated) => ({
+          ...current,
+          topics: replaceById(current.topics, updated),
+        }),
+      );
+    },
+    [api, mutate],
   );
 
   const updateTopicStatus = useCallback(
-    (id: string, status: TopicStatus) =>
-      mutate((current) => {
-        if (!current.topics.some((topic) => topic.id === id)) {
-          throw new Error('O conteúdo que você tentou atualizar não foi encontrado.');
-        }
-        return {
-          next: {
-            ...current,
-            topics: current.topics.map((topic) =>
-              topic.id === id ? { ...topic, status } : topic,
-            ),
-          },
-          result: undefined,
-        };
-      }),
-    [mutate],
+    async (id: string, status: TopicStatus) => {
+      const topic = snapshotRef.current.topics.find((item) => item.id === id);
+      if (!topic) {
+        throw new Error(
+          'O conteúdo que você tentou atualizar não foi encontrado.',
+        );
+      }
+      await updateTopic(id, { ...topic, status });
+    },
+    [updateTopic],
   );
 
   const deleteTopic = useCallback(
-    (id: string) =>
-      mutate((current) => ({
-        next: {
+    async (id: string) => {
+      await mutate(
+        () => removeTopic(api, id),
+        (current) => ({
           ...current,
-          topics: current.topics.filter(
-            (topic) => topic.id !== id && topic.parentId !== id,
-          ),
-        },
-        result: undefined,
-      })),
-    [mutate],
+          topics: withoutTopicTree(current.topics, id),
+        }),
+      );
+    },
+    [api, mutate],
   );
 
   const value = useMemo(
