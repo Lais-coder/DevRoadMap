@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import { needsCorrection } from '../errorSchedule';
@@ -147,7 +148,7 @@ export function ErrorCorrectionModal({
                 />
               ))}
             </View>
-            <Text className="text-base font-bold text-dev-text">
+            <Text className="text-base text-dev-text">
               {STEPS[step]}
             </Text>
             <Text className="text-xs text-dev-textSecondary">

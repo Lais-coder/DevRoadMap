@@ -3,13 +3,12 @@ import {
   Alert,
   Platform,
   Pressable,
-  Text,
-  TextInput,
   useWindowDimensions,
   View,
   type TextInputProps,
 } from 'react-native';
 
+import { Text, TextInput } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 
 /** Peças visuais compartilhadas pelo caderno de erros e pelas revisões. */
@@ -62,7 +61,7 @@ export function SectionTitle({
 }) {
   return (
     <View className="gap-0.5">
-      <Text className="text-sm font-bold text-dev-text">{title}</Text>
+      <Text className="text-sm text-dev-text">{title}</Text>
       {subtitle ? (
         <Text className="text-xs text-dev-textSecondary">{subtitle}</Text>
       ) : null}
@@ -84,7 +83,7 @@ export function Badge({ label, color }: { label: string; color: string }) {
         className="h-1.5 w-1.5 rounded-full"
         style={{ backgroundColor: color }}
       />
-      <Text className="text-[11px] font-bold text-dev-text">{label}</Text>
+      <Text className="text-[11px] text-dev-text">{label}</Text>
     </View>
   );
 }
@@ -119,7 +118,7 @@ export function Chip({
           style={{ backgroundColor: color }}
         />
       ) : null}
-      <Text className="text-xs font-semibold text-dev-text">{label}</Text>
+      <Text className="text-xs text-dev-text">{label}</Text>
     </Pressable>
   );
 }
@@ -156,14 +155,14 @@ export function ActionButton({
       className={`min-h-10 flex-row items-center justify-center gap-2 rounded-xl border px-4 py-2 active:opacity-80 ${box} ${disabled ? 'opacity-50' : ''}`}
     >
       {icon}
-      <Text className={`text-sm font-bold ${text}`}>{label}</Text>
+      <Text className={`text-sm ${text}`}>{label}</Text>
     </Pressable>
   );
 }
 
 export function FieldLabel({ children }: React.PropsWithChildren) {
   return (
-    <Text className="text-xs font-bold text-dev-textSecondary">{children}</Text>
+    <Text className="text-xs text-dev-textSecondary">{children}</Text>
   );
 }
 
@@ -229,7 +228,7 @@ export function FormError({ message }: { message: string | null }) {
       accessibilityRole="alert"
       className="rounded-xl border border-dev-danger/40 bg-dev-danger/10 px-3.5 py-2.5"
     >
-      <Text className="text-xs font-medium text-dev-danger">{message}</Text>
+      <Text className="text-xs text-dev-danger">{message}</Text>
     </View>
   );
 }
@@ -260,7 +259,7 @@ export function ModalHeader({
   return (
     <View className="flex-row items-center justify-between gap-3 border-b border-dev-border px-5 py-4">
       <View className="min-w-0 flex-1">
-        <Text className="text-lg font-extrabold text-dev-text">{title}</Text>
+        <Text className="text-lg text-dev-text">{title}</Text>
         <Text className="text-xs text-dev-textSecondary">{subtitle}</Text>
       </View>
       <Pressable
@@ -292,12 +291,12 @@ export function BarRow({
     <View className="gap-1.5" accessible accessibilityLabel={`${label}: ${detail}`}>
       <View className="flex-row items-center justify-between gap-2">
         <Text
-          className="min-w-0 flex-1 text-xs font-semibold text-dev-text"
+          className="min-w-0 flex-1 text-xs text-dev-text"
           numberOfLines={1}
         >
           {label}
         </Text>
-        <Text className="text-xs font-bold text-dev-textSecondary">
+        <Text className="text-xs text-dev-textSecondary">
           {detail}
         </Text>
       </View>
@@ -325,10 +324,10 @@ export function StatTile({
 }) {
   return (
     <Card className="min-w-[150px] flex-1 !gap-1">
-      <Text className="text-xs font-semibold text-dev-textSecondary">
+      <Text className="text-xs text-dev-textSecondary">
         {label}
       </Text>
-      <Text className="text-2xl font-extrabold text-dev-text">{value}</Text>
+      <Text className="text-2xl text-dev-text">{value}</Text>
       {detail ? (
         <Text className="text-[11px] text-dev-textSecondary">{detail}</Text>
       ) : null}

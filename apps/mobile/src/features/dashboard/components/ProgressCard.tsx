@@ -1,7 +1,8 @@
 import { TrendingUp } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Text, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 
 interface ProgressCardProps {
@@ -39,10 +40,10 @@ export function ProgressCard({
     <View className="overflow-hidden rounded-[20px] border border-dev-border bg-dev-surface p-[18px]">
       <View className="flex-row items-center justify-between">
         <View>
-          <Text className="mb-[5px] text-[9px] font-bold tracking-[1.2px] text-dev-primaryLight">
+          <Text className="mb-[5px] text-[9px] tracking-[1.2px] text-dev-primaryLight">
             SEU RITMO DE APRENDIZAGEM
           </Text>
-          <Text className="text-[16px] font-semibold text-dev-text">
+          <Text className="text-[16px] text-dev-text">
             Progresso geral
           </Text>
         </View>
@@ -52,9 +53,9 @@ export function ProgressCard({
       </View>
 
       <View className="mb-[14px] mt-[18px]">
-        <Text className="text-[38px] font-extrabold -tracking-[1.5px] text-dev-text">
+        <Text className="text-[38px] -tracking-[1.5px] text-dev-text">
           {percentage}
-          <Text className="text-[22px] font-bold text-dev-primaryLight">%</Text>
+          <Text className="text-[22px] text-dev-primaryLight">%</Text>
         </Text>
         <Text className="mt-0.5 text-[13px] text-dev-textSecondary">
           {hasLoadError

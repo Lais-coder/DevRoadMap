@@ -271,7 +271,7 @@ export interface MasteryCriteria {
 
 export interface MonthlyGoal {
   id: string;
-  /** Sem foco (metas antigas), aparece em todas as páginas de estudo. */
+  /** Sem foco (metas antigas), aparece com qualquer filtro de foco. */
   track?: StudyTrack;
   /** Mês da meta, no formato YYYY-MM. */
   month: string;

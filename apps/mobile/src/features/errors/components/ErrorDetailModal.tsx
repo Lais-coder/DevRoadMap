@@ -1,6 +1,7 @@
 import { ExternalLink, Pencil, Trash2 } from 'lucide-react-native';
-import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
@@ -89,7 +90,7 @@ export function ErrorDetailModal({
           <View className={`gap-5 p-5 ${isWide ? 'flex-row items-start' : ''}`}>
             <View className={`min-w-0 gap-5 ${isWide ? 'flex-1' : ''}`}>
               <View className="gap-2.5">
-                <Text className="text-xl font-extrabold text-dev-text">
+                <Text className="text-xl text-dev-text">
                   {errorItem.title}
                 </Text>
                 <View className="flex-row flex-wrap gap-2">
@@ -166,7 +167,7 @@ export function ErrorDetailModal({
                     const stage = REVIEW_STAGE_MAP[review.stage];
                     return (
                       <View key={review.id} className="gap-0.5">
-                        <Text className="text-sm font-semibold text-dev-text">
+                        <Text className="text-sm text-dev-text">
                           {stage.label} · {stage.title}
                         </Text>
                         <Text className="text-xs text-dev-textSecondary">

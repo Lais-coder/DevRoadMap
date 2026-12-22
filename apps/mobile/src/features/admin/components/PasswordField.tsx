@@ -1,7 +1,8 @@
 import { Eye, EyeOff } from 'lucide-react-native';
 import { useState, type Ref } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Text, TextInput } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { USER_PASSWORD_MAX, USER_PASSWORD_MIN } from '../adminTypes';
 
@@ -28,7 +29,7 @@ export function PasswordField({
   const [isShown, setIsShown] = useState(false);
   return (
     <View className="gap-2">
-      <Text className="text-sm font-semibold text-dev-text">{label}</Text>
+      <Text className="text-sm text-dev-text">{label}</Text>
       <View className="min-h-12 flex-row items-center rounded-2xl border border-dev-border bg-dev-background pl-4 pr-1">
         <TextInput
           ref={ref}

@@ -5,13 +5,12 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
-  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text, TextInput } from '../../components/AppText';
 import { FadeInView } from '../../components/FadeInView';
 import { useTheme } from '../../theme/ThemeProvider';
 import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
@@ -318,7 +317,7 @@ export function SubjectsScreen() {
       <View className="mb-3 h-12 w-12 items-center justify-center rounded-2xl bg-dev-secondary">
         <BookOpen color={colors.primaryLight} size={24} />
       </View>
-      <Text className="text-base font-bold text-dev-text">
+      <Text className="text-base text-dev-text">
         Nenhuma disciplina cadastrada
       </Text>
       <Text className="mt-1.5 max-w-[300px] text-center text-xs leading-5 text-dev-textSecondary">
@@ -331,7 +330,7 @@ export function SubjectsScreen() {
         className="mt-4 min-h-10 flex-row items-center gap-1.5 rounded-xl bg-dev-primary px-4 active:opacity-80"
       >
         <Plus color={colors.onPrimary} size={16} />
-        <Text className="text-xs font-bold text-dev-on-primary">
+        <Text className="text-xs text-dev-on-primary">
           Criar primeira disciplina
         </Text>
       </Pressable>
@@ -351,7 +350,7 @@ export function SubjectsScreen() {
             className="min-h-11 flex-row items-center justify-center gap-2 rounded-xl bg-dev-secondary"
           >
             <RotateCw color={colors.primaryLight} size={17} />
-            <Text className="font-semibold text-dev-text">
+            <Text className="text-dev-text">
               Tentar novamente
             </Text>
           </Pressable>
@@ -375,7 +374,7 @@ export function SubjectsScreen() {
                 showsVerticalScrollIndicator={false}
               >
                 <View className="flex-row items-center justify-between px-1">
-                  <Text className="text-[11px] font-bold tracking-[1px] text-dev-textSecondary">
+                  <Text className="text-[11px] tracking-[1px] text-dev-textSecondary">
                     DISCIPLINAS ({subjects.length})
                   </Text>
                   <Pressable
@@ -455,8 +454,8 @@ export function SubjectsScreen() {
                                 numberOfLines={1}
                                 className={`text-[13px] ${
                                   isSelected
-                                    ? 'font-bold text-dev-primaryLight'
-                                    : 'font-medium text-dev-text'
+                                    ? 'text-dev-primaryLight'
+                                    : 'text-dev-text'
                                 }`}
                               >
                                 {subject.name}
@@ -495,7 +494,7 @@ export function SubjectsScreen() {
             {!isUltraWide ? (
               <View className="gap-3">
                 <View className="flex-row flex-wrap items-center justify-between gap-2">
-                  <Text className="text-[11px] font-bold tracking-[1px] text-dev-textSecondary">
+                  <Text className="text-[11px] tracking-[1px] text-dev-textSecondary">
                     DISCIPLINAS ({subjects.length})
                   </Text>
 
@@ -521,7 +520,7 @@ export function SubjectsScreen() {
                       className="min-h-9 flex-row items-center gap-1.5 rounded-xl bg-dev-primary px-3 active:opacity-80"
                     >
                       <Plus color={colors.onPrimary} size={15} />
-                      <Text className="text-xs font-bold text-dev-on-primary">
+                      <Text className="text-xs text-dev-on-primary">
                         Nova disciplina
                       </Text>
                     </Pressable>
@@ -565,14 +564,14 @@ export function SubjectsScreen() {
                             numberOfLines={1}
                             className={`text-xs ${
                               isSelected
-                                ? 'font-bold text-dev-primaryLight'
-                                : 'font-semibold text-dev-text'
+                                ? 'text-dev-primaryLight'
+                                : 'text-dev-text'
                             }`}
                           >
                             {subject.name}
                           </Text>
                           <View className="rounded-md bg-dev-secondary px-1.5 py-0.5">
-                            <Text className="text-[10px] font-semibold text-dev-textSecondary">
+                            <Text className="text-[10px] text-dev-textSecondary">
                               {doneTasks}/{subjectTasks.length}
                             </Text>
                           </View>

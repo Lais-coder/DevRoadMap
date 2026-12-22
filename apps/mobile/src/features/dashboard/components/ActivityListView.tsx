@@ -5,11 +5,10 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
-  TextInput,
   View,
 } from 'react-native';
 
+import { Text, TextInput } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
@@ -158,7 +157,7 @@ export function ActivityListView({
                   }`}
                 >
                   <Text
-                    className={`text-xs font-semibold ${
+                    className={`text-xs ${
                       isSelected
                         ? 'text-dev-primaryLight'
                         : 'text-dev-textSecondary'
@@ -189,7 +188,7 @@ export function ActivityListView({
               }`}
             >
               <Text
-                className={`text-xs font-semibold ${
+                className={`text-xs ${
                   selectedSubjectId === null
                     ? 'text-dev-primaryLight'
                     : 'text-dev-textSecondary'
@@ -219,7 +218,7 @@ export function ActivityListView({
                     style={{ backgroundColor: subject.color }}
                   />
                   <Text
-                    className={`text-xs font-semibold ${
+                    className={`text-xs ${
                       isSelected ? 'text-dev-text' : 'text-dev-textSecondary'
                     }`}
                   >
@@ -237,7 +236,7 @@ export function ActivityListView({
           className={`items-center rounded-2xl border border-dev-border px-5 py-10 ${surfaceClass} ${blurClass}`}
         >
           <CalendarDays color={colors.primaryLight} size={24} />
-          <Text className="mt-2.5 text-[15px] font-bold text-dev-text">
+          <Text className="mt-2.5 text-[15px] text-dev-text">
             Nenhuma atividade encontrada
           </Text>
           <Text className="mt-1 max-w-[280px] text-center text-xs text-dev-textSecondary">
@@ -297,7 +296,7 @@ export function ActivityListView({
                   <View className="min-w-[180px] flex-1 gap-0.5">
                     <Text
                       numberOfLines={2}
-                      className={`text-sm font-semibold ${
+                      className={`text-sm ${
                         isDone
                           ? 'text-dev-textSecondary line-through'
                           : 'text-dev-text'
@@ -320,7 +319,7 @@ export function ActivityListView({
                         />
                         <Text
                           numberOfLines={1}
-                          className="max-w-[130px] text-[10px] font-semibold text-dev-textSecondary"
+                          className="max-w-[130px] text-[10px] text-dev-textSecondary"
                         >
                           {linkedSubject.name}
                         </Text>
@@ -335,7 +334,7 @@ export function ActivityListView({
                         className="h-2 w-2 rounded-full"
                         style={{ backgroundColor: statusMeta.color }}
                       />
-                      <Text className="text-[10px] font-bold text-dev-text">
+                      <Text className="text-[10px] text-dev-text">
                         {statusMeta.label}
                       </Text>
                     </View>

@@ -1,5 +1,6 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { Chip, FieldLabel } from '../../errors/components/ErrorUi';
 import { STUDY_TRACKS, type StudyTrack } from '../trackTypes';
 

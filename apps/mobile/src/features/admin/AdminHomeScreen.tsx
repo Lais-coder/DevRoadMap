@@ -7,9 +7,10 @@ import {
   Users,
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '../../components/AppText';
 import { AmbientBackdrop } from '../../components/AmbientBackdrop';
 import { FadeInView } from '../../components/FadeInView';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -58,12 +59,12 @@ function UserRow({
       className="flex-row items-center gap-3 rounded-2xl border border-dev-border bg-dev-background px-4 py-3 active:opacity-80"
     >
       <View className="h-10 w-10 items-center justify-center rounded-full bg-dev-primary/25">
-        <Text className="text-base font-bold text-dev-primaryLight">
+        <Text className="text-base text-dev-primaryLight">
           {user.name.trim().charAt(0).toUpperCase()}
         </Text>
       </View>
       <View className="min-w-0 flex-1">
-        <Text numberOfLines={1} className="text-[15px] font-semibold text-dev-text">
+        <Text numberOfLines={1} className="text-[15px] text-dev-text">
           {user.name}
         </Text>
         <Text numberOfLines={1} className="text-xs text-dev-textSecondary">
@@ -81,7 +82,7 @@ function UserRow({
       >
         <Text
           className={[
-            'text-[11px] font-semibold',
+            'text-[11px]',
             user.isActive ? 'text-dev-success' : 'text-dev-danger',
           ].join(' ')}
         >
@@ -195,7 +196,7 @@ export function AdminHomeScreen() {
             <Text className="text-[17px] font-extrabold text-dev-text">
               Dev<Text className="text-dev-primaryLight">Roadmap</Text>
             </Text>
-            <Text className="mt-0.5 text-[10px] font-semibold tracking-[1.2px] text-dev-textSecondary">
+            <Text className="mt-0.5 text-[10px] tracking-[1.2px] text-dev-textSecondary">
               ÁREA DO ADMINISTRADOR
             </Text>
           </View>
@@ -209,7 +210,7 @@ export function AdminHomeScreen() {
                   <View className="min-w-[180px] flex-1 flex-row items-center gap-3">
                     <Users color={colors.primaryLight} size={22} />
                     <View className="flex-1">
-                      <Text className="text-lg font-bold text-dev-text">
+                      <Text className="text-lg text-dev-text">
                         Usuários
                       </Text>
                       <Text className="text-xs text-dev-textSecondary">
@@ -229,7 +230,7 @@ export function AdminHomeScreen() {
                     className="min-h-10 flex-row items-center gap-1.5 rounded-xl bg-dev-primary px-4 active:opacity-80"
                   >
                     <UserPlus color={colors.onPrimary} size={17} />
-                    <Text className="text-sm font-bold text-dev-on-primary">
+                    <Text className="text-sm text-dev-on-primary">
                       Novo usuário
                     </Text>
                   </Pressable>
@@ -262,7 +263,7 @@ export function AdminHomeScreen() {
                       className="min-h-10 flex-row items-center gap-1.5 rounded-xl bg-dev-secondary px-4 active:opacity-80"
                     >
                       <RefreshCw color={colors.text} size={15} />
-                      <Text className="text-sm font-semibold text-dev-text">
+                      <Text className="text-sm text-dev-text">
                         Tentar novamente
                       </Text>
                     </Pressable>
@@ -270,7 +271,7 @@ export function AdminHomeScreen() {
                 ) : users.length === 0 ? (
                   <View className="items-center gap-2 rounded-2xl bg-dev-secondary/60 px-4 py-8">
                     <UserPlus color={colors.textSecondary} size={26} />
-                    <Text className="text-center text-sm font-semibold text-dev-text">
+                    <Text className="text-center text-sm text-dev-text">
                       Nenhum usuário cadastrado ainda
                     </Text>
                     <Text className="text-center text-xs text-dev-textSecondary">

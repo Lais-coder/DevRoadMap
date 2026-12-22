@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { BookOpen, CalendarDays, FileText, Layers, RotateCw } from 'lucide-react-native';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useEssays } from '../../essays/EssaysProvider';
 import { buildAgenda } from '../../errors/errorSchedule';
@@ -102,14 +103,14 @@ export function SystemOverviewCards() {
           className={`min-w-[145px] flex-1 gap-2 rounded-[20px] border border-dev-border p-4 active:opacity-80 ${surfaceClass} ${blurClass}`}
         >
           <View className="flex-row items-center justify-between gap-2">
-            <Text className="text-xs font-semibold text-dev-textSecondary">
+            <Text className="text-xs text-dev-textSecondary">
               {label}
             </Text>
             <View className="h-8 w-8 items-center justify-center rounded-xl bg-dev-secondary">
               <Icon color={colors.primaryLight} size={16} />
             </View>
           </View>
-          <Text className="text-2xl font-extrabold text-dev-text">{value}</Text>
+          <Text className="text-2xl text-dev-text">{value}</Text>
           <Text numberOfLines={1} className="text-[11px] text-dev-textSecondary">
             {subtitle}
           </Text>

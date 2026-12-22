@@ -15,8 +15,9 @@ import {
   Trash2,
 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { FadeInView } from '../../../components/FadeInView';
 import { useTheme } from '../../../theme/ThemeProvider';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
@@ -182,7 +183,7 @@ function TopicRow({
           <View className="flex-row flex-wrap items-center gap-2">
             <Text
               className={[
-                'text-[14px] font-semibold',
+                'text-[14px]',
                 isCompleted
                   ? 'text-dev-textSecondary line-through'
                   : 'text-dev-text',
@@ -192,7 +193,7 @@ function TopicRow({
             </Text>
             {topic.priority === 'high' ? (
               <View className="rounded-md bg-dev-danger/20 px-2 py-0.5">
-                <Text className="text-[10px] font-semibold text-dev-danger">
+                <Text className="text-[10px] text-dev-danger">
                   Prioridade {TOPIC_PRIORITY_META[topic.priority].label}
                 </Text>
               </View>
@@ -215,7 +216,7 @@ function TopicRow({
               onPress={onCycleStatus}
               className={`rounded-full border px-2.5 py-1 active:opacity-75 ${statusClasses.container}`}
             >
-              <Text className={`text-[11px] font-semibold ${statusClasses.text}`}>
+              <Text className={`text-[11px] ${statusClasses.text}`}>
                 {statusMeta.label}
               </Text>
             </Pressable>
@@ -223,7 +224,7 @@ function TopicRow({
             {linkedTasksCount > 0 ? (
               <View className="flex-row items-center gap-1 rounded-full bg-dev-secondary px-2.5 py-1">
                 <ListChecks color={colors.primaryLight} size={12} />
-                <Text className="text-[11px] font-medium text-dev-textSecondary">
+                <Text className="text-[11px] text-dev-textSecondary">
                   {completedLinkedTasksCount}/{linkedTasksCount} atividades
                 </Text>
               </View>
@@ -239,7 +240,7 @@ function TopicRow({
                 className="flex-row items-center gap-1 rounded-full bg-dev-secondary px-2.5 py-1 active:opacity-75"
               >
                 <ExternalLink color={colors.primaryLight} size={12} />
-                <Text className="text-[11px] font-semibold text-dev-primaryLight">
+                <Text className="text-[11px] text-dev-primaryLight">
                   Material
                 </Text>
               </Pressable>
@@ -256,7 +257,7 @@ function TopicRow({
             className="min-h-8 flex-row items-center gap-1 rounded-lg bg-dev-secondary px-2.5 py-1 active:opacity-80"
           >
             <Plus color={colors.textSecondary} size={13} />
-            <Text className="text-[11px] font-semibold text-dev-textSecondary">
+            <Text className="text-[11px] text-dev-textSecondary">
               Subtópico
             </Text>
           </Pressable>
@@ -267,7 +268,7 @@ function TopicRow({
           className="min-h-8 flex-row items-center gap-1 rounded-lg bg-dev-primary/20 px-2.5 py-1 active:opacity-80"
         >
           <CalendarPlus color={colors.primaryLight} size={13} />
-          <Text className="text-[11px] font-semibold text-dev-primaryLight">
+          <Text className="text-[11px] text-dev-primaryLight">
             Agendar
           </Text>
         </Pressable>
@@ -435,7 +436,7 @@ export function SubjectDetailPanel({
           <View
             className={`rounded-full border border-dev-border px-2.5 py-1 ${surfaceClass} ${blurClass}`}
           >
-            <Text className="text-[11px] font-semibold text-dev-textSecondary">
+            <Text className="text-[11px] text-dev-textSecondary">
               {completedTasksCount}/{tasks.length} atividades · {topicProgress}%
               conteúdos
             </Text>
@@ -453,7 +454,7 @@ export function SubjectDetailPanel({
             <View className="min-w-0 flex-1">
               <Text
                 numberOfLines={1}
-                className="text-[22px] font-bold text-dev-text"
+                className="text-[22px] text-dev-text"
               >
                 {subject.name}
               </Text>
@@ -475,7 +476,7 @@ export function SubjectDetailPanel({
               className="min-h-10 flex-row items-center gap-1.5 rounded-xl bg-dev-primary px-3.5 active:opacity-80"
             >
               <Plus color={colors.onPrimary} size={16} />
-              <Text className="text-xs font-bold text-dev-on-primary">
+              <Text className="text-xs text-dev-on-primary">
                 Criar
               </Text>
             </Pressable>
@@ -526,7 +527,7 @@ export function SubjectDetailPanel({
                   size={15}
                 />
                 <Text
-                  className={`text-xs font-semibold ${
+                  className={`text-xs ${
                     isSelected
                       ? 'text-dev-primaryLight'
                       : 'text-dev-textSecondary'
@@ -548,10 +549,10 @@ export function SubjectDetailPanel({
               <View
                 className={`min-w-[145px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
               >
-                <Text className="text-xs font-semibold text-dev-textSecondary">
+                <Text className="text-xs text-dev-textSecondary">
                   Atividades concluídas
                 </Text>
-                <Text className="text-2xl font-extrabold text-dev-primaryLight">
+                <Text className="text-2xl text-dev-primaryLight">
                   {taskProgress}%
                 </Text>
                 <Text className="text-[11px] text-dev-textSecondary">
@@ -562,10 +563,10 @@ export function SubjectDetailPanel({
               <View
                 className={`min-w-[145px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
               >
-                <Text className="text-xs font-semibold text-dev-textSecondary">
+                <Text className="text-xs text-dev-textSecondary">
                   Em andamento
                 </Text>
-                <Text className="text-2xl font-extrabold text-dev-text">
+                <Text className="text-2xl text-dev-text">
                   {doingTasksCount}
                 </Text>
                 <Text className="text-[11px] text-dev-textSecondary">
@@ -576,10 +577,10 @@ export function SubjectDetailPanel({
               <View
                 className={`min-w-[145px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
               >
-                <Text className="text-xs font-semibold text-dev-textSecondary">
+                <Text className="text-xs text-dev-textSecondary">
                   Conteúdos concluídos
                 </Text>
-                <Text className="text-2xl font-extrabold text-dev-text">
+                <Text className="text-2xl text-dev-text">
                   {completedTopicsCount}/{topics.length}
                 </Text>
                 <Text className="text-[11px] text-dev-textSecondary">
@@ -590,10 +591,10 @@ export function SubjectDetailPanel({
               <View
                 className={`min-w-[145px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
               >
-                <Text className="text-xs font-semibold text-dev-textSecondary">
+                <Text className="text-xs text-dev-textSecondary">
                   Tempo concluído
                 </Text>
-                <Text className="text-2xl font-extrabold text-dev-primaryLight">
+                <Text className="text-2xl text-dev-primaryLight">
                   {formatDuration(completedMinutes)}
                 </Text>
                 <Text className="text-[11px] text-dev-textSecondary">
@@ -607,7 +608,7 @@ export function SubjectDetailPanel({
               <View
                 className={`flex-1 gap-3 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
               >
-                <Text className="text-sm font-bold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Atividades por status
                 </Text>
                 <View className="gap-2.5">
@@ -630,7 +631,7 @@ export function SubjectDetailPanel({
                               className="h-2.5 w-2.5 rounded-full"
                               style={{ backgroundColor: row.color }}
                             />
-                            <Text className="text-xs font-medium text-dev-text">
+                            <Text className="text-xs text-dev-text">
                               {row.label}
                             </Text>
                           </View>
@@ -656,7 +657,7 @@ export function SubjectDetailPanel({
               <View
                 className={`flex-1 gap-3 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
               >
-                <Text className="text-sm font-bold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Conteúdos por andamento
                 </Text>
                 <View className="gap-2.5">
@@ -676,7 +677,7 @@ export function SubjectDetailPanel({
                               className="h-2.5 w-2.5 rounded-full"
                               style={{ backgroundColor: row.color }}
                             />
-                            <Text className="text-xs font-medium text-dev-text">
+                            <Text className="text-xs text-dev-text">
                               {row.label}
                             </Text>
                           </View>
@@ -742,7 +743,7 @@ export function SubjectDetailPanel({
                     }`}
                   >
                     <Text
-                      className={`text-xs font-semibold ${
+                      className={`text-xs ${
                         topicFilter === value
                           ? 'text-dev-primaryLight'
                           : 'text-dev-textSecondary'
@@ -760,7 +761,7 @@ export function SubjectDetailPanel({
                 className="min-h-9 flex-row items-center gap-1.5 rounded-lg bg-dev-secondary px-3 active:opacity-80"
               >
                 <Plus color={colors.primaryLight} size={15} />
-                <Text className="text-xs font-semibold text-dev-text">
+                <Text className="text-xs text-dev-text">
                   Novo conteúdo
                 </Text>
               </Pressable>
@@ -773,7 +774,7 @@ export function SubjectDetailPanel({
                 <View className="mb-3 h-11 w-11 items-center justify-center rounded-xl bg-dev-secondary">
                   <BookOpen color={colors.primaryLight} size={20} />
                 </View>
-                <Text className="text-[15px] font-bold text-dev-text">
+                <Text className="text-[15px] text-dev-text">
                   {topics.length === 0
                     ? 'Nenhum conteúdo cadastrado'
                     : 'Nenhum conteúdo neste filtro'}
@@ -873,7 +874,7 @@ export function SubjectDetailPanel({
                     }`}
                   >
                     <Text
-                      className={`text-xs font-semibold ${
+                      className={`text-xs ${
                         activityFilter === value
                           ? 'text-dev-primaryLight'
                           : 'text-dev-textSecondary'
@@ -890,7 +891,7 @@ export function SubjectDetailPanel({
               <View
                 className={`items-center rounded-2xl border border-dev-border px-5 py-8 ${surfaceClass} ${blurClass}`}
               >
-                <Text className="text-[15px] font-bold text-dev-text">
+                <Text className="text-[15px] text-dev-text">
                   Nenhuma atividade encontrada
                 </Text>
                 <Text className="mt-1 text-center text-xs text-dev-textSecondary">
@@ -947,7 +948,7 @@ export function SubjectDetailPanel({
                         <View className="min-w-0 flex-1 gap-0.5">
                           <Text
                             numberOfLines={1}
-                            className={`text-sm font-semibold ${
+                            className={`text-sm ${
                               isDone
                                 ? 'text-dev-textSecondary line-through'
                                 : 'text-dev-text'
@@ -965,14 +966,14 @@ export function SubjectDetailPanel({
                             <View className="rounded-md bg-dev-primary/15 px-2 py-0.5">
                               <Text
                                 numberOfLines={1}
-                                className="max-w-[140px] text-[10px] font-semibold text-dev-primaryLight"
+                                className="max-w-[140px] text-[10px] text-dev-primaryLight"
                               >
                                 {linkedTopic.title}
                               </Text>
                             </View>
                           ) : null}
                           <View className="rounded-md bg-dev-secondary px-2 py-0.5">
-                            <Text className="text-[10px] font-semibold text-dev-textSecondary">
+                            <Text className="text-[10px] text-dev-textSecondary">
                               {task.status === 'done'
                                 ? 'Concluído'
                                 : task.status === 'doing'

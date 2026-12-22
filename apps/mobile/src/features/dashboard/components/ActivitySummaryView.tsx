@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
-import { ActivityIndicator, Platform, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
@@ -111,10 +112,10 @@ export function ActivitySummaryView({
         <View
           className={`min-w-[150px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
         >
-          <Text className="text-xs font-semibold text-dev-textSecondary">
+          <Text className="text-xs text-dev-textSecondary">
             Total de atividades
           </Text>
-          <Text className="text-2xl font-extrabold text-dev-text">
+          <Text className="text-2xl text-dev-text">
             {tasks.length}
           </Text>
           <Text className="text-[11px] text-dev-textSecondary">
@@ -125,10 +126,10 @@ export function ActivitySummaryView({
         <View
           className={`min-w-[150px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
         >
-          <Text className="text-xs font-semibold text-dev-textSecondary">
+          <Text className="text-xs text-dev-textSecondary">
             Concluídas
           </Text>
-          <Text className="text-2xl font-extrabold text-dev-primaryLight">
+          <Text className="text-2xl text-dev-primaryLight">
             {stats.doneCount}
           </Text>
           <Text className="text-[11px] text-dev-textSecondary">
@@ -139,10 +140,10 @@ export function ActivitySummaryView({
         <View
           className={`min-w-[150px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
         >
-          <Text className="text-xs font-semibold text-dev-textSecondary">
+          <Text className="text-xs text-dev-textSecondary">
             Em andamento
           </Text>
-          <Text className="text-2xl font-extrabold text-dev-text">
+          <Text className="text-2xl text-dev-text">
             {stats.doingCount}
           </Text>
           <Text className="text-[11px] text-dev-textSecondary">
@@ -153,10 +154,10 @@ export function ActivitySummaryView({
         <View
           className={`min-w-[150px] flex-1 gap-1 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
         >
-          <Text className="text-xs font-semibold text-dev-textSecondary">
+          <Text className="text-xs text-dev-textSecondary">
             Tempo concluído
           </Text>
-          <Text className="text-2xl font-extrabold text-dev-primaryLight">
+          <Text className="text-2xl text-dev-primaryLight">
             {formatDuration(stats.doneMinutes)}
           </Text>
           <Text className="text-[11px] text-dev-textSecondary">
@@ -170,7 +171,7 @@ export function ActivitySummaryView({
         <View
           className={`flex-1 gap-3 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
         >
-          <Text className="text-sm font-bold text-dev-text">Por status</Text>
+          <Text className="text-sm text-dev-text">Por status</Text>
           <View className="gap-2.5">
             {STATUS_ROWS.map((row) => {
               const count =
@@ -190,7 +191,7 @@ export function ActivitySummaryView({
                         className="h-2.5 w-2.5 rounded-full"
                         style={{ backgroundColor: row.color }}
                       />
-                      <Text className="text-xs font-medium text-dev-text">
+                      <Text className="text-xs text-dev-text">
                         {row.label}
                       </Text>
                     </View>
@@ -213,7 +214,7 @@ export function ActivitySummaryView({
         <View
           className={`flex-1 gap-3 rounded-2xl border border-dev-border p-4 ${surfaceClass} ${blurClass}`}
         >
-          <Text className="text-sm font-bold text-dev-text">
+          <Text className="text-sm text-dev-text">
             Por disciplina
           </Text>
           {stats.subjectRows.length === 0 && stats.unlinkedCount === 0 ? (
@@ -237,7 +238,7 @@ export function ActivitySummaryView({
                         />
                         <Text
                           numberOfLines={1}
-                          className="max-w-[180px] text-xs font-medium text-dev-text"
+                          className="max-w-[180px] text-xs text-dev-text"
                         >
                           {subject.name}
                         </Text>
@@ -264,7 +265,7 @@ export function ActivitySummaryView({
                   <View className="flex-row justify-between">
                     <View className="flex-row items-center gap-2">
                       <View className="h-2.5 w-2.5 rounded-full bg-dev-textSecondary" />
-                      <Text className="text-xs font-medium text-dev-text">
+                      <Text className="text-xs text-dev-text">
                         Sem disciplina
                       </Text>
                     </View>

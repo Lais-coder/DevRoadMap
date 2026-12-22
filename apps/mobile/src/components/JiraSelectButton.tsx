@@ -7,12 +7,12 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
 import type { ViewInstance } from 'react-native';
 
+import { Text } from './AppText';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface JiraSelectOption<T extends string> {
@@ -128,7 +128,7 @@ export function JiraSelectButton<T extends string>({
             className="h-2.5 w-2.5 rounded-full"
             style={{ backgroundColor: selected.color }}
           />
-          <Text className="text-xs font-bold text-dev-text">
+          <Text className="text-xs text-dev-text">
             {selected.label}
           </Text>
         </View>
@@ -212,7 +212,7 @@ export function JiraSelectButton<T extends string>({
                             className="h-2 w-2 rounded-full"
                             style={{ backgroundColor: option.color }}
                           />
-                          <Text className="text-xs font-bold text-dev-text">
+                          <Text className="text-xs text-dev-text">
                             {option.label}
                           </Text>
                         </View>

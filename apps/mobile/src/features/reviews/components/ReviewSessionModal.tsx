@@ -1,7 +1,8 @@
 import { ExternalLink } from 'lucide-react-native';
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { CorrectionNotes } from '../../errors/components/CorrectionNotes';
@@ -74,7 +75,7 @@ export function ReviewSessionModal({
         >
           <View className="gap-5">
             <View className="gap-1.5">
-              <Text className="text-lg font-bold text-dev-text">
+              <Text className="text-lg text-dev-text">
                 {errorItem.title}
               </Text>
               {errorItem.source ? (

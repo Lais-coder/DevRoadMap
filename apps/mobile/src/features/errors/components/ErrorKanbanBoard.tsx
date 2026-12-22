@@ -1,5 +1,6 @@
-import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { ERROR_STATUSES, type ErrorQuestion } from '../errorTypes';
 import { ErrorCard } from './ErrorCard';
 
@@ -33,10 +34,10 @@ export function ErrorKanbanBoard({
                   className="h-2.5 w-2.5 rounded-full"
                   style={{ backgroundColor: column.color }}
                 />
-                <Text className="text-xs font-bold text-dev-text">
+                <Text className="text-xs text-dev-text">
                   {column.columnLabel}
                 </Text>
-                <Text className="text-xs font-bold text-dev-textSecondary">
+                <Text className="text-xs text-dev-textSecondary">
                   {items.length}
                 </Text>
               </View>

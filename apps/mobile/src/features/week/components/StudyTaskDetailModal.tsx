@@ -8,13 +8,9 @@ import {
   Trash2,
   X,
 } from 'lucide-react-native';
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
@@ -71,7 +67,7 @@ export function StudyTaskDetailModal({
           <View className="flex-row items-center justify-between border-b border-dev-border px-5 py-3">
             <View className="flex-row items-center gap-2">
               <CalendarDays color={colors.primaryLight} size={17} />
-              <Text className="text-sm font-semibold text-dev-textSecondary">
+              <Text className="text-sm text-dev-textSecondary">
                 Atividade do cronograma
               </Text>
             </View>
@@ -90,12 +86,12 @@ export function StudyTaskDetailModal({
             contentContainerClassName="gap-6 p-5 md:flex-row"
           >
             <View className="min-w-0 flex-1 gap-6">
-              <Text className="text-[22px] font-bold leading-7 text-dev-text md:text-[26px]">
+              <Text className="text-[22px] leading-7 text-dev-text md:text-[26px]">
                 {task.title}
               </Text>
 
               <View className="gap-3">
-                <Text className="text-sm font-bold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Descrição
                 </Text>
                 <Text className="text-sm leading-6 text-dev-textSecondary">
@@ -105,7 +101,7 @@ export function StudyTaskDetailModal({
 
               {task.studyLink ? (
                 <View className="gap-3">
-                  <Text className="text-sm font-bold text-dev-text">
+                  <Text className="text-sm text-dev-text">
                     Material de estudo
                   </Text>
                   <Pressable
@@ -119,7 +115,7 @@ export function StudyTaskDetailModal({
                     <ExternalLink color={colors.primaryLight} size={17} />
                     <Text
                       numberOfLines={2}
-                      className="flex-1 text-sm font-semibold text-dev-primaryLight"
+                      className="flex-1 text-sm text-dev-primaryLight"
                     >
                       {task.studyLink}
                     </Text>
@@ -145,7 +141,7 @@ export function StudyTaskDetailModal({
                     ) : (
                       <Clock3 color={colors.textSecondary} size={16} />
                     )}
-                    <Text className="text-sm font-semibold text-dev-text">
+                    <Text className="text-sm text-dev-text">
                       {task.status === 'done'
                         ? 'Feito'
                         : task.status === 'doing'
@@ -162,7 +158,7 @@ export function StudyTaskDetailModal({
                   onPress={onToggle}
                   className="min-h-10 items-center justify-center rounded-xl border border-dev-border bg-dev-surface px-3 active:opacity-80"
                 >
-                  <Text className="text-xs font-semibold text-dev-text">
+                  <Text className="text-xs text-dev-text">
                     {task.status === 'done'
                       ? 'Voltar para a fazer'
                       : 'Marcar como feito'}
@@ -171,7 +167,7 @@ export function StudyTaskDetailModal({
               </View>
 
               <View className="gap-4 rounded-2xl border border-dev-border p-4">
-                <Text className="text-sm font-bold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   Informações
                 </Text>
                 {linkedSubject ? (
@@ -185,7 +181,7 @@ export function StudyTaskDetailModal({
                       <Text className="text-xs text-dev-textSecondary">
                         Disciplina
                       </Text>
-                      <Text className="text-sm font-semibold text-dev-text">
+                      <Text className="text-sm text-dev-text">
                         {linkedSubject.name}
                       </Text>
                       {linkedTopic ? (
@@ -248,7 +244,7 @@ export function StudyTaskDetailModal({
                   className="min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-dev-secondary active:opacity-80"
                 >
                   <Pencil color={colors.textSecondary} size={16} />
-                  <Text className="text-sm font-semibold text-dev-text">
+                  <Text className="text-sm text-dev-text">
                     Editar
                   </Text>
                 </Pressable>

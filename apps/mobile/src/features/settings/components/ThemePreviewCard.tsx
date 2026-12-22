@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react-native';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import type { ThemeDefinition } from '../../../theme/themeCatalog';
 import { useTheme } from '../../../theme/ThemeProvider';
 
@@ -53,11 +54,11 @@ export function ThemePreviewCard({
       {/* Título, badge temática, radio e descrição */}
       <View className="flex-row items-start justify-between gap-3">
         <View className="min-w-0 flex-1 gap-0.5">
-          <Text className="text-[14px] font-bold text-dev-text">
+          <Text className="text-[14px] text-dev-text">
             {theme.name}
           </Text>
           {theme.isThematic ? (
-            <Text className="text-[10px] font-semibold tracking-[1px] text-dev-textSecondary">
+            <Text className="text-[10px] tracking-[1px] text-dev-textSecondary">
               TEMÁTICA
             </Text>
           ) : null}

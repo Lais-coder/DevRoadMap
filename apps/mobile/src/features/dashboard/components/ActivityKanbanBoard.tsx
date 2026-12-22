@@ -8,7 +8,7 @@ import {
   Plus,
 } from 'lucide-react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import type {
   LayoutChangeEvent,
   NativeScrollEvent,
@@ -17,6 +17,7 @@ import type {
   ViewInstance,
 } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
 import { getDateKey } from '../../tasks/taskTypes';
@@ -133,7 +134,7 @@ function TaskCardFace({
         <View className="min-w-0 flex-1">
           <Text
             numberOfLines={3}
-            className={`text-sm font-semibold ${
+            className={`text-sm ${
               task.status === 'done'
                 ? 'text-dev-textSecondary line-through'
                 : 'text-dev-text'
@@ -539,7 +540,7 @@ export function ActivityKanbanBoard({
     >
       <View className="flex-row items-center justify-between gap-3">
         <View className="min-w-0 flex-1 gap-1">
-          <Text className="text-[20px] font-bold text-dev-text">
+          <Text className="text-[20px] text-dev-text">
             Quadro de atividades
           </Text>
           <Text className="text-xs text-dev-textSecondary">
@@ -600,7 +601,7 @@ export function ActivityKanbanBoard({
             }`}
           >
             <Text
-              className={`text-sm font-semibold ${
+              className={`text-sm ${
                 mode === value
                   ? 'text-dev-primaryLight'
                   : 'text-dev-textSecondary'
@@ -632,7 +633,7 @@ export function ActivityKanbanBoard({
               }`}
             >
               <Text
-                className={`text-[9px] font-semibold ${
+                className={`text-[9px] ${
                   day.isSelected
                     ? 'text-dev-primaryLight'
                     : 'text-dev-textSecondary'
@@ -641,7 +642,7 @@ export function ActivityKanbanBoard({
                 {day.weekday}
               </Text>
               <Text
-                className={`text-sm font-bold ${
+                className={`text-sm ${
                   day.isSelected ? 'text-dev-primaryLight' : 'text-dev-text'
                 }`}
               >
@@ -689,10 +690,10 @@ export function ActivityKanbanBoard({
                 }`}
               >
                 <View className="flex-row items-center justify-between gap-2">
-                  <Text className="text-sm font-bold text-dev-text">
+                  <Text className="text-sm text-dev-text">
                     {label}
                   </Text>
-                  <Text className="rounded-full bg-dev-secondary px-2.5 py-1 text-xs font-semibold text-dev-textSecondary">
+                  <Text className="rounded-full bg-dev-secondary px-2.5 py-1 text-xs text-dev-textSecondary">
                     {columnTasks.length}
                   </Text>
                 </View>

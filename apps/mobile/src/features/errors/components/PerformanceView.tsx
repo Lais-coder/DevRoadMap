@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import {
@@ -154,7 +155,7 @@ export function PerformanceView({ errors }: { errors: ErrorQuestion[] }) {
               className="flex-1 items-center justify-end gap-1"
               style={{ height: CHART_HEIGHT + 24 }}
             >
-              <Text className="text-xs font-bold text-dev-text">
+              <Text className="text-xs text-dev-text">
                 {week.count}
               </Text>
               <View
@@ -188,7 +189,7 @@ export function PerformanceView({ errors }: { errors: ErrorQuestion[] }) {
           ) : (
             performance.hardestContents.map((group) => (
               <View key={group.key} className="gap-0.5">
-                <Text className="text-sm font-semibold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   {group.label}
                 </Text>
                 <Text className="text-xs text-dev-textSecondary">
@@ -212,7 +213,7 @@ export function PerformanceView({ errors }: { errors: ErrorQuestion[] }) {
           ) : (
             toStudy.map((group) => (
               <View key={group.key} className="gap-0.5">
-                <Text className="text-sm font-semibold text-dev-text">
+                <Text className="text-sm text-dev-text">
                   {group.label}
                 </Text>
                 <Text className="text-xs text-dev-textSecondary">

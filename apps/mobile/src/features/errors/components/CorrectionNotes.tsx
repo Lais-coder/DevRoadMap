@@ -1,5 +1,6 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '../../../components/AppText';
 import type { ErrorQuestion } from '../errorTypes';
 
 export function CorrectionNotes({ errorItem }: { errorItem: ErrorQuestion }) {
@@ -21,7 +22,7 @@ export function CorrectionNotes({ errorItem }: { errorItem: ErrorQuestion }) {
     <View className="gap-4">
       {notes.map(([label, text]) => (
         <View key={label} className="gap-1">
-          <Text className="text-xs font-bold text-dev-textSecondary">
+          <Text className="text-xs text-dev-textSecondary">
             {label}
           </Text>
           <Text className="text-sm leading-6 text-dev-text">{text}</Text>

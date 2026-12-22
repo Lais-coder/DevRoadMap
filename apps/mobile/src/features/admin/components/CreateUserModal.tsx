@@ -1,15 +1,9 @@
 import { X } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text, TextInput } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
 import {
@@ -104,7 +98,7 @@ export function CreateUserModal({
         >
           <View className="flex-row items-start justify-between">
             <View className="flex-1 gap-1">
-              <Text className="text-[22px] font-bold text-dev-text">
+              <Text className="text-[22px] text-dev-text">
                 Novo usuário
               </Text>
               <Text className="text-sm text-dev-textSecondary">
@@ -123,7 +117,7 @@ export function CreateUserModal({
           </View>
 
           <View className="gap-2">
-            <Text className="text-sm font-semibold text-dev-text">Nome</Text>
+            <Text className="text-sm text-dev-text">Nome</Text>
             <TextInput
               accessibilityLabel="Nome do usuário"
               value={name}
@@ -145,7 +139,7 @@ export function CreateUserModal({
           </View>
 
           <View className="gap-2">
-            <Text className="text-sm font-semibold text-dev-text">E-mail</Text>
+            <Text className="text-sm text-dev-text">E-mail</Text>
             <TextInput
               ref={emailRef}
               accessibilityLabel="E-mail do usuário"
@@ -201,7 +195,7 @@ export function CreateUserModal({
               disabled={isSaving}
               className="min-h-12 flex-1 items-center justify-center rounded-2xl border border-dev-border bg-dev-secondary active:opacity-80"
             >
-              <Text className="font-semibold text-dev-text">Cancelar</Text>
+              <Text className="text-dev-text">Cancelar</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -213,7 +207,7 @@ export function CreateUserModal({
               {isSaving && (
                 <ActivityIndicator color={colors.onPrimary} size="small" />
               )}
-              <Text className="font-bold text-dev-on-primary">
+              <Text className="text-dev-on-primary">
                 {isSaving ? 'Cadastrando...' : 'Cadastrar'}
               </Text>
             </Pressable>

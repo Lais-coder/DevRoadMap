@@ -16,13 +16,14 @@ Módulos do app:
 | --- | --- | --- |
 | Visão geral (dashboard) | `(tabs)/index` | `dashboard/` |
 | Kanban de atividades | `(tabs)/kanban` | `dashboard/ActivityKanbanScreen` |
-| Minha semana (cronograma) | `(tabs)/week` | `week/` |
+| Agenda (semana, lista do dia, a seguir e mês) | `(tabs)/week` | `week/` |
 | Calendário mensal | `(tabs)/calendar` | `calendar/` |
 | Páginas de estudo: UECE, Concurso, ENEM e Inglês | `(tabs)/uece`, `concurso`, `enem`, `ingles` | `tracks/TrackScreen` |
 | Disciplinas e conteúdos | `(tabs)/subjects` | `subjects/` |
 | Revisões | `(tabs)/reviews` | `reviews/` |
 | Caderno de erros | aba das páginas de estudo (sem rota própria) | `errors/` |
 | Redações | `(tabs)/essays` | `essays/` |
+| Metas de estudos (mensais, de todos os focos) | `(tabs)/goals` | `goals/` (dados no `ErrorsProvider`) |
 | Configurações (aparência) | `(tabs)/settings` | `settings/` |
 | Assistente (IA) | `(tabs)/assistant` | *placeholder, ainda não implementado* |
 
@@ -81,6 +82,9 @@ features/<feature>/
 ```
 Os Providers de estudo ficam aninhados em `src/app/(tabs)/_layout.tsx`, nesta ordem: Subjects > Tasks > Errors > Essays > StudiesImport. As revisões não têm Provider próprio: usam o `ErrorsProvider`.
 
+### Fonte
+O app usa a Plus Jakarta Sans. Importe `Text` e `TextInput` de `src/components/AppText.tsx`, **nunca do `react-native`**, que não tem fonte padrão global. **O app não usa negrito**: a hierarquia vem do tamanho e da cor, e `font-extrabold` é só do logotipo. Cada peso é um arquivo (`src/theme/fonts.ts`) ligado a uma classe em `tailwind.config.js`; as outras classes de peso e `fontWeight` não têm efeito.
+
 ### Persistência atual
 **Na conta, pela API:** todos os dados de estudo (disciplinas, conteúdos, atividades, questões com revisões, metas e redações). O Provider grava na API e só atualiza a tela com a resposta; não há cache local nem uso sem conexão. Use `useApi()` (`features/auth`): ele envia o token e volta para o login se a sessão for inválida.
 
@@ -104,7 +108,7 @@ Cada foco (`StudyTrack`: `uece`, `concurso`, `enem`, `ingles`) tem uma página c
 - Atividades, questões e redações têm um `track` opcional. Se definido, o item aparece só naquela página; sem ele, segue os focos da disciplina (redações não têm disciplina). A regra está em `belongsToTrack` (`tracks/trackTypes.ts`).
 - Itens criados dentro de uma página já nascem com o foco dela.
 - O foco é obrigatório ao registrar uma questão. As que ficam sem foco próprio e sem disciplina ligada a um foco (antigas, ou após excluir a disciplina) aparecem no `UnclassifiedNotice` para serem classificadas.
-- Metas mensais têm `track`. As antigas, sem foco, aparecem em todas as páginas.
+- Metas mensais têm `track`, mas ficam só na tela "Metas de estudos", com filtro por foco. As antigas, sem foco, aparecem como "Geral" em qualquer filtro.
 
 ### Caderno de erros e revisões (regras)
 As revisões são **das questões do caderno**, não de atividades. **Quem aplica as regras é a API** (`apps/api/src/errors/error-schedule.ts`): o app envia a correção ou o resultado da revisão com o dia do aparelho (`today`, aceito com até 1 dia de diferença) e recebe a questão atualizada. O mobile mantém as mesmas funções em `errors/errorSchedule.ts` (agenda e dados de exemplo) — **mude os dois lados juntos** — e os indicadores em `errors/errorInsights.ts`.
@@ -254,6 +258,8 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Mobile: disciplinas, conteúdos e atividades pela API** (branch `feat/mobile-remote-studies`): Providers remotos, importação dos dados do aparelho (`POST /studies-import`), criação em lote (`POST /tasks/batch`) e limites da API iguais aos do formulário. Excluir um conteúdo exclui os subconteúdos.
 - [x] **Caderno de erros, metas e redações na conta** (branch `feat/mobile-remote-notebook`): módulos `errors` e `essays` na API, com as regras do caderno no servidor; Providers remotos no mobile e importação dos dados do aparelho. Todos os dados de estudo ficam isolados por usuário.
 - [x] **Mobile: gestão completa de usuários** (branch `feat/mobile-admin-manage-users`): tocar no usuário abre o `ManageUserModal`, uma janela única com um passo por ação (editar, redefinir senha, desativar/reativar e excluir com aviso).
+- [x] **Nova fonte e Agenda refeita** (branch `feat/mobile-agenda-layout`): Plus Jakarta Sans em todo o app; "Cronograma de estudos" virou "Agenda", com filtro por foco, faixa da semana, cartão "A seguir" e mês com a contagem de atividades. O `AgendaPanel` (semana + lista do dia) e o `useTaskActions` (criar, ver, editar, concluir e excluir) são compartilhados com a Visão geral.
+- [x] **Metas centralizadas** (mesma branch): tela "Metas de estudos" no menu Acompanhamento; as metas saíram das páginas de cada foco.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
