@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { isStudyTrack } from '../tracks/trackTypes';
 import {
   ESSAY_AREA_MAP,
   ESSAY_STATUS_MAP,
@@ -40,6 +41,7 @@ function isEssay(value: unknown): value is Essay {
     typeof value.theme === 'string' &&
     value.theme.trim().length > 0 &&
     isEssayArea(value.area) &&
+    (value.track === undefined || isStudyTrack(value.track)) &&
     isEssayStatus(value.status) &&
     isValidScore(value.score) &&
     (value.feedback === undefined || typeof value.feedback === 'string') &&

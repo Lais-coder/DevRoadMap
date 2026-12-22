@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { isStudyTrack } from '../tracks/trackTypes';
 import { isValidStudyLink } from './studyLink';
 import type { StudyTask, StudyTaskStatus } from './taskTypes';
 
@@ -57,6 +58,7 @@ function isStudyTask(value: unknown): value is StoredStudyTask {
       (typeof value.subjectId === 'string' && value.subjectId.length > 0)) &&
     (value.topicId === undefined ||
       (typeof value.topicId === 'string' && value.topicId.length > 0)) &&
+    (value.track === undefined || isStudyTrack(value.track)) &&
     typeof value.completed === 'boolean' &&
     (value.status === undefined || isStudyTaskStatus(value.status))
   );

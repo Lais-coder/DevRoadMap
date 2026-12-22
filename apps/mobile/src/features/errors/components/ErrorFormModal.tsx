@@ -1,123 +1,94 @@
-import { X } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedModal } from '../../../components/AnimatedModal';
-import { JiraSelectButton } from '../../../components/JiraSelectButton';
-import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import { isValidStudyLink } from '../../tasks/studyLink';
+import { TrackSelect } from '../../tracks/components/TrackChips';
+import { hasAnyTrack, type StudyTrack } from '../../tracks/trackTypes';
 import {
   ERROR_CATEGORIES,
-  ERROR_STATUSES,
+  ERROR_KINDS,
+  ERROR_KIND_MAP,
   type ErrorCategory,
+  type ErrorKind,
   type ErrorQuestion,
-  type ErrorStatus,
   type NewErrorQuestion,
 } from '../errorTypes';
+import {
+  ActionButton,
+  Chip,
+  FieldLabel,
+  FormError,
+  ModalHeader,
+  ModalPanel,
+  TextField,
+} from './ErrorUi';
 
 interface ErrorFormModalProps {
-  visible: boolean;
   errorItem?: ErrorQuestion;
-  initialStatus?: ErrorStatus;
+  initialTrack?: StudyTrack;
   onClose: () => void;
   onSave: (data: NewErrorQuestion) => Promise<void>;
 }
 
+/** Etapa 1: registro da questão. O diagnóstico pode ficar para a correção. */
 export function ErrorFormModal({
-  visible,
   errorItem,
-  initialStatus,
+  initialTrack,
   onClose,
   onSave,
 }: ErrorFormModalProps) {
-  const { colors } = useTheme();
   const { subjects, topics } = useSubjects();
-
   const [title, setTitle] = useState(errorItem?.title ?? '');
+  const [kind, setKind] = useState<ErrorKind>(errorItem?.kind ?? 'wrong');
   const [source, setSource] = useState(errorItem?.source ?? '');
-  const [subjectId, setSubjectId] = useState<string | undefined>(
-    errorItem?.subjectId,
+  const [track, setTrack] = useState(
+    errorItem ? errorItem.track : initialTrack,
   );
-  const [topicId, setTopicId] = useState<string | undefined>(errorItem?.topicId);
-  const [category, setCategory] = useState<ErrorCategory>(
-    errorItem?.category ?? 'content_gap',
+  const [subjectId, setSubjectId] = useState(errorItem?.subjectId);
+  const [topicId, setTopicId] = useState(errorItem?.topicId);
+  const [contentLabel, setContentLabel] = useState(
+    errorItem?.contentLabel ?? '',
   );
-  const [status, setStatus] = useState<ErrorStatus>(
-    errorItem?.status ?? initialStatus ?? 'review',
-  );
-  const [mistakeNotes, setMistakeNotes] = useState(
-    errorItem?.mistakeNotes ?? '',
-  );
-  const [correctionNotes, setCorrectionNotes] = useState(
-    errorItem?.correctionNotes ?? '',
+  const [category, setCategory] = useState<ErrorCategory | undefined>(
+    errorItem?.category,
   );
   const [studyLink, setStudyLink] = useState(errorItem?.studyLink ?? '');
-  const [openDropdown, setOpenDropdown] = useState<'category' | 'status' | null>(
-    null,
-  );
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const categoryOptions = useMemo(
-    () =>
-      ERROR_CATEGORIES.map((item) => ({
-        value: item.id,
-        label: item.label,
-        color: item.color,
-      })),
-    [],
+  const availableTopics = topics.filter(
+    (topic) => topic.subjectId === subjectId,
   );
+  // Depois de corrigida, a questão precisa manter diagnóstico e conteúdo.
+  const isCorrected = Boolean(errorItem?.correctedAt);
+  // Uma questão antiga pode seguir os focos da disciplina; as novas, não.
+  const isTrackRequired =
+    !errorItem || !hasAnyTrack({ subjectId }, subjects);
 
-  const statusOptions = useMemo(
-    () =>
-      ERROR_STATUSES.map((item) => ({
-        value: item.id,
-        label: item.label,
-        color: item.color,
-      })),
-    [],
-  );
-
-  const availableTopics = useMemo(
-    () =>
-      subjectId ? topics.filter((topic) => topic.subjectId === subjectId) : [],
-    [subjectId, topics],
-  );
-
-  function handleSelectSubject(nextId: string | undefined) {
+  function selectSubject(nextId: string | undefined) {
     setSubjectId(nextId);
-    if (!nextId || topicId) {
-      const stillValid = topics.some(
-        (topic) => topic.id === topicId && topic.subjectId === nextId,
-      );
-      if (!stillValid) setTopicId(undefined);
-    }
+    if (nextId !== subjectId) setTopicId(undefined);
   }
 
   async function handleSave() {
-    const trimmedTitle = title.trim();
-    const trimmedLink = studyLink.trim();
-
-    if (!trimmedTitle) {
+    const link = studyLink.trim();
+    if (!title.trim()) {
       setFormError('Informe a questão ou o resumo do erro.');
       return;
     }
-
-    if (trimmedTitle.length > 200) {
-      setFormError('O título do erro deve ter no máximo 200 caracteres.');
+    if (isTrackRequired && !track) {
+      setFormError('Escolha o foco de estudo da questão.');
       return;
     }
-
-    if (trimmedLink && !isValidStudyLink(trimmedLink)) {
+    if (link && !isValidStudyLink(link)) {
       setFormError('Informe um link válido começando com http:// ou https://.');
+      return;
+    }
+    if (isCorrected && !topicId && !contentLabel.trim()) {
+      setFormError('Informe o conteúdo cobrado na questão.');
       return;
     }
 
@@ -125,347 +96,202 @@ export function ErrorFormModal({
     setIsSaving(true);
     try {
       await onSave({
-        title: trimmedTitle,
-        source: source.trim() || undefined,
+        title,
+        kind,
+        source,
+        track,
         subjectId,
         topicId,
+        contentLabel,
         category,
-        status,
-        mistakeNotes: mistakeNotes.trim() || undefined,
-        correctionNotes: correctionNotes.trim() || undefined,
-        studyLink: trimmedLink || undefined,
+        studyLink: link,
       });
       onClose();
-    } catch (err) {
+    } catch (error) {
       setFormError(
-        err instanceof Error
-          ? err.message
-          : 'Não foi possível salvar o registro de erro.',
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível salvar a questão.',
       );
-    } finally {
       setIsSaving(false);
     }
   }
 
   return (
-    <AnimatedModal
-      visible={visible}
-      onRequestClose={onClose}
-      variant="dialog"
-      keyboardAvoiding
-    >
+    <AnimatedModal visible onRequestClose={onClose} keyboardAvoiding>
       <SafeAreaView className="w-full max-w-[680px]">
-        <View className="max-h-[90%] overflow-hidden rounded-[26px] border border-dev-border bg-dev-surface">
-          <View className="flex-row items-center justify-between border-b border-dev-border px-5 py-4">
-            <View>
-              <Text className="text-lg font-extrabold text-dev-text">
-                {errorItem ? 'Editar erro registrado' : 'Registrar erro'}
-              </Text>
-              <Text className="text-xs text-dev-textSecondary">
-                Documente a questão, o motivo e como evitar o erro na próxima vez.
-              </Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Fechar formulário"
-              onPress={onClose}
-              className="h-9 w-9 items-center justify-center rounded-full bg-dev-secondary"
-            >
-              <X color={colors.textSecondary} size={18} />
-            </Pressable>
-          </View>
-
+        <ModalPanel className="overflow-hidden rounded-[26px] border border-dev-border bg-dev-surface">
+          <ModalHeader
+            title={
+              errorItem
+                ? `Editar questão nº ${errorItem.number}`
+                : 'Registrar questão'
+            }
+            subtitle="Inclua também acertos no chute e questões que geraram insegurança."
+            onClose={onClose}
+          />
           <ScrollView
             className="px-5 py-4"
-            showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
           >
-            <View className="gap-4 pb-2">
-              {formError ? (
-                <View className="rounded-xl border border-dev-danger/40 bg-dev-danger/10 px-3.5 py-2.5">
-                  <Text className="text-xs font-medium text-dev-danger">
-                    {formError}
-                  </Text>
-                </View>
-              ) : null}
+            <View className="gap-4 pb-6">
+              <FormError message={formError} />
+              <TextField
+                label="Questão ou resumo *"
+                value={title}
+                onChangeText={setTitle}
+                placeholder="Ex.: Vértice da parábola em problema de lucro máximo"
+                maxLength={200}
+              />
 
-              <View className="gap-1.5">
-                <Text className="text-xs font-bold uppercase tracking-wider text-dev-textSecondary">
-                  Questão ou resumo do erro *
+              <View className="gap-2">
+                <FieldLabel>O que aconteceu? *</FieldLabel>
+                <View className="flex-row flex-wrap gap-2">
+                  {ERROR_KINDS.map((item) => (
+                    <Chip
+                      key={item.id}
+                      label={item.label}
+                      color={item.color}
+                      active={kind === item.id}
+                      onPress={() => setKind(item.id)}
+                    />
+                  ))}
+                </View>
+                <Text className="text-xs text-dev-textSecondary">
+                  {ERROR_KIND_MAP[kind].description}
                 </Text>
-                <TextInput
-                  value={title}
-                  onChangeText={setTitle}
-                  placeholder="Ex.: Errei o sinal ao isolar o vértice da parábola"
-                  placeholderTextColor={colors.textSecondary}
-                  maxLength={200}
-                  className="rounded-xl border border-dev-border bg-dev-secondary/60 px-3.5 py-2.5 text-sm font-medium text-dev-text"
-                />
               </View>
 
-              <View className="flex-row flex-wrap gap-3">
-                <View className="min-w-[200px] flex-1 gap-1.5">
-                  <Text className="text-xs font-bold uppercase tracking-wider text-dev-textSecondary">
-                    Motivo do erro
-                  </Text>
-                  <JiraSelectButton
-                    accessibilityLabel="Selecionar motivo do erro"
-                    options={categoryOptions}
-                    value={category}
-                    open={openDropdown === 'category'}
-                    onToggle={() =>
-                      setOpenDropdown((prev) =>
-                        prev === 'category' ? null : 'category',
-                      )
-                    }
-                    onSelect={(val) => {
-                      setCategory(val);
-                      setOpenDropdown(null);
-                    }}
-                    fullWidth
-                  />
-                </View>
+              <TextField
+                label="Prova ou lista (opcional)"
+                value={source}
+                onChangeText={setSource}
+                placeholder="Ex.: ENEM 2024 · Caderno Azul · Q. 142 ou UECE 2025.1"
+                maxLength={100}
+              />
 
-                <View className="min-w-[180px] flex-1 gap-1.5">
-                  <Text className="text-xs font-bold uppercase tracking-wider text-dev-textSecondary">
-                    Etapa
-                  </Text>
-                  <JiraSelectButton
-                    accessibilityLabel="Selecionar etapa de revisão"
-                    options={statusOptions}
-                    value={status}
-                    open={openDropdown === 'status'}
-                    onToggle={() =>
-                      setOpenDropdown((prev) =>
-                        prev === 'status' ? null : 'status',
-                      )
-                    }
-                    onSelect={(val) => {
-                      setStatus(val);
-                      setOpenDropdown(null);
-                    }}
-                    fullWidth
-                  />
-                </View>
-              </View>
-
-              <View className="gap-1.5">
-                <Text className="text-xs font-bold uppercase tracking-wider text-dev-textSecondary">
-                  Origem / prova (opcional)
-                </Text>
-                <TextInput
-                  value={source}
-                  onChangeText={setSource}
-                  placeholder="Ex.: ENEM 2024 · Caderno Azul · Q.142"
-                  placeholderTextColor={colors.textSecondary}
-                  maxLength={100}
-                  className="rounded-xl border border-dev-border bg-dev-secondary/60 px-3.5 py-2.5 text-sm text-dev-text"
-                />
-              </View>
+              <TrackSelect
+                value={track}
+                onChange={setTrack}
+                required={isTrackRequired}
+                hint={
+                  track || isTrackRequired
+                    ? 'A questão aparece só no caderno deste foco.'
+                    : 'Sem escolha, aparece em todos os focos da disciplina.'
+                }
+              />
 
               {subjects.length > 0 ? (
                 <View className="gap-2">
-                  <Text className="text-xs font-bold uppercase tracking-wider text-dev-textSecondary">
-                    Disciplina vinculada
-                  </Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ gap: 8 }}
-                  >
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => handleSelectSubject(undefined)}
-                      className={[
-                        'min-h-8 items-center justify-center rounded-full border px-3 py-1',
-                        !subjectId
-                          ? 'border-dev-primary bg-dev-primary/15'
-                          : 'border-dev-border bg-dev-secondary/70',
-                      ].join(' ')}
-                    >
-                      <Text
-                        className={[
-                          'text-xs font-semibold',
-                          !subjectId
-                            ? 'text-dev-primaryLight'
-                            : 'text-dev-textSecondary',
-                        ].join(' ')}
-                      >
-                        Geral
-                      </Text>
-                    </Pressable>
-                    {subjects.map((subject) => {
-                      const active = subjectId === subject.id;
-                      return (
-                        <Pressable
-                          key={subject.id}
-                          accessibilityRole="button"
-                          onPress={() => handleSelectSubject(subject.id)}
-                          className="min-h-8 flex-row items-center gap-1.5 rounded-full border px-3 py-1"
-                          style={{
-                            borderColor: active
-                              ? subject.color
-                              : colors.border,
-                            backgroundColor: active
-                              ? `${subject.color}22`
-                              : colors.surfaceSecondary,
-                          }}
-                        >
-                          <View
-                            className="h-2 w-2 rounded-full"
-                            style={{ backgroundColor: subject.color }}
-                          />
-                          <Text className="text-xs font-semibold text-dev-text">
-                            {subject.name}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </ScrollView>
+                  <FieldLabel>Disciplina</FieldLabel>
+                  <View className="flex-row flex-wrap gap-2">
+                    <Chip
+                      label="Geral"
+                      active={!subjectId}
+                      onPress={() => selectSubject(undefined)}
+                    />
+                    {subjects.map((subject) => (
+                      <Chip
+                        key={subject.id}
+                        label={subject.name}
+                        color={subject.color}
+                        active={subjectId === subject.id}
+                        onPress={() => selectSubject(subject.id)}
+                      />
+                    ))}
+                  </View>
                 </View>
               ) : null}
 
               {availableTopics.length > 0 ? (
                 <View className="gap-2">
-                  <Text className="text-xs font-bold uppercase tracking-wider text-dev-textSecondary">
-                    Conteúdo da disciplina
-                  </Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ gap: 8 }}
-                  >
-                    <Pressable
-                      accessibilityRole="button"
+                  <FieldLabel>Conteúdo da disciplina</FieldLabel>
+                  <View className="flex-row flex-wrap gap-2">
+                    <Chip
+                      label="Outro"
+                      active={!topicId}
                       onPress={() => setTopicId(undefined)}
-                      className={[
-                        'min-h-8 items-center justify-center rounded-full border px-3 py-1',
-                        !topicId
-                          ? 'border-dev-primary bg-dev-primary/15'
-                          : 'border-dev-border bg-dev-secondary/70',
-                      ].join(' ')}
-                    >
-                      <Text
-                        className={[
-                          'text-xs font-semibold',
-                          !topicId
-                            ? 'text-dev-primaryLight'
-                            : 'text-dev-textSecondary',
-                        ].join(' ')}
-                      >
-                        Sem conteúdo específico
-                      </Text>
-                    </Pressable>
-                    {availableTopics.map((topic) => {
-                      const active = topicId === topic.id;
-                      return (
-                        <Pressable
-                          key={topic.id}
-                          accessibilityRole="button"
-                          onPress={() => setTopicId(topic.id)}
-                          className={[
-                            'min-h-8 items-center justify-center rounded-full border px-3 py-1',
-                            active
-                              ? 'border-dev-primary bg-dev-primary/15'
-                              : 'border-dev-border bg-dev-secondary/70',
-                          ].join(' ')}
-                        >
-                          <Text
-                            className={[
-                              'text-xs font-semibold',
-                              active
-                                ? 'text-dev-primaryLight'
-                                : 'text-dev-textSecondary',
-                            ].join(' ')}
-                          >
-                            {topic.title}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </ScrollView>
+                    />
+                    {availableTopics.map((topic) => (
+                      <Chip
+                        key={topic.id}
+                        label={topic.title}
+                        active={topicId === topic.id}
+                        onPress={() => setTopicId(topic.id)}
+                      />
+                    ))}
+                  </View>
                 </View>
               ) : null}
 
-              <View className="gap-1.5">
-                <Text className="text-xs font-bold uppercase tracking-wider text-dev-textSecondary">
-                  O que causou o erro (armadilha)
-                </Text>
-                <TextInput
-                  value={mistakeNotes}
-                  onChangeText={setMistakeNotes}
-                  placeholder="Descreva o raciocínio errado ou a distração que levou à alternativa incorreta..."
-                  placeholderTextColor={colors.textSecondary}
-                  multiline
-                  numberOfLines={3}
-                  textAlignVertical="top"
-                  maxLength={800}
-                  className="min-h-[82px] rounded-xl border border-dev-border bg-dev-secondary/60 px-3.5 py-2.5 text-sm text-dev-text"
+              {!topicId ? (
+                <TextField
+                  label={
+                    isCorrected
+                      ? 'Conteúdo cobrado *'
+                      : 'Conteúdo cobrado (se já souber)'
+                  }
+                  value={contentLabel}
+                  onChangeText={setContentLabel}
+                  placeholder="Ex.: Função quadrática"
+                  maxLength={100}
                 />
+              ) : null}
+
+              <View className="gap-2">
+                <FieldLabel>Motivo do erro</FieldLabel>
+                <View className="flex-row flex-wrap gap-2">
+                  {!isCorrected ? (
+                    <Chip
+                      label="Diagnosticar depois"
+                      active={!category}
+                      onPress={() => setCategory(undefined)}
+                    />
+                  ) : null}
+                  {ERROR_CATEGORIES.map((item) => (
+                    <Chip
+                      key={item.id}
+                      label={item.label}
+                      color={item.color}
+                      active={category === item.id}
+                      onPress={() => setCategory(item.id)}
+                    />
+                  ))}
+                </View>
               </View>
 
-              <View className="gap-1.5">
-                <Text className="text-xs font-bold uppercase tracking-wider text-dev-textSecondary">
-                  Como resolver / conceito-chave
-                </Text>
-                <TextInput
-                  value={correctionNotes}
-                  onChangeText={setCorrectionNotes}
-                  placeholder="Anote a regra, passo a passo ou estratégia para acertar da próxima vez..."
-                  placeholderTextColor={colors.textSecondary}
-                  multiline
-                  numberOfLines={3}
-                  textAlignVertical="top"
-                  maxLength={800}
-                  className="min-h-[82px] rounded-xl border border-dev-border bg-dev-secondary/60 px-3.5 py-2.5 text-sm text-dev-text"
-                />
-              </View>
-
-              <View className="gap-1.5">
-                <Text className="text-xs font-bold uppercase tracking-wider text-dev-textSecondary">
-                  Link da questão ou resolução (opcional)
-                </Text>
-                <TextInput
-                  value={studyLink}
-                  onChangeText={setStudyLink}
-                  placeholder="https://..."
-                  placeholderTextColor={colors.textSecondary}
-                  autoCapitalize="none"
-                  keyboardType="url"
-                  maxLength={400}
-                  className="rounded-xl border border-dev-border bg-dev-secondary/60 px-3.5 py-2.5 text-sm text-dev-text"
-                />
-              </View>
+              <TextField
+                label="Link da questão (opcional)"
+                value={studyLink}
+                onChangeText={setStudyLink}
+                placeholder="https://..."
+                autoCapitalize="none"
+                keyboardType="url"
+                maxLength={400}
+              />
             </View>
           </ScrollView>
-
-          <View className="flex-row items-center justify-end gap-3 border-t border-dev-border px-5 py-3.5">
-            <Pressable
-              accessibilityRole="button"
+          <View className="flex-row justify-end gap-3 border-t border-dev-border px-5 py-3.5">
+            <ActionButton
+              label="Cancelar"
+              variant="secondary"
+              disabled={isSaving}
               onPress={onClose}
-              disabled={isSaving}
-              className="min-h-10 items-center justify-center rounded-xl border border-dev-border bg-dev-secondary px-4 py-2 active:opacity-80"
-            >
-              <Text className="text-sm font-semibold text-dev-textSecondary">
-                Cancelar
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void handleSave()}
-              disabled={isSaving}
-              className="min-h-10 items-center justify-center rounded-xl bg-dev-primary px-5 py-2 active:opacity-90"
-            >
-              <Text className="text-sm font-bold text-white">
-                {isSaving
+            />
+            <ActionButton
+              label={
+                isSaving
                   ? 'Salvando...'
                   : errorItem
                     ? 'Salvar alterações'
-                    : 'Registrar erro'}
-              </Text>
-            </Pressable>
+                    : 'Registrar'
+              }
+              disabled={isSaving}
+              onPress={() => void handleSave()}
+            />
           </View>
-        </View>
+        </ModalPanel>
       </SafeAreaView>
     </AnimatedModal>
   );

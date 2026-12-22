@@ -1,3 +1,5 @@
+import type { StudyTrack } from '../tracks/trackTypes';
+
 export type TopicStatus = 'not_started' | 'in_progress' | 'completed' | 'review';
 export type TopicPriority = 'low' | 'medium' | 'high';
 
@@ -6,6 +8,8 @@ export interface Subject {
   name: string;
   description?: string;
   color: string;
+  /** Páginas de estudo em que a disciplina aparece. */
+  tracks: StudyTrack[];
   createdAt: string;
 }
 

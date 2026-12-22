@@ -13,6 +13,14 @@ enum UserRole {
   user
 }
 
+/// Páginas de estudo do app: cada item pode ser acompanhado por foco.
+enum StudyTrack {
+  uece
+  concurso
+  enem
+  ingles
+}
+
 enum ThemeMode {
   auto
   light
@@ -64,30 +72,39 @@ enum EssayArea {
 }
 
 enum ErrorStatus {
-  review
-  practicing
-  mastered
+  pending
+  studying
+  in_review
+  recovered
+  recurrent
 }
 
 enum ErrorCategory {
   content_gap
   interpretation
   careless
-  time_pressure
-  formula_rule
-  other
+  application
+  memorization
+  insecurity
 }
 
-enum ReviewStatus {
-  pending
-  in_progress
-  done
+enum ErrorKind {
+  wrong
+  guessed
+  insecure
+  difficulty
 }
 
-enum ReviewDifficulty {
-  easy
-  medium
-  hard
+enum ReviewStage {
+  day_1
+  day_7
+  day_15
+  day_30
+}
+
+enum ReviewResult {
+  success
+  fail
 }
 
 model User {
@@ -106,7 +123,8 @@ model User {
   studyTasks     StudyTask[]
   essays         Essay[]
   errorQuestions ErrorQuestion[]
-  studyReviews   StudyReview[]
+  errorReviews   ErrorReview[]
+  monthlyGoals   MonthlyGoal[]
 
   @@map("users")
 }
@@ -127,13 +145,14 @@ model UserSettings {
 }
 
 model Subject {
-  id          String   @id @default(cuid())
+  id          String       @id @default(cuid())
   userId      String
   name        String
   description String?
   color       String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  tracks      StudyTrack[] @default([])
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   topics         Topic[]
@@ -174,6 +193,7 @@ model StudyTask {
   userId          String
   subjectId       String?
   topicId         String?
+  track           StudyTrack?
   title           String
   date            String
   startTime       String
@@ -185,10 +205,9 @@ model StudyTask {
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
 
-  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  subject Subject?      @relation(fields: [subjectId], references: [id], onDelete: SetNull)
-  topic   Topic?        @relation(fields: [topicId], references: [id], onDelete: SetNull)
-  reviews StudyReview[]
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  topic   Topic?   @relation(fields: [topicId], references: [id], onDelete: SetNull)
 
   @@index([userId, date])
   @@index([userId, subjectId])
@@ -201,6 +220,7 @@ model Essay {
   userId    String
   theme     String
   area      EssayArea
+  track     StudyTrack?
   status    EssayStatus @default(start)
   score     Int?
   feedback  String?
@@ -215,52 +235,74 @@ model Essay {
 }
 
 model ErrorQuestion {
-  id              String        @id @default(cuid())
+  id              String         @id @default(cuid())
   userId          String
+  /// Número de identificação da questão no caderno do usuário.
+  number          Int
   subjectId       String?
   topicId         String?
+  contentLabel    String?
+  track           StudyTrack?
   title           String
+  kind            ErrorKind      @default(wrong)
   source          String?
-  category        ErrorCategory
-  status          ErrorStatus   @default(review)
+  category        ErrorCategory?
+  status          ErrorStatus    @default(pending)
   mistakeNotes    String?
   correctionNotes String?
+  theoryReviewed  Boolean        @default(false)
+  learningNotes   String?
+  preventionNotes String?
   studyLink       String?
-  reviewCount     Int           @default(0)
-  lastReviewedAt  DateTime?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  correctedAt     DateTime?
+  canExplain      Boolean        @default(false)
+  solvesSimilar   Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
-  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
-  topic   Topic?   @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject?      @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  topic   Topic?        @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  reviews ErrorReview[]
 
+  @@unique([userId, number])
   @@index([userId, status])
   @@index([userId, category])
   @@index([userId, subjectId])
   @@map("error_questions")
 }
 
-model StudyReview {
-  id                String           @id @default(cuid())
-  userId            String
-  taskId            String?
-  taskTitleSnapshot String
-  subjectIdSnapshot String?
-  topicIdSnapshot   String?
-  status            ReviewStatus     @default(pending)
-  difficulty        ReviewDifficulty @default(medium)
-  notes             String?
-  completedCount    Int              @default(0)
-  lastReviewedAt    DateTime?
-  createdAt         DateTime         @default(now())
-  updatedAt         DateTime         @updatedAt
+/// Revisão programada de uma questão (1, 7, 15 e 30 dias após a correção).
+model ErrorReview {
+  id            String        @id @default(cuid())
+  userId        String
+  questionId    String
+  cycle         Int
+  stage         ReviewStage
+  scheduledDate String
+  completedAt   DateTime?
+  result        ReviewResult?
 
-  user User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  task StudyTask? @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question ErrorQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
-  @@index([userId, status])
-  @@index([userId, difficulty])
-  @@index([taskId])
-  @@map("study_reviews")
+  @@index([userId, scheduledDate])
+  @@index([questionId])
+  @@map("error_reviews")
+}
+
+/// Metas da avaliação mensal do caderno de erros. `month` no formato YYYY-MM.
+model MonthlyGoal {
+  id     String      @id @default(cuid())
+  userId String
+  /// Sem foco, a meta vale para todas as páginas de estudo.
+  track  StudyTrack?
+  month  String
+  text   String
+  done   Boolean     @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, month])
+  @@map("monthly_goals")
 }

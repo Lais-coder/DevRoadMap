@@ -19,6 +19,8 @@ import type {
   StudyTaskStatus,
 } from '../../tasks/taskTypes';
 import { getDateKey } from '../../tasks/taskTypes';
+import { TrackSelect } from '../../tracks/components/TrackChips';
+import type { StudyTrack } from '../../tracks/trackTypes';
 import { WheelPicker } from './WheelPicker';
 
 const START_HOURS = Array.from({ length: 24 }, (_, index) => index);
@@ -45,6 +47,7 @@ interface TaskFormModalProps {
   initialTopicId?: string;
   initialStudyLink?: string;
   initialStatus?: StudyTaskStatus;
+  initialTrack?: StudyTrack;
   onClose: () => void;
   onSave: (tasks: NewStudyTask[]) => Promise<void>;
 }
@@ -96,6 +99,7 @@ export function TaskFormModal({
   initialTopicId,
   initialStudyLink,
   initialStatus,
+  initialTrack,
   onClose,
   onSave,
 }: TaskFormModalProps) {
@@ -112,6 +116,7 @@ export function TaskFormModal({
   const [topicId, setTopicId] = useState<string | undefined>(
     task?.topicId ?? initialTopicId,
   );
+  const [track, setTrack] = useState(task ? task.track : initialTrack);
   const subjectTopics = subjectId
     ? topics.filter((topic) => topic.subjectId === subjectId)
     : [];
@@ -210,6 +215,7 @@ export function TaskFormModal({
             studyLink: normalizedStudyLink || undefined,
             subjectId,
             topicId: subjectId ? topicId : undefined,
+            track,
             status: task?.status ?? initialStatus,
           };
         }),
@@ -366,6 +372,8 @@ export function TaskFormModal({
                   className="min-h-12 rounded-2xl border border-dev-border bg-dev-background px-4 text-base text-dev-text"
                 />
               </View>
+
+              <TrackSelect value={track} onChange={setTrack} />
 
               {subjects.length > 0 && (
                 <View className="gap-2">

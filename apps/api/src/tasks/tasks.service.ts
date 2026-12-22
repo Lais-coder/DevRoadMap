@@ -92,6 +92,7 @@ export class TasksService {
         userId,
         subjectId,
         topicId,
+        track: dto.track,
         title: dto.title.trim(),
         date: dto.date,
         startTime: dto.startTime,
@@ -147,6 +148,7 @@ export class TasksService {
         ...(dto.topicId !== undefined || clearsTopicWithSubject
           ? { topicId: nextTopicId ?? null }
           : {}),
+        ...(dto.track !== undefined ? { track: dto.track } : {}),
         status: nextStatus,
         completed: nextStatus === StudyTaskStatus.done,
       },

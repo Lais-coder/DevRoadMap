@@ -2,7 +2,6 @@ import { ResponsiveAppLayout } from '../../components/ResponsiveAppLayout';
 import { useAuth } from '../../features/auth/AuthProvider';
 import { ErrorsProvider } from '../../features/errors/ErrorsProvider';
 import { EssaysProvider } from '../../features/essays/EssaysProvider';
-import { ReviewsProvider } from '../../features/reviews/ReviewsProvider';
 import { SubjectsProvider } from '../../features/subjects/SubjectsProvider';
 import { TasksProvider } from '../../features/tasks/TasksProvider';
 
@@ -16,15 +15,13 @@ export default function TabLayout() {
 
   return (
     <ErrorsProvider key={user?.id}>
-      <ReviewsProvider>
-        <EssaysProvider>
-          <SubjectsProvider>
-            <TasksProvider>
-              <ResponsiveAppLayout />
-            </TasksProvider>
-          </SubjectsProvider>
-        </EssaysProvider>
-      </ReviewsProvider>
+      <EssaysProvider>
+        <SubjectsProvider>
+          <TasksProvider>
+            <ResponsiveAppLayout />
+          </TasksProvider>
+        </SubjectsProvider>
+      </EssaysProvider>
     </ErrorsProvider>
   );
 }

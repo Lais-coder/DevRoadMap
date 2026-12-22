@@ -1,7 +1,7 @@
 # Arquitetura do DevRoadmap
 
 > Documento vivo. Atualize as seções **Estado atual** e **Roadmap** sempre que uma etapa for concluída.
-> Última atualização: 2026-12-14 (branch `feat/mobile-admin-users`).
+> Última atualização: 2026-12-22 (branch `feat/error-notebook-reviews`).
 
 ## 1. Visão do produto
 
@@ -18,9 +18,10 @@ Módulos do app:
 | Kanban de atividades | `(tabs)/kanban` | `dashboard/ActivityKanbanScreen` |
 | Minha semana (cronograma) | `(tabs)/week` | `week/` |
 | Calendário mensal | `(tabs)/calendar` | `calendar/` |
+| Páginas de estudo: UECE, Concurso, ENEM e Inglês | `(tabs)/uece`, `concurso`, `enem`, `ingles` | `tracks/TrackScreen` |
 | Disciplinas e conteúdos | `(tabs)/subjects` | `subjects/` |
 | Revisões | `(tabs)/reviews` | `reviews/` |
-| Caderno de erros | `(tabs)/errors` | `errors/` |
+| Caderno de erros | aba das páginas de estudo (sem rota própria) | `errors/` |
 | Redações | `(tabs)/essays` | `essays/` |
 | Configurações (aparência) | `(tabs)/settings` | `settings/` |
 | Assistente (IA) | `(tabs)/assistant` | *placeholder, ainda não implementado* |
@@ -77,20 +78,43 @@ features/<feature>/
   <Feature>Screen.tsx    Tela principal
   components/            Modais de formulário/detalhe, boards Kanban etc.
 ```
-Os Providers ficam aninhados em `src/app/_layout.tsx`, nesta ordem: Theme > Errors > Reviews > Essays > Subjects > Tasks.
+Os Providers ficam aninhados em `src/app/_layout.tsx`, nesta ordem: Theme > Errors > Essays > Subjects > Tasks. As revisões não têm Provider próprio: usam o `ErrorsProvider`.
 
 ### Persistência atual: só local (AsyncStorage)
 | Chave | Conteúdo |
 | --- | --- |
 | `@devroadmap/tasks/v1` | Atividades (`StudyTask[]`) |
 | `@devroadmap/subjects/v1` / `@devroadmap/topics/v1` | Disciplinas e conteúdos |
-| `@devroadmap/study-reviews/v1` | Revisões |
-| `@devroadmap/error-questions/v1` | Caderno de erros |
+| `@devroadmap/error-questions/v2` | Caderno de erros, com as revisões de cada questão |
+| `@devroadmap/error-monthly-goals/v1` | Metas mensais do caderno de erros |
+| `@devroadmap/error-questions/v1` | Formato antigo do caderno: lido uma vez para migrar para a v2 e mantido como cópia |
+| `@devroadmap/study-reviews/v1` | Revisões de atividades (recurso removido): não é mais lido nem apagado |
 | `@devroadmap/essays/v1` | Redações |
 | `@devroadmap/theme-settings/v1` | Preferências de aparência |
 
 > [!NOTE]
 > **O mobile ainda não consome a API.** Não existe client HTTP, tela de login nem armazenamento de token.
+
+### Páginas de estudo (focos)
+Cada foco (`StudyTrack`: `uece`, `concurso`, `enem`, `ingles`) tem uma página com resumo, atividades, caderno de erros (lista ou quadro) e desempenho (com a análise mensal). Não há caderno geral; "Revisões do dia" junta as questões de todos os focos.
+
+- `Subject.tracks` é uma lista: a disciplina pode aparecer em várias páginas, com o mesmo progresso.
+- Atividades, questões e redações têm um `track` opcional. Se definido, o item aparece só naquela página; sem ele, segue os focos da disciplina (redações não têm disciplina). A regra está em `belongsToTrack` (`tracks/trackTypes.ts`).
+- Itens criados dentro de uma página já nascem com o foco dela.
+- O foco é obrigatório ao registrar uma questão. As que ficam sem foco próprio e sem disciplina ligada a um foco (antigas, ou após excluir a disciplina) aparecem no `UnclassifiedNotice` para serem classificadas.
+- Metas mensais têm `track`. As antigas, sem foco, aparecem em todas as páginas.
+
+### Caderno de erros e revisões (regras)
+As revisões são **das questões do caderno**, não de atividades. As regras ficam em funções puras: `errors/errorSchedule.ts` (cronograma e status) e `errors/errorInsights.ts` (indicadores).
+
+1. **Registro:** erro, acerto no chute, insegurança ou dificuldade. A questão recebe um número e fica `pending`. O diagnóstico pode ficar para a correção.
+2. **Correção:** só é concluída com motivo, conteúdo, análise, resolução, aprendizado e estratégia preenchidos. Ao concluir, a questão vai para `studying` e nasce um ciclo de revisões em 1, 7, 15 e 30 dias.
+3. **Revisões:** só podem ser registradas a partir da data programada. Um atraso empurra as seguintes, para manter o intervalo.
+   - Dia 1: recordou, vai para `in_review`; não recordou, repete no dia seguinte (não conta como novo erro).
+   - Dias 7, 15 e 30: acertou, fica `recovered`; errou, vira `recurrent`, sai do cronograma e precisa de nova correção, que inicia outro ciclo.
+4. **Status é sempre consequência do fluxo**: não há troca manual (o quadro é só visualização).
+5. **Domínio:** `recovered` + ciclo concluído + `canExplain` + `solvesSimilar`. Chutes e inseguranças ficam em acompanhamento até lá.
+6. **Prioridade do conteúdo:** alta se houver questão não recuperada por falta de conteúdo ou com erro repetido; baixa se todas estiverem dominadas; média nos demais casos.
 
 ## 5. API (`apps/api`)
 
@@ -112,8 +136,7 @@ NestJS 11, Prisma 6 (PostgreSQL/Supabase), `class-validator`, Passport JWT, bcry
 | `subjects` | `GET/POST /api/subjects`, `PATCH/DELETE /api/subjects/:id`, `POST /api/subjects/:subjectId/topics`, `GET /api/subjects/topics?subjectId=`, `PATCH/DELETE /api/subjects/topics/:topicId` | ✅ |
 | `tasks` | `GET /api/tasks?date=&subjectId=&status=`, `POST /api/tasks`, `PATCH /api/tasks/:id`, `PATCH /api/tasks/:id/toggle`, `DELETE /api/tasks/:id` | ✅ |
 | `essays` | — | ⏳ só o modelo Prisma |
-| `errors` (ErrorQuestion) | — | ⏳ só o modelo Prisma |
-| `reviews` (StudyReview) | — | ⏳ só o modelo Prisma |
+| `errors` (ErrorQuestion, ErrorReview, MonthlyGoal) | — | ⏳ só o modelo Prisma |
 | `settings` (UserSettings) | — (criado automaticamente quando o usuário é cadastrado) | ⏳ |
 
 - `login` retorna `{ accessToken, user: { id, name, email, role, createdAt } }`. O payload do JWT é `{ sub, email, role }`, mas o papel válido é sempre o lido do banco.
@@ -154,7 +177,7 @@ model User {
 - `GET /api/auth/me` também retorna `role`.
 - `JwtStrategy`: rejeita usuários desativados ou removidos **a cada requisição**, para que o bloqueio valha na hora, mesmo com um token ainda válido. Passa a injetar `role` no `AuthenticatedUser`.
 - Autorização por papel: decorator `@Roles(...)` + `RolesGuard`.
-  - Rotas de estudo (`subjects`, `tasks` e futuras `essays`, `errors`, `reviews`, `settings`): `@Roles('user')`.
+  - Rotas de estudo (`subjects`, `tasks` e futuras `essays`, `errors`, `settings`): `@Roles('user')`.
   - Rotas de gestão: `@Roles('admin')`.
 - Módulo `admin` (`src/admin/`), com todas as rotas exigindo `admin`:
 
@@ -200,10 +223,10 @@ Fora do escopo por enquanto: autoatendimento de senha (troca ou recuperação pe
 6. Mantenha os limites de tamanho e formato iguais aos do formulário mobile correspondente.
 
 ### Banco de dados (`prisma/schema.prisma`)
-Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`), `StudyTask`, `Essay`, `ErrorQuestion`, `StudyReview`. Todos têm `userId` com `onDelete: Cascade` e índices por `userId`. Datas do cronograma são `String` (`YYYY-MM-DD`, horário `HH:mm`) para bater com o mobile.
+Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`), `StudyTask`, `Essay`, `ErrorQuestion`, `ErrorReview`, `MonthlyGoal`. Todos têm `userId` com `onDelete: Cascade` e índices por `userId`. Datas do cronograma são `String` (`YYYY-MM-DD`, horário `HH:mm`) para bater com o mobile.
 
 > [!WARNING]
-> As migrations estão em `prisma/migrations/` (`init` e `add_user_role_and_status`). Em desenvolvimento, use o Postgres local do `compose.yaml` (`npm run db:up`, porta 5433); o passo a passo está em `apps/api/README.md`. Em produção, o banco é o Supabase.
+> As migrations estão em `prisma/migrations/` (`init`, `add_user_role_and_status`, `rebuild_error_notebook` e `add_study_tracks`). Em desenvolvimento, use o Postgres local do `compose.yaml` (`npm run db:up`, porta 5433); o passo a passo está em `apps/api/README.md`. Em produção, o banco é o Supabase.
 
 ## 6. Contrato mobile ↔ API
 
@@ -221,11 +244,15 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Mobile: login e logout** (branch `feat/mobile-login`): client HTTP (`src/services/api/apiClient.ts`, `EXPO_PUBLIC_API_URL`), `AuthProvider` com restauração da sessão via `/auth/me`, token no `expo-secure-store` (na web, `localStorage`, porque o secure-store não suporta web), tela `(auth)/login`, navegação por papel com `Stack.Protected` e botão "Sair" no menu. Os Providers de estudo ficam em `(tabs)/_layout.tsx` com `key={user.id}` e são desmontados no logout.
 - [x] **Mobile: área admin com lista e cadastro de usuários** (branch `feat/mobile-admin-users`): `features/admin/` (`AdminHomeScreen`, `CreateUserModal`, `adminUsersApi.ts`). Erros `401`/`403` fazem logout com a mensagem da API.
 - [x] Banco local com Docker (`compose.yaml`, porta 5433, branch `chore/local-docker-db`): migrations e seed aplicados; login, gestão de usuários, rotas de estudo e as 3 correções validados de ponta a ponta.
+- [x] **Caderno de erros e revisões refeitos** (branch `feat/error-notebook-reviews`): registro, diagnóstico, correção, revisões programadas, desempenho semanal e análise mensal (regras na seção 4). Schema Prisma sincronizado; os endpoints ainda não existem.
+- [x] **Páginas de estudo por foco** (mesma branch): UECE, Concurso, ENEM e Inglês, com `tracks`/`track` no mobile, no schema e nas rotas de `subjects` e `tasks`. Também: "Questões para hoje" na visão geral, correção em três passos e progresso das revisões no cartão.
+- [x] **Caderno de erros dentro de cada página de estudo** (mesma branch): a página geral e a rota `/errors` saíram, "Revisões" virou "Revisões do dia" e as metas passaram a ser por foco.
+- [x] **Dados de exemplo** (mesma branch, só desenvolvimento): no app, Configurações > Sistema > "Carregar dados de exemplo" (`features/demo/`, itens com id `demo-`, sem tocar nos registros do usuário); no banco local, `npm run prisma:seed:demo` recria só a conta `demo@example.com`. São cópias independentes até o mobile consumir a API.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
 2. [ ] **Mobile: restante da gestão de usuários** (seção 5.1): editar nome/e-mail, redefinir senha, ativar/desativar e excluir (com `ConfirmActionModal` avisando que todos os dados serão apagados). A API já tem as rotas.
-3. [ ] API: CRUD de `essays`, `errors`, `reviews` e `settings`, seguindo o padrão da seção 5.
+3. [ ] API: CRUD de `essays`, `errors` (com revisões e metas) e `settings`, seguindo o padrão da seção 5. As regras do caderno (seção 4) precisam ser validadas no servidor.
 4. [ ] Mobile: trocar os `*Storage.ts` por repositórios remotos atrás da mesma interface dos Providers e definir uma estratégia de migração dos dados locais existentes. É isso que efetiva o isolamento por usuário.
 5. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
 6. [ ] Avaliar `packages/contracts` para compartilhar tipos.

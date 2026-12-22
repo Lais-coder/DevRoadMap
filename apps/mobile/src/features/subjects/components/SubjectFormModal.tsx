@@ -11,6 +11,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
+import { TrackMultiSelect } from '../../tracks/components/TrackChips';
+import type { StudyTrack } from '../../tracks/trackTypes';
 import {
   SUBJECT_COLORS,
   type NewSubject,
@@ -20,6 +22,7 @@ import {
 interface SubjectFormModalProps {
   visible: boolean;
   subject?: Subject;
+  initialTracks?: StudyTrack[];
   onClose: () => void;
   onSave: (data: NewSubject) => Promise<void>;
 }
@@ -27,6 +30,7 @@ interface SubjectFormModalProps {
 export function SubjectFormModal({
   visible,
   subject,
+  initialTracks,
   onClose,
   onSave,
 }: SubjectFormModalProps) {
@@ -34,6 +38,9 @@ export function SubjectFormModal({
   const [name, setName] = useState(subject?.name ?? '');
   const [description, setDescription] = useState(subject?.description ?? '');
   const [color, setColor] = useState(subject?.color ?? SUBJECT_COLORS[0]);
+  const [tracks, setTracks] = useState<StudyTrack[]>(
+    subject?.tracks ?? initialTracks ?? [],
+  );
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -58,6 +65,7 @@ export function SubjectFormModal({
         name: normalizedName,
         description: normalizedDescription || undefined,
         color,
+        tracks,
       });
       onClose();
     } catch (saveError) {
@@ -139,6 +147,8 @@ export function SubjectFormModal({
                   className="min-h-20 rounded-2xl border border-dev-border bg-dev-background px-4 py-3 text-base text-dev-text"
                 />
               </View>
+
+              <TrackMultiSelect value={tracks} onChange={setTracks} />
 
               <View className="gap-2">
                 <Text className="text-sm font-semibold text-dev-text">

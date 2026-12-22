@@ -1,20 +1,23 @@
 import { router, Slot, usePathname } from 'expo-router';
 import {
-  AlertTriangle,
   BookOpen,
+  BriefcaseBusiness,
   CalendarDays,
   CalendarRange,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   FileText,
+  GraduationCap,
   House,
+  Languages,
   LayoutDashboard,
   Menu,
   MessageCircle,
   Moon,
   RotateCw,
   Route,
+  School,
   Settings,
   Sun,
   Target,
@@ -33,6 +36,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { LucideIcon } from 'lucide-react-native';
 import { AccountSignOut } from '../features/auth/components/AccountSignOut';
+import { STUDY_TRACKS, type StudyTrack } from '../features/tracks/trackTypes';
 import { useTheme } from '../theme/ThemeProvider';
 import { AmbientBackdrop } from './AmbientBackdrop';
 import { AnimatedModal } from './AnimatedModal';
@@ -43,9 +47,12 @@ type AppPath =
   | '/kanban'
   | '/calendar'
   | '/week'
+  | '/uece'
+  | '/concurso'
+  | '/enem'
+  | '/ingles'
   | '/subjects'
   | '/reviews'
-  | '/errors'
   | '/essays'
   | '/assistant'
   | '/settings';
@@ -62,9 +69,12 @@ const ROUTE_TITLES: Record<AppPath, string> = {
   '/kanban': 'Quadro de atividades',
   '/calendar': 'Calendário',
   '/week': 'Cronograma de estudos',
+  '/uece': 'UECE',
+  '/concurso': 'Concurso',
+  '/enem': 'ENEM',
+  '/ingles': 'Inglês',
   '/subjects': 'Disciplinas e conteúdos',
-  '/reviews': 'Revisões',
-  '/errors': 'Caderno de erros',
+  '/reviews': 'Revisões do dia',
   '/essays': 'Redações',
   '/assistant': 'Assistente',
   '/settings': 'Configurações',
@@ -77,10 +87,21 @@ const principalItems: NavigationItem[] = [
   { label: 'Cronograma de estudos', icon: CalendarDays, path: '/week' },
 ];
 
+const TRACK_ICONS: Record<StudyTrack, LucideIcon> = {
+  uece: GraduationCap,
+  concurso: BriefcaseBusiness,
+  enem: School,
+  ingles: Languages,
+};
+
 const studyItems: NavigationItem[] = [
+  ...STUDY_TRACKS.map((track) => ({
+    label: track.label,
+    icon: TRACK_ICONS[track.id],
+    path: track.path,
+  })),
   { label: 'Disciplinas e conteúdos', icon: BookOpen, path: '/subjects' },
-  { label: 'Revisões', icon: RotateCw, path: '/reviews' },
-  { label: 'Caderno de erros', icon: AlertTriangle, path: '/errors' },
+  { label: 'Revisões do dia', icon: RotateCw, path: '/reviews' },
   { label: 'Redações', icon: FileText, path: '/essays' },
   { label: 'Assistente', icon: MessageCircle, path: '/assistant' },
 ];
@@ -282,11 +303,7 @@ function NavigationSections({
     principal: true,
     studies:
       defaultExpandedAll ||
-      pathname === '/assistant' ||
-      pathname === '/subjects' ||
-      pathname === '/reviews' ||
-      pathname === '/errors' ||
-      pathname === '/essays',
+      studyItems.some((item) => item.path === pathname),
     tracking: false,
     preferences: defaultExpandedAll || pathname === '/settings',
   }));

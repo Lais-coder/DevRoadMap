@@ -13,6 +13,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { WeekSelector } from '../../components/WeekSelector';
 import { useTheme } from '../../theme/ThemeProvider';
+import { QuestionQueue } from '../errors/components/QuestionQueue';
+import { useErrors } from '../errors/ErrorsProvider';
 import { useTasks } from '../tasks/TasksProvider';
 
 import { ProgressCard } from './components/ProgressCard';
@@ -26,6 +28,7 @@ export function DashboardScreen() {
   const isWideTablet = width >= 1280;
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const { tasks, isLoading, loadError, reload } = useTasks();
+  const { errors } = useErrors();
   const completedCount = tasks.filter((task) => task.completed).length;
   const selectedDateTasks = tasks.filter(
     (task) => task.date === getDateKey(selectedDate),
@@ -51,6 +54,7 @@ export function DashboardScreen() {
           </Pressable>
         )}
         <SystemOverviewCards />
+        <QuestionQueue errors={errors} />
         <View className={isWideTablet ? 'flex-row items-start gap-8' : 'gap-6'}>
           <View
             className={
