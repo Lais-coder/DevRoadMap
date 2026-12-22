@@ -57,6 +57,7 @@ npm run api:dev
 - **Autenticação:** `POST /api/auth/login`, `GET /api/auth/me`. Não há cadastro público: as contas são criadas pelo admin.
 - **Gestão de usuários (só admin):** `/api/admin/users`
 - **Disciplinas e conteúdos (só usuário comum):** `/api/subjects` e `/api/subjects/topics`
-- **Atividades (só usuário comum):** `/api/tasks`
+- **Atividades (só usuário comum):** `/api/tasks` e `/api/tasks/batch`
+- **Importação dos dados do aparelho (só usuário comum):** `/api/studies-import`
 
 No Swagger, faça o login, copie o `accessToken` e use o botão **Authorize** para chamar as rotas protegidas.

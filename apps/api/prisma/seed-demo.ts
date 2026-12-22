@@ -11,6 +11,7 @@ import { PrismaClient, UserRole } from '@prisma/client';
 
 import { buildDemoData } from '../../mobile/src/features/demo/demoData';
 import { hashPassword } from '../src/auth/credentials';
+import { importId } from '../src/studies-import/import-id';
 
 const DEMO_EMAIL = 'demo@example.com';
 
@@ -34,12 +35,18 @@ async function main() {
   const demo = buildDemoData(new Date());
 
   await prisma.$transaction(async (tx) => {
-    // Excluir o usuário apaga os dados dele em cascata.
+    const previous = await tx.user.findFirst({
+      where: { email: DEMO_EMAIL, role: UserRole.user },
+      select: { id: true },
+    });
+    // Excluir o usuário apaga os dados dele em cascata. O id é mantido para
+    // não derrubar uma sessão aberta.
     await tx.user.deleteMany({
       where: { email: DEMO_EMAIL, role: UserRole.user },
     });
     const { id: userId } = await tx.user.create({
       data: {
+        id: previous?.id,
         name: 'Estudante Demonstração',
         email: DEMO_EMAIL,
         passwordHash,
@@ -49,12 +56,39 @@ async function main() {
     const own = <T extends object>(items: T[]) =>
       items.map((item) => ({ ...item, userId }));
 
-    await tx.subject.createMany({ data: own(demo.subjects) });
-    await tx.topic.createMany({ data: own(demo.topics) });
-    await tx.studyTask.createMany({ data: own(demo.tasks) });
+    // Os mesmos ids da importação: carregar os exemplos pelo app não duplica.
+    const link = <T extends { subjectId?: string; topicId?: string }>(
+      item: T,
+    ) => ({
+      ...item,
+      subjectId: item.subjectId && importId(userId, 'subject', item.subjectId),
+      topicId: item.topicId && importId(userId, 'topic', item.topicId),
+    });
+
+    await tx.subject.createMany({
+      data: own(demo.subjects).map((item) => ({
+        ...item,
+        id: importId(userId, 'subject', item.id),
+      })),
+    });
+    await tx.topic.createMany({
+      data: own(demo.topics).map((item) => ({
+        ...item,
+        id: importId(userId, 'topic', item.id),
+        subjectId: importId(userId, 'subject', item.subjectId),
+      })),
+    });
+    await tx.studyTask.createMany({
+      data: own(demo.tasks).map((item) => ({
+        ...link(item),
+        id: importId(userId, 'task', item.id),
+      })),
+    });
     await tx.essay.createMany({ data: own(demo.essays) });
     await tx.errorQuestion.createMany({
-      data: own(demo.questions.map(({ reviews: _reviews, ...item }) => item)),
+      data: own(
+        demo.questions.map(({ reviews: _reviews, ...item }) => link(item)),
+      ),
     });
     await tx.errorReview.createMany({
       data: demo.questions.flatMap((question) =>

@@ -73,18 +73,23 @@ Consequências:
 ```text
 features/<feature>/
   <feature>Types.ts      Tipos de domínio + metadados de UI (labels, cores, "next status")
-  <feature>Storage.ts    Persistência (hoje no AsyncStorage) com validação defensiva dos dados lidos
+  <feature>sApi.ts       Chamadas à API (disciplinas, conteúdos e atividades)
+  <feature>Storage.ts    Persistência no AsyncStorage, com validação defensiva (questões, redações e metas; nas demais, só leitura do formato antigo)
   <Feature>Provider.tsx  Context React: estado em memória + operações CRUD; única fonte de dados para as telas
   <Feature>Screen.tsx    Tela principal
   components/            Modais de formulário/detalhe, boards Kanban etc.
 ```
-Os Providers ficam aninhados em `src/app/_layout.tsx`, nesta ordem: Theme > Errors > Essays > Subjects > Tasks. As revisões não têm Provider próprio: usam o `ErrorsProvider`.
+Os Providers de estudo ficam aninhados em `src/app/(tabs)/_layout.tsx`, nesta ordem: Errors > Essays > Subjects > Tasks > StudiesImport. As revisões não têm Provider próprio: usam o `ErrorsProvider`.
 
-### Persistência atual: só local (AsyncStorage)
+### Persistência atual
+**Na conta, pela API:** disciplinas, conteúdos e atividades. O Provider grava na API e só atualiza a tela com a resposta; não há cache local nem uso sem conexão. Use `useApi()` (`features/auth`): ele envia o token e volta para o login se a sessão for inválida.
+
+**Só no aparelho (AsyncStorage):**
+
 | Chave | Conteúdo |
 | --- | --- |
-| `@devroadmap/tasks/v1` | Atividades (`StudyTask[]`) |
-| `@devroadmap/subjects/v1` / `@devroadmap/topics/v1` | Disciplinas e conteúdos |
+| `@devroadmap/tasks/v1`, `subjects/v1` e `topics/v1` | Formato antigo: lido só para importar para a conta, nunca apagado |
+| `@devroadmap/studies-import/v1` / `studies-import-dismissed/v1` | Qual conta importou os dados do aparelho / quais dispensaram |
 | `@devroadmap/error-questions/v2` | Caderno de erros, com as revisões de cada questão |
 | `@devroadmap/error-monthly-goals/v1` | Metas mensais do caderno de erros |
 | `@devroadmap/error-questions/v1` | Formato antigo do caderno: lido uma vez para migrar para a v2 e mantido como cópia |
@@ -92,8 +97,10 @@ Os Providers ficam aninhados em `src/app/_layout.tsx`, nesta ordem: Theme > Erro
 | `@devroadmap/essays/v1` | Redações |
 | `@devroadmap/theme-settings/v1` | Preferências de aparência |
 
-> [!NOTE]
-> **O mobile ainda não consome a API.** Não existe client HTTP, tela de login nem armazenamento de token.
+> [!WARNING]
+> Questões, redações e metas ainda ficam **por aparelho, não por conta**: quem entrar com outra conta no mesmo aparelho as vê.
+
+**Importação dos dados antigos** (`features/import`): o app pergunta antes de levar os dados para a conta, porque o aparelho pode ter sido usado por outra pessoa. O id na API é derivado do usuário e do id local (`importId`), então repetir a importação não duplica. Depois dela, as questões passam a apontar para os novos ids. Dados de exemplo só vão junto se algo da pessoa depender deles.
 
 ### Páginas de estudo (focos)
 Cada foco (`StudyTrack`: `uece`, `concurso`, `enem`, `ingles`) tem uma página com resumo, atividades, caderno de erros (lista ou quadro) e desempenho (com a análise mensal). Não há caderno geral; "Revisões do dia" junta as questões de todos os focos.
@@ -134,7 +141,8 @@ NestJS 11, Prisma 6 (PostgreSQL/Supabase), `class-validator`, Passport JWT, bcry
 | `auth` | `POST /api/auth/login`, `GET /api/auth/me` (sem cadastro público) | ✅ |
 | `admin/users` | `GET/POST /api/admin/users`, `PATCH/DELETE /api/admin/users/:id`, `PATCH /api/admin/users/:id/password`, `PATCH /api/admin/users/:id/status` (veja a seção 5.1) | ✅ |
 | `subjects` | `GET/POST /api/subjects`, `PATCH/DELETE /api/subjects/:id`, `POST /api/subjects/:subjectId/topics`, `GET /api/subjects/topics?subjectId=`, `PATCH/DELETE /api/subjects/topics/:topicId` | ✅ |
-| `tasks` | `GET /api/tasks?date=&subjectId=&status=`, `POST /api/tasks`, `PATCH /api/tasks/:id`, `PATCH /api/tasks/:id/toggle`, `DELETE /api/tasks/:id` | ✅ |
+| `tasks` | `GET /api/tasks?date=&subjectId=&status=`, `POST /api/tasks`, `POST /api/tasks/batch` (tudo ou nada), `PATCH /api/tasks/:id`, `PATCH /api/tasks/:id/toggle`, `DELETE /api/tasks/:id` | ✅ |
+| `studies-import` | `POST /api/studies-import` (dados do aparelho; pode ser repetido) | ✅ |
 | `essays` | — | ⏳ só o modelo Prisma |
 | `errors` (ErrorQuestion, ErrorReview, MonthlyGoal) | — | ⏳ só o modelo Prisma |
 | `settings` (UserSettings) | — (criado automaticamente quando o usuário é cadastrado) | ⏳ |
@@ -212,7 +220,7 @@ model User {
 Fora do escopo por enquanto: autoatendimento de senha (troca ou recuperação pelo próprio usuário), confirmação de e-mail, refresh token, múltiplos admins e limite de tentativas no login (rate limiting, recomendado antes de ir para produção).
 
 > [!WARNING]
-> Enquanto o mobile usar AsyncStorage, os dados ficam **por aparelho, não por usuário**. Não lance o uso por várias pessoas antes de integrar o mobile à API. Se for preciso manter algum cache local, separe as chaves por usuário (por exemplo, `@devroadmap/<userId>/tasks/v1`).
+> Questões, redações e metas ainda ficam **por aparelho, não por usuário**. Não lance o uso por várias pessoas antes de integrá-las à API. Se for preciso manter algum cache local, separe as chaves por usuário (por exemplo, `@devroadmap/<userId>/tasks/v1`).
 
 ### Padrão obrigatório para novos módulos (siga `tasks/` e `subjects/` como referência)
 1. Crie `<modulo>.module.ts`, `.controller.ts`, `.service.ts` e `dto/` (Create + Update via `PartialType`). Registre o módulo em `app.module.ts`.
@@ -231,8 +239,8 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 ## 6. Contrato mobile ↔ API
 
 - Os enums do Prisma usam os **mesmos valores string** que os tipos do mobile (`todo | doing | done`, `not_started | in_progress | completed | review` etc.). Ao mudar um lado, mude o outro.
-- O mobile hoje gera os IDs localmente. A API gera `cuid()`. Na migração para o remoto, o ID oficial passa a ser o do servidor.
-- Os campos opcionais no mobile são `undefined`. A API retorna `null`. O client HTTP deve converter `null` em `undefined`.
+- O ID oficial de disciplinas, conteúdos e atividades é o do servidor (`cuid()`, ou derivado na importação). Questões, redações e metas ainda usam IDs gerados no mobile.
+- Os campos opcionais no mobile são `undefined`. A API retorna `null`. O client HTTP converte `null` em `undefined`. Para limpar um campo, envie `null`.
 
 ## 7. Estado atual e roadmap
 
@@ -247,13 +255,14 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Caderno de erros e revisões refeitos** (branch `feat/error-notebook-reviews`): registro, diagnóstico, correção, revisões programadas, desempenho semanal e análise mensal (regras na seção 4). Schema Prisma sincronizado; os endpoints ainda não existem.
 - [x] **Páginas de estudo por foco** (mesma branch): UECE, Concurso, ENEM e Inglês, com `tracks`/`track` no mobile, no schema e nas rotas de `subjects` e `tasks`. Também: "Questões para hoje" na visão geral, correção em três passos e progresso das revisões no cartão.
 - [x] **Caderno de erros dentro de cada página de estudo** (mesma branch): a página geral e a rota `/errors` saíram, "Revisões" virou "Revisões do dia" e as metas passaram a ser por foco.
-- [x] **Dados de exemplo** (mesma branch, só desenvolvimento): no app, Configurações > Sistema > "Carregar dados de exemplo" (`features/demo/`, itens com id `demo-`, sem tocar nos registros do usuário); no banco local, `npm run prisma:seed:demo` recria só a conta `demo@example.com`. São cópias independentes até o mobile consumir a API.
+- [x] **Dados de exemplo** (mesma branch, só desenvolvimento): no app, Configurações > Sistema > "Carregar dados de exemplo" (`features/demo/`, itens com id `demo-`, sem tocar nos registros do usuário); no banco local, `npm run prisma:seed:demo` recria só a conta `demo@example.com`. Disciplinas, conteúdos e atividades usam os mesmos ids nos dois caminhos, então não duplicam.
+- [x] **Mobile: disciplinas, conteúdos e atividades pela API** (branch `feat/mobile-remote-studies`): Providers remotos, importação dos dados do aparelho (`POST /studies-import`), criação em lote (`POST /tasks/batch`) e limites da API iguais aos do formulário. Excluir um conteúdo exclui os subconteúdos.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
 2. [ ] **Mobile: restante da gestão de usuários** (seção 5.1): editar nome/e-mail, redefinir senha, ativar/desativar e excluir (com `ConfirmActionModal` avisando que todos os dados serão apagados). A API já tem as rotas.
 3. [ ] API: CRUD de `essays`, `errors` (com revisões e metas) e `settings`, seguindo o padrão da seção 5. As regras do caderno (seção 4) precisam ser validadas no servidor.
-4. [ ] Mobile: trocar os `*Storage.ts` por repositórios remotos atrás da mesma interface dos Providers e definir uma estratégia de migração dos dados locais existentes. É isso que efetiva o isolamento por usuário.
+4. [ ] Mobile: levar questões, redações e metas para a API, com a importação dos dados do aparelho. É isso que completa o isolamento por usuário.
 5. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
 6. [ ] Avaliar `packages/contracts` para compartilhar tipos.
 

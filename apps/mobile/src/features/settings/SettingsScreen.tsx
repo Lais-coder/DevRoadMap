@@ -30,6 +30,7 @@ import {
 import { useTheme } from '../../theme/ThemeProvider';
 import { DemoDataCard } from '../demo/DemoDataCard';
 import { useEssays } from '../essays/EssaysProvider';
+import { StudiesImportCard } from '../import/StudiesImportCard';
 import { useSubjects } from '../subjects/SubjectsProvider';
 import { useTasks } from '../tasks/TasksProvider';
 import { ThemePreviewCard } from './components/ThemePreviewCard';
@@ -499,10 +500,13 @@ export function SettingsScreen() {
                     </View>
                   </View>
                   <Text className="text-xs leading-5 text-dev-textSecondary">
-                    Seus dados e preferências de tema estão armazenados
-                    localmente no dispositivo via AsyncStorage.
+                    Disciplinas, conteúdos e atividades ficam na sua conta.
+                    Caderno de erros, redações e tema ainda ficam só neste
+                    aparelho.
                   </Text>
                 </View>
+
+                <StudiesImportCard canDismiss={false} />
 
                 {__DEV__ ? <DemoDataCard /> : null}
 

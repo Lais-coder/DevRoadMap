@@ -29,7 +29,7 @@ export class ApiError extends Error {
   }
 }
 
-interface RequestOptions {
+export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
   token?: string | null;
@@ -74,7 +74,8 @@ export async function apiRequest<T>(
   let payload: unknown = null;
   if (text) {
     try {
-      payload = JSON.parse(text);
+      // A API usa `null` nos campos vazios; no app, eles são `undefined`.
+      payload = JSON.parse(text, (_key, value) => value ?? undefined);
     } catch {
       payload = null;
     }

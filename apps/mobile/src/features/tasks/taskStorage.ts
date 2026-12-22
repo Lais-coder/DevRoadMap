@@ -4,6 +4,10 @@ import { isStudyTrack } from '../tracks/trackTypes';
 import { isValidStudyLink } from './studyLink';
 import type { StudyTask, StudyTaskStatus } from './taskTypes';
 
+/**
+ * Formato antigo, de quando os dados ficavam só no aparelho. É lido apenas
+ * para importar para a conta (`features/import`) e nunca é apagado.
+ */
 const STORAGE_KEY = '@devroadmap/tasks/v1';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -64,7 +68,7 @@ function isStudyTask(value: unknown): value is StoredStudyTask {
   );
 }
 
-export async function loadStudyTasks(): Promise<StudyTask[]> {
+export async function loadLocalTasks(): Promise<StudyTask[]> {
   const storedValue = await AsyncStorage.getItem(STORAGE_KEY);
   if (storedValue === null) return [];
 
@@ -87,8 +91,4 @@ export async function loadStudyTasks(): Promise<StudyTask[]> {
       completed: status === 'done',
     };
   });
-}
-
-export async function saveStudyTasks(tasks: StudyTask[]) {
-  await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }

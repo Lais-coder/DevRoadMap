@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { StudyTaskStatus } from '@prisma/client';
+import { Prisma, StudyTaskStatus } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTaskDto } from './dto/create-task.dto';
@@ -81,28 +81,39 @@ export class TasksService {
   }
 
   async create(userId: string, dto: CreateTaskDto) {
+    const [task] = await this.createBatch(userId, [dto]);
+    return task;
+  }
+
+  async createBatch(userId: string, dtos: CreateTaskDto[]) {
+    const items: Prisma.StudyTaskUncheckedCreateInput[] = [];
+    for (const dto of dtos) items.push(await this.buildTask(userId, dto));
+    return this.prisma.$transaction(
+      items.map((data) => this.prisma.studyTask.create({ data })),
+    );
+  }
+
+  private async buildTask(userId: string, dto: CreateTaskDto) {
     const subjectId = this.normalizeOptional(dto.subjectId);
     const topicId = this.normalizeOptional(dto.topicId);
     await this.assertValidRelations(userId, subjectId, topicId);
 
     const status = dto.status ?? StudyTaskStatus.todo;
 
-    return this.prisma.studyTask.create({
-      data: {
-        userId,
-        subjectId,
-        topicId,
-        track: dto.track,
-        title: dto.title.trim(),
-        date: dto.date,
-        startTime: dto.startTime,
-        durationMinutes: dto.durationMinutes,
-        description: this.normalizeOptional(dto.description),
-        studyLink: this.normalizeOptional(dto.studyLink),
-        status,
-        completed: status === StudyTaskStatus.done,
-      },
-    });
+    return {
+      userId,
+      subjectId,
+      topicId,
+      track: dto.track,
+      title: dto.title.trim(),
+      date: dto.date,
+      startTime: dto.startTime,
+      durationMinutes: dto.durationMinutes,
+      description: this.normalizeOptional(dto.description),
+      studyLink: this.normalizeOptional(dto.studyLink),
+      status,
+      completed: status === StudyTaskStatus.done,
+    };
   }
 
   async update(userId: string, id: string, dto: UpdateTaskDto) {

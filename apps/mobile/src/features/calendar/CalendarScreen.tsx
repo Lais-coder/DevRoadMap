@@ -2,7 +2,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   Text,
@@ -33,13 +32,7 @@ import {
   MonthGrid,
   TaskChip,
 } from './components/MonthCalendar';
-
-function showTaskError(error: unknown) {
-  Alert.alert(
-    'Não foi possível atualizar',
-    error instanceof Error ? error.message : 'Tente novamente.',
-  );
-}
+import { showActionError } from '../errors/components/ErrorUi';
 
 function startOfMonth(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), 1);
@@ -117,7 +110,7 @@ export function CalendarScreen() {
     try {
       await toggleTask(taskId);
     } catch (error) {
-      showTaskError(error);
+      showActionError(error);
     }
   }
 
@@ -128,7 +121,7 @@ export function CalendarScreen() {
       await deleteTask(taskToDelete.id);
       setTaskToDelete(null);
     } catch (error) {
-      showTaskError(error);
+      showActionError(error);
     } finally {
       setIsDeleting(false);
     }
@@ -138,7 +131,7 @@ export function CalendarScreen() {
     try {
       await openSafeStudyLink(url);
     } catch (error) {
-      showTaskError(error);
+      showActionError(error);
     }
   }
 

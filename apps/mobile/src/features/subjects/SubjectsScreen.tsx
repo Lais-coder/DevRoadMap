@@ -2,7 +2,6 @@ import { BookOpen, Plus, RotateCw, Search } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Platform,
   Pressable,
   ScrollView,
@@ -38,13 +37,7 @@ import {
   type Subject,
   type Topic,
 } from './subjectTypes';
-
-function showActionError(error: unknown) {
-  Alert.alert(
-    'Não foi possível concluir',
-    error instanceof Error ? error.message : 'Tente novamente.',
-  );
-}
+import { showActionError } from '../errors/components/ErrorUi';
 
 interface TaskFormPrefill {
   title?: string;

@@ -58,7 +58,7 @@ export class SubjectsController {
   }
 
   @Delete('topics/:topicId')
-  @ApiOperation({ summary: 'Remove um conteúdo' })
+  @ApiOperation({ summary: 'Remove um conteúdo e seus subconteúdos' })
   deleteTopic(
     @CurrentUser() user: AuthenticatedUser,
     @Param('topicId') topicId: string,

@@ -2,6 +2,7 @@ import { ResponsiveAppLayout } from '../../components/ResponsiveAppLayout';
 import { useAuth } from '../../features/auth/AuthProvider';
 import { ErrorsProvider } from '../../features/errors/ErrorsProvider';
 import { EssaysProvider } from '../../features/essays/EssaysProvider';
+import { StudiesImportProvider } from '../../features/import/StudiesImportProvider';
 import { SubjectsProvider } from '../../features/subjects/SubjectsProvider';
 import { TasksProvider } from '../../features/tasks/TasksProvider';
 
@@ -18,7 +19,9 @@ export default function TabLayout() {
       <EssaysProvider>
         <SubjectsProvider>
           <TasksProvider>
-            <ResponsiveAppLayout />
+            <StudiesImportProvider>
+              <ResponsiveAppLayout />
+            </StudiesImportProvider>
           </TasksProvider>
         </SubjectsProvider>
       </EssaysProvider>

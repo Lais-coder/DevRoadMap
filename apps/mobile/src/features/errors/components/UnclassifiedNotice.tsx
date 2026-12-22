@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native';
 
+import { useStudiesImport } from '../../import/StudiesImportProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import { hasAnyTrack, STUDY_TRACKS } from '../../tracks/trackTypes';
 import { useErrors } from '../ErrorsProvider';
@@ -14,8 +15,11 @@ const MAX_ITEMS = 5;
 export function UnclassifiedNotice() {
   const { errors, updateError } = useErrors();
   const { subjects, isLoading, loadError } = useSubjects();
-  // Sem as disciplinas não dá para saber quais questões já têm foco.
-  if (isLoading || loadError) return null;
+  const { isChecking, pending, isDismissed } = useStudiesImport();
+  // Sem as disciplinas não dá para saber quais questões já têm foco. Elas
+  // podem ainda não ter sido carregadas ou importadas do aparelho.
+  const isWaitingImport = isChecking || (pending !== null && !isDismissed);
+  if (isLoading || loadError || isWaitingImport) return null;
 
   const items = errors.filter((item) => !hasAnyTrack(item, subjects));
   if (items.length === 0) return null;

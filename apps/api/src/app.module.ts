@@ -5,6 +5,7 @@ import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { StudiesImportModule } from './studies-import/studies-import.module';
 import { SubjectsModule } from './subjects/subjects.module';
 import { TasksModule } from './tasks/tasks.module';
 
@@ -17,6 +18,7 @@ import { TasksModule } from './tasks/tasks.module';
     AdminModule,
     SubjectsModule,
     TasksModule,
+    StudiesImportModule,
   ],
 })
 export class AppModule {}
