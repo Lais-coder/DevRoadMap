@@ -34,6 +34,9 @@ export function StudiesImportCard({
     count(pending.subjects.length, 'disciplina', 'disciplinas'),
     count(pending.topics.length, 'conteúdo', 'conteúdos'),
     count(pending.tasks.length, 'atividade', 'atividades'),
+    count(pending.questions.length, 'questão', 'questões'),
+    count(pending.essays.length, 'redação', 'redações'),
+    count(pending.goals.length, 'meta', 'metas'),
   ]
     .filter(Boolean)
     .join(', ');

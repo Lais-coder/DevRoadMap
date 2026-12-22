@@ -9,25 +9,26 @@ import {
 
 import { useAuth } from '../auth/AuthProvider';
 import { useApi } from '../auth/useApi';
+import { loadLocalGoals, loadLocalQuestions } from '../errors/errorStorage';
 import { useErrors } from '../errors/ErrorsProvider';
+import { useEssays } from '../essays/EssaysProvider';
+import { loadLocalEssays } from '../essays/essayStorage';
 import { loadLocalSubjects } from '../subjects/subjectStorage';
 import { useSubjects } from '../subjects/SubjectsProvider';
 import { loadLocalTasks } from '../tasks/taskStorage';
 import { useTasks } from '../tasks/TasksProvider';
 import {
+  EMPTY_STUDIES,
   isAlreadyImported,
   isDismissedBy,
   markDismissed,
   markImported,
-  relinkQuestion,
   selectOwnStudies,
   sendStudies,
   type LocalStudies,
 } from './studiesImport';
 
 interface StudiesImportContextValue {
-  /** Ainda verificando o que há salvo neste aparelho. */
-  isChecking: boolean;
   /** Dados antigos deste aparelho que nenhuma conta importou. */
   pending: LocalStudies | null;
   isDismissed: boolean;
@@ -44,16 +45,35 @@ interface LocalState {
   isDismissed: boolean;
 }
 
+async function readLocalStudies(): Promise<LocalStudies> {
+  const [hasStudies, hasNotebook] = await Promise.all([
+    isAlreadyImported('studies'),
+    isAlreadyImported('notebook'),
+  ]);
+  const studies = hasStudies
+    ? null
+    : { ...(await loadLocalSubjects()), tasks: await loadLocalTasks() };
+  const notebook = hasNotebook
+    ? null
+    : {
+        questions: await loadLocalQuestions(),
+        essays: await loadLocalEssays(),
+        goals: await loadLocalGoals(),
+      };
+  return { ...EMPTY_STUDIES, ...studies, ...notebook };
+}
+
 /**
- * Oferece levar para a conta as disciplinas, conteúdos e atividades que o app
- * guardava só no aparelho. Nunca importa sem confirmação: o aparelho pode ter
- * sido usado por outra pessoa. A cópia local não é apagada.
+ * Oferece levar para a conta os estudos que o app guardava só no aparelho.
+ * Nunca importa sem confirmação: o aparelho pode ter sido usado por outra
+ * pessoa. A cópia local não é apagada.
  */
 export function StudiesImportProvider({ children }: React.PropsWithChildren) {
   const { user } = useAuth();
   const userId = user?.id;
   const api = useApi();
-  const { errors, isLoading: errorsLoading, updateLinks } = useErrors();
+  const { reload: reloadErrors } = useErrors();
+  const { reload: reloadEssays } = useEssays();
   const { reload: reloadSubjects } = useSubjects();
   const { reload: reloadTasks } = useTasks();
   const [state, setState] = useState<LocalState | null>(null);
@@ -63,13 +83,11 @@ export function StudiesImportProvider({ children }: React.PropsWithChildren) {
     let isMounted = true;
 
     async function check(id: string): Promise<LocalState> {
-      if (await isAlreadyImported()) return { local: null, isDismissed: false };
-      const [snapshot, tasks, isDismissed] = await Promise.all([
-        loadLocalSubjects(),
-        loadLocalTasks(),
+      const [local, isDismissed] = await Promise.all([
+        readLocalStudies(),
         isDismissedBy(id),
       ]);
-      return { local: { ...snapshot, tasks }, isDismissed };
+      return { local, isDismissed };
     }
 
     check(userId)
@@ -84,20 +102,31 @@ export function StudiesImportProvider({ children }: React.PropsWithChildren) {
   }, [userId]);
 
   const pending = useMemo(() => {
-    if (!state?.local || errorsLoading) return null;
-    const own = selectOwnStudies(state.local, errors);
-    const total = own.subjects.length + own.topics.length + own.tasks.length;
-    return total > 0 ? own : null;
-  }, [errors, errorsLoading, state]);
+    if (!state?.local) return null;
+    const own = selectOwnStudies(state.local);
+    return Object.values(own).some((items) => items.length > 0) ? own : null;
+  }, [state]);
 
   const importToAccount = useCallback(async () => {
     if (!pending || !userId) return;
-    const ids = await sendStudies(api, pending);
-    await updateLinks((question) => relinkQuestion(question, ids));
+    await sendStudies(api, pending);
     await markImported(userId);
-    await Promise.all([reloadSubjects(), reloadTasks()]);
+    await Promise.all([
+      reloadSubjects(),
+      reloadTasks(),
+      reloadErrors(),
+      reloadEssays(),
+    ]);
     setState({ local: null, isDismissed: false });
-  }, [api, pending, reloadSubjects, reloadTasks, updateLinks, userId]);
+  }, [
+    api,
+    pending,
+    reloadErrors,
+    reloadEssays,
+    reloadSubjects,
+    reloadTasks,
+    userId,
+  ]);
 
   const dismiss = useCallback(async () => {
     if (!userId) return;
@@ -107,13 +136,12 @@ export function StudiesImportProvider({ children }: React.PropsWithChildren) {
 
   const value = useMemo<StudiesImportContextValue>(
     () => ({
-      isChecking: state === null || errorsLoading,
       pending,
       isDismissed: state?.isDismissed ?? false,
       importToAccount,
       dismiss,
     }),
-    [dismiss, errorsLoading, importToAccount, pending, state],
+    [dismiss, importToAccount, pending, state],
   );
 
   return (

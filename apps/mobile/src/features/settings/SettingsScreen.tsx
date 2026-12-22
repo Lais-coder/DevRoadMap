@@ -500,9 +500,8 @@ export function SettingsScreen() {
                     </View>
                   </View>
                   <Text className="text-xs leading-5 text-dev-textSecondary">
-                    Disciplinas, conteúdos e atividades ficam na sua conta.
-                    Caderno de erros, redações e tema ainda ficam só neste
-                    aparelho.
+                    Seus estudos ficam na sua conta. As preferências de tema
+                    ficam só neste aparelho.
                   </Text>
                 </View>
 

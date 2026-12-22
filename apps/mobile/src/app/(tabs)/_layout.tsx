@@ -15,16 +15,16 @@ export default function TabLayout() {
   const { user } = useAuth();
 
   return (
-    <ErrorsProvider key={user?.id}>
-      <EssaysProvider>
-        <SubjectsProvider>
-          <TasksProvider>
+    <SubjectsProvider key={user?.id}>
+      <TasksProvider>
+        <ErrorsProvider>
+          <EssaysProvider>
             <StudiesImportProvider>
               <ResponsiveAppLayout />
             </StudiesImportProvider>
-          </TasksProvider>
-        </SubjectsProvider>
-      </EssaysProvider>
-    </ErrorsProvider>
+          </EssaysProvider>
+        </ErrorsProvider>
+      </TasksProvider>
+    </SubjectsProvider>
   );
 }

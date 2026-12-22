@@ -58,6 +58,8 @@ npm run api:dev
 - **Gestão de usuários (só admin):** `/api/admin/users`
 - **Disciplinas e conteúdos (só usuário comum):** `/api/subjects` e `/api/subjects/topics`
 - **Atividades (só usuário comum):** `/api/tasks` e `/api/tasks/batch`
+- **Caderno de erros, revisões e metas (só usuário comum):** `/api/errors` e `/api/errors/goals`
+- **Redações (só usuário comum):** `/api/essays`
 - **Importação dos dados do aparelho (só usuário comum):** `/api/studies-import`
 
 No Swagger, faça o login, copie o `accessToken` e use o botão **Authorize** para chamar as rotas protegidas.

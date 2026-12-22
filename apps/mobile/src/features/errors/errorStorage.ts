@@ -13,8 +13,12 @@ import {
   type MonthlyGoal,
 } from './errorTypes';
 
+/**
+ * Formato antigo, de quando os dados ficavam só no aparelho. É lido apenas
+ * para importar para a conta (`features/import`) e nunca é apagado.
+ */
 const ERROR_QUESTIONS_STORAGE_KEY = '@devroadmap/error-questions/v2';
-/** Formato antigo. É lido uma vez para a migração e nunca é apagado. */
+/** Formato anterior ao v2, convertido na leitura se não houver v2. */
 const LEGACY_STORAGE_KEY = '@devroadmap/error-questions/v1';
 const MONTHLY_GOALS_STORAGE_KEY = '@devroadmap/error-monthly-goals/v1';
 
@@ -163,24 +167,12 @@ async function readList(key: string): Promise<unknown[] | null> {
   return parsed;
 }
 
-export async function loadErrorQuestions(): Promise<ErrorQuestion[]> {
+export async function loadLocalQuestions(): Promise<ErrorQuestion[]> {
   const current = await readList(ERROR_QUESTIONS_STORAGE_KEY);
   if (current) return current.filter(isErrorQuestion);
 
   const legacy = await readList(LEGACY_STORAGE_KEY);
-  if (!legacy) return [];
-  const migrated = migrateLegacyQuestions(legacy);
-  await saveErrorQuestions(migrated);
-  return migrated;
-}
-
-export async function saveErrorQuestions(
-  items: ErrorQuestion[],
-): Promise<void> {
-  await AsyncStorage.setItem(
-    ERROR_QUESTIONS_STORAGE_KEY,
-    JSON.stringify(items),
-  );
+  return legacy ? migrateLegacyQuestions(legacy) : [];
 }
 
 function isMonthlyGoal(value: unknown): value is MonthlyGoal {
@@ -194,11 +186,7 @@ function isMonthlyGoal(value: unknown): value is MonthlyGoal {
   );
 }
 
-export async function loadMonthlyGoals(): Promise<MonthlyGoal[]> {
+export async function loadLocalGoals(): Promise<MonthlyGoal[]> {
   const items = await readList(MONTHLY_GOALS_STORAGE_KEY);
   return items?.filter(isMonthlyGoal) ?? [];
-}
-
-export async function saveMonthlyGoals(items: MonthlyGoal[]): Promise<void> {
-  await AsyncStorage.setItem(MONTHLY_GOALS_STORAGE_KEY, JSON.stringify(items));
 }

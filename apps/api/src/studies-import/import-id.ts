@@ -7,7 +7,14 @@ import { createHash } from 'node:crypto';
  */
 export function importId(
   userId: string,
-  kind: 'subject' | 'topic' | 'task',
+  kind:
+    | 'subject'
+    | 'topic'
+    | 'task'
+    | 'essay'
+    | 'question'
+    | 'review'
+    | 'goal',
   localId: string,
 ) {
   const hash = createHash('sha256')

@@ -10,7 +10,6 @@ import {
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Platform,
   Pressable,
   ScrollView,
@@ -21,6 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FadeInView } from '../../components/FadeInView';
 import { useTheme } from '../../theme/ThemeProvider';
+import { showActionError } from '../errors/components/ErrorUi';
 import { ConfirmActionModal } from '../subjects/components/ConfirmActionModal';
 import { EssayDetailModal } from './components/EssayDetailModal';
 import { EssayFormModal } from './components/EssayFormModal';
@@ -39,13 +39,6 @@ import {
 
 type EssayTab = 'board' | 'list' | 'summary';
 type ListStatusFilter = 'all' | EssayStatus;
-
-function showActionError(error: unknown) {
-  Alert.alert(
-    'Não foi possível concluir',
-    error instanceof Error ? error.message : 'Tente novamente.',
-  );
-}
 
 function formatDate(iso: string) {
   const date = new Date(iso);

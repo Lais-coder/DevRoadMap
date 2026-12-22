@@ -2,24 +2,47 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { Api } from '../auth/useApi';
 import { isDemoItem } from '../demo/demoData';
-import type { ErrorQuestion } from '../errors/errorTypes';
+import type { ErrorQuestion, MonthlyGoal } from '../errors/errorTypes';
+import type { Essay } from '../essays/essayTypes';
 import type { SubjectsSnapshot } from '../subjects/subjectsApi';
 import type { StudyTask } from '../tasks/taskTypes';
 
-/** Quem importou os dados deste aparelho: `{ userId, importedAt }`. */
-const IMPORTED_KEY = '@devroadmap/studies-import/v1';
+/**
+ * Quem importou os dados deste aparelho: `{ userId, importedAt }`. São duas
+ * marcas porque disciplinas, conteúdos e atividades foram para a conta numa
+ * versão anterior do app.
+ */
+const IMPORTED_KEYS = {
+  studies: '@devroadmap/studies-import/v1',
+  notebook: '@devroadmap/notebook-import/v1',
+} as const;
 /** Contas que escolheram não importar (ids). */
-const DISMISSED_KEY = '@devroadmap/studies-import-dismissed/v1';
+const DISMISSED_KEY = '@devroadmap/studies-import-dismissed/v2';
 
 export interface LocalStudies extends SubjectsSnapshot {
   tasks: StudyTask[];
+  questions: ErrorQuestion[];
+  essays: Essay[];
+  goals: MonthlyGoal[];
 }
+
+export const EMPTY_STUDIES: LocalStudies = {
+  subjects: [],
+  topics: [],
+  tasks: [],
+  questions: [],
+  essays: [],
+  goals: [],
+};
 
 /** Id local → id na API. */
 export interface ImportedIds {
   subjects: Record<string, string>;
   topics: Record<string, string>;
   tasks: Record<string, string>;
+  questions: Record<string, string>;
+  essays: Record<string, string>;
+  goals: Record<string, string>;
 }
 
 /**
@@ -28,11 +51,11 @@ export interface ImportedIds {
  */
 export function selectOwnStudies(
   local: LocalStudies,
-  questions: ErrorQuestion[],
 ): LocalStudies {
   const isOwn = (item: { id: string }) => !isDemoItem(item);
   const tasks = local.tasks.filter(isOwn);
-  const references = [...tasks, ...questions.filter(isOwn)];
+  const questions = local.questions.filter(isOwn);
+  const references = [...tasks, ...questions];
 
   const topicsById = new Map(local.topics.map((item) => [item.id, item]));
   const topicIds = new Set<string>();
@@ -56,10 +79,14 @@ export function selectOwnStudies(
     ),
     topics,
     tasks,
+    questions,
+    essays: local.essays.filter(isOwn),
+    goals: local.goals.filter(isOwn),
   };
 }
 
-function toIsoDate(value: string) {
+function toIsoDate(value: string | undefined) {
+  if (!value) return undefined;
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
@@ -101,32 +128,72 @@ export function sendStudies(api: Api, studies: LocalStudies) {
         studyLink: item.studyLink,
         status: item.status,
       })),
+      questions: studies.questions.map((item) => ({
+        id: item.id,
+        number: item.number,
+        title: item.title,
+        kind: item.kind,
+        status: item.status,
+        category: item.category,
+        track: item.track,
+        subjectId: item.subjectId,
+        topicId: item.topicId,
+        source: item.source,
+        contentLabel: item.contentLabel,
+        studyLink: item.studyLink,
+        mistakeNotes: item.mistakeNotes,
+        correctionNotes: item.correctionNotes,
+        learningNotes: item.learningNotes,
+        preventionNotes: item.preventionNotes,
+        theoryReviewed: item.theoryReviewed,
+        canExplain: item.canExplain,
+        solvesSimilar: item.solvesSimilar,
+        correctedAt: toIsoDate(item.correctedAt),
+        createdAt: toIsoDate(item.createdAt),
+        reviews: item.reviews.map((review) => ({
+          id: review.id,
+          cycle: review.cycle,
+          stage: review.stage,
+          scheduledDate: review.scheduledDate,
+          completedAt: toIsoDate(review.completedAt),
+          result: review.result,
+        })),
+      })),
+      essays: studies.essays.map((item) => ({
+        id: item.id,
+        theme: item.theme,
+        area: item.area,
+        track: item.track,
+        status: item.status,
+        score: item.score,
+        feedback: item.feedback,
+        createdAt: toIsoDate(item.createdAt),
+      })),
+      goals: studies.goals.map((item) => ({
+        id: item.id,
+        track: item.track,
+        month: item.month,
+        text: item.text,
+        done: item.done,
+      })),
     },
   });
 }
 
-/** Aponta a questão para a disciplina e o conteúdo que agora estão na API. */
-export function relinkQuestion(
-  question: ErrorQuestion,
-  ids: ImportedIds,
-): ErrorQuestion {
-  const { subjectId, topicId } = question;
-  return {
-    ...question,
-    subjectId: subjectId && (ids.subjects[subjectId] ?? subjectId),
-    topicId: topicId && (ids.topics[topicId] ?? topicId),
-  };
-}
+type ImportPart = keyof typeof IMPORTED_KEYS;
 
-export async function isAlreadyImported() {
-  return (await AsyncStorage.getItem(IMPORTED_KEY)) !== null;
+export async function isAlreadyImported(part: ImportPart) {
+  return (await AsyncStorage.getItem(IMPORTED_KEYS[part])) !== null;
 }
 
 export async function markImported(userId: string) {
-  await AsyncStorage.setItem(
-    IMPORTED_KEY,
-    JSON.stringify({ userId, importedAt: new Date().toISOString() }),
-  );
+  const mark = JSON.stringify({ userId, importedAt: new Date().toISOString() });
+  for (const key of Object.values(IMPORTED_KEYS)) {
+    // Mantém o registro de quem já tinha importado a primeira parte.
+    if ((await AsyncStorage.getItem(key)) === null) {
+      await AsyncStorage.setItem(key, mark);
+    }
+  }
 }
 
 async function readDismissed(): Promise<string[]> {

@@ -7,60 +7,35 @@ import {
   SectionTitle,
   showActionError,
 } from '../errors/components/ErrorUi';
-import {
-  loadErrorQuestions,
-  loadMonthlyGoals,
-  saveErrorQuestions,
-  saveMonthlyGoals,
-} from '../errors/errorStorage';
+import { removeGoal, removeQuestion } from '../errors/errorsApi';
 import { useErrors } from '../errors/ErrorsProvider';
-import { loadEssays, saveEssays } from '../essays/essayStorage';
+import { removeEssay } from '../essays/essaysApi';
 import { useEssays } from '../essays/EssaysProvider';
-import { relinkQuestion, sendStudies } from '../import/studiesImport';
+import { sendStudies } from '../import/studiesImport';
 import { removeSubject } from '../subjects/subjectsApi';
 import { useSubjects } from '../subjects/SubjectsProvider';
 import { removeTask } from '../tasks/tasksApi';
 import { useTasks } from '../tasks/TasksProvider';
-import { buildDemoData, isDemoItem, type DemoData } from './demoData';
+import { buildDemoData, type DemoData } from './demoData';
 
-/** Exemplos que ficam no aparelho: redações, questões e metas. */
-type LocalDemo = Pick<DemoData, 'essays' | 'questions' | 'goals'>;
-
-/** Exemplos que ficam na conta. A importação devolve os ids de cada um. */
-async function removeRemoteDemo(api: Api, demo: DemoData) {
+/**
+ * Remove só os exemplos; os dados da pessoa são preservados. Reenviá-los
+ * devolve os ids que eles têm na conta, sem duplicar.
+ */
+async function removeDemoData(api: Api, demo: DemoData) {
   const ids = await sendStudies(api, demo);
-  await Promise.all(
-    Object.values(ids.tasks).map((id) => removeTask(api, id)),
-  );
-  await Promise.all(
-    Object.values(ids.subjects).map((id) => removeSubject(api, id)),
-  );
-}
+  const removeAll = (
+    items: Record<string, string>,
+    remove: (api: Api, id: string) => Promise<unknown>,
+  ) => Promise.all(Object.values(items).map((id) => remove(api, id)));
 
-/** Troca só os registros de exemplo; os dados da pessoa são preservados. */
-async function replaceLocalDemo(demo: LocalDemo) {
-  const [essays, questions, goals] = await Promise.all([
-    loadEssays(),
-    loadErrorQuestions(),
-    loadMonthlyGoals(),
+  await Promise.all([
+    removeAll(ids.tasks, removeTask),
+    removeAll(ids.questions, removeQuestion),
+    removeAll(ids.essays, removeEssay),
+    removeAll(ids.goals, removeGoal),
   ]);
-  const own = <T extends { id: string }>(items: T[]) =>
-    items.filter((item) => !isDemoItem(item));
-  const ownQuestions = own(questions);
-  const lastNumber = ownQuestions.reduce(
-    (max, item) => Math.max(max, item.number),
-    0,
-  );
-
-  await saveEssays([...own(essays), ...demo.essays]);
-  await saveErrorQuestions([
-    ...demo.questions.map((item) => ({
-      ...item,
-      number: item.number + lastNumber,
-    })),
-    ...ownQuestions,
-  ]);
-  await saveMonthlyGoals([...own(goals), ...demo.goals]);
+  await removeAll(ids.subjects, removeSubject);
 }
 
 /** Só em desenvolvimento: enche o app para avaliar as telas com conteúdo. */
@@ -71,22 +46,18 @@ export function DemoDataCard() {
   const { reload: reloadTasks } = useTasks();
   const { reload: reloadEssays } = useEssays();
   const [isBusy, setIsBusy] = useState(false);
-  const hasDemo = errors.some(isDemoItem);
+  // Na conta, os exemplos têm outros ids: são reconhecidos pelo enunciado.
+  const [demoTitles] = useState(
+    () => new Set(buildDemoData(new Date()).questions.map((q) => q.title)),
+  );
+  const hasDemo = errors.some((item) => demoTitles.has(item.title));
 
   async function apply(keep: boolean) {
     setIsBusy(true);
     try {
       const demo = buildDemoData(new Date());
-      await removeRemoteDemo(api, demo);
-      if (keep) {
-        const ids = await sendStudies(api, demo);
-        await replaceLocalDemo({
-          ...demo,
-          questions: demo.questions.map((item) => relinkQuestion(item, ids)),
-        });
-      } else {
-        await replaceLocalDemo({ essays: [], questions: [], goals: [] });
-      }
+      await removeDemoData(api, demo);
+      if (keep) await sendStudies(api, demo);
       await Promise.all([
         reloadErrors(),
         reloadSubjects(),
