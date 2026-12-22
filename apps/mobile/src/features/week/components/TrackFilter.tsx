@@ -9,7 +9,7 @@ const OPTIONS: { id: StudyTrack | null; label: string }[] = [
   ...STUDY_TRACKS.map(({ id, label }) => ({ id, label })),
 ];
 
-/** Filtra a Agenda por foco de estudo. `null` mostra tudo. */
+/** Filtra a tela por foco de estudo. `null` mostra tudo. */
 export function TrackFilter({
   value,
   onChange,

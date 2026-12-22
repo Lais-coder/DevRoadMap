@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -6,8 +6,6 @@ import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { addMonths, formatMonthTitle } from '../../calendar/calendarUtils';
 import { useSubjects } from '../../subjects/SubjectsProvider';
-import { getDateKey } from '../../tasks/taskTypes';
-import type { StudyTrack } from '../../tracks/trackTypes';
 import {
   getMonthlyResults,
   groupByContent,
@@ -15,19 +13,14 @@ import {
   type ContentPriority,
 } from '../errorInsights';
 import { countRecurrences, isMastered } from '../errorSchedule';
-import { useErrors } from '../ErrorsProvider';
 import { ERROR_STATUS_MAP, type ErrorQuestion } from '../errorTypes';
 import {
-  ActionButton,
   BarRow,
   Badge,
   Card,
-  CheckRow,
   EmptyText,
   SectionTitle,
-  showActionError,
   StatTile,
-  TextField,
 } from './ErrorUi';
 
 const PRIORITIES: ContentPriority[] = ['high', 'medium', 'low'];
@@ -68,18 +61,14 @@ function QuestionRows({
 /** Análise estratégica: prioridades, recorrentes, chutes e avaliação mensal. */
 export function StrategyView({
   errors,
-  track,
   onOpen,
 }: {
   errors: ErrorQuestion[];
-  track: StudyTrack;
   onOpen: (item: ErrorQuestion) => void;
 }) {
   const { colors } = useTheme();
   const { subjects, topics } = useSubjects();
-  const { goals, addGoal, toggleGoal, deleteGoal } = useErrors();
   const [month, setMonth] = useState(() => addMonths(new Date(), 0));
-  const [goalText, setGoalText] = useState('');
 
   const contents = useMemo(
     () => groupByContent(errors, subjects, topics),
@@ -102,22 +91,6 @@ export function StrategyView({
       !isMastered(item),
   );
   const mastered = contents.filter((group) => group.open === 0).length;
-  const nextMonth = addMonths(month, 1);
-  const goalMonth = getDateKey(nextMonth).slice(0, 7);
-  const monthKey = getDateKey(month).slice(0, 7);
-  const goalSections = [
-    { key: monthKey, title: `Metas de ${formatMonthTitle(month)}` },
-    { key: goalMonth, title: `Metas de ${formatMonthTitle(nextMonth)}` },
-  ];
-
-  async function handleAddGoal() {
-    try {
-      await addGoal(track, goalMonth, goalText);
-      setGoalText('');
-    } catch (error) {
-      showActionError(error);
-    }
-  }
 
   return (
     <View className="gap-4">
@@ -256,60 +229,6 @@ export function StrategyView({
             />
           ))
         )}
-
-        {goalSections.map((section) => {
-          const items = goals.filter(
-            (goal) =>
-              goal.month === section.key &&
-              (!goal.track || goal.track === track),
-          );
-          return (
-            <View key={section.key} className="gap-1.5 pt-2">
-              <SectionTitle title={section.title} />
-              {items.length === 0 ? (
-                <EmptyText>Nenhuma meta definida.</EmptyText>
-              ) : (
-                items.map((goal) => (
-                  <View key={goal.id} className="flex-row items-center gap-2">
-                    <View className="flex-1">
-                      <CheckRow
-                        label={goal.text}
-                        checked={goal.done}
-                        onToggle={() => {
-                          toggleGoal(goal.id).catch(showActionError);
-                        }}
-                      />
-                    </View>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`Excluir meta: ${goal.text}`}
-                      onPress={() => {
-                        deleteGoal(goal.id).catch(showActionError);
-                      }}
-                      className="h-10 w-10 items-center justify-center"
-                    >
-                      <Trash2 color={colors.textSecondary} size={15} />
-                    </Pressable>
-                  </View>
-                ))
-              )}
-            </View>
-          );
-        })}
-        <TextField
-          label={`Nova meta para ${formatMonthTitle(nextMonth)}`}
-          value={goalText}
-          onChangeText={setGoalText}
-          placeholder="Ex.: Zerar as pendências de Matemática"
-          maxLength={200}
-        />
-        <View className="flex-row">
-          <ActionButton
-            label="Adicionar meta"
-            variant="secondary"
-            onPress={() => void handleAddGoal()}
-          />
-        </View>
       </Card>
     </View>
   );

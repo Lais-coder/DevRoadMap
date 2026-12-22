@@ -360,7 +360,6 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
         <Text className="text-lg text-dev-text">Análise</Text>
         <StrategyView
           errors={errors}
-          track={track}
           onOpen={questionModals.actions.onOpen}
         />
       </View>

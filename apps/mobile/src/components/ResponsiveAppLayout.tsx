@@ -54,6 +54,7 @@ type AppPath =
   | '/subjects'
   | '/reviews'
   | '/essays'
+  | '/goals'
   | '/assistant'
   | '/settings';
 type SectionId = 'principal' | 'studies' | 'tracking' | 'preferences';
@@ -76,6 +77,7 @@ const ROUTE_TITLES: Record<AppPath, string> = {
   '/subjects': 'Disciplinas e conteúdos',
   '/reviews': 'Revisões do dia',
   '/essays': 'Redações',
+  '/goals': 'Metas de estudos',
   '/assistant': 'Assistente',
   '/settings': 'Configurações',
 };
@@ -108,7 +110,7 @@ const studyItems: NavigationItem[] = [
 
 const trackingItems: NavigationItem[] = [
   { label: 'Desempenho', icon: Target },
-  { label: 'Metas de estudos', icon: Target },
+  { label: 'Metas de estudos', icon: Target, path: '/goals' },
 ];
 
 const preferenceItems: NavigationItem[] = [
