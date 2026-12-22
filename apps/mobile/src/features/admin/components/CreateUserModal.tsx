@@ -1,4 +1,4 @@
-import { Eye, EyeOff, X } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -15,39 +15,20 @@ import { useTheme } from '../../../theme/ThemeProvider';
 import {
   USER_EMAIL_MAX,
   USER_NAME_MAX,
-  USER_NAME_MIN,
-  USER_PASSWORD_MAX,
-  USER_PASSWORD_MIN,
   type NewUserInput,
 } from '../adminTypes';
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import {
+  normalizeProfile,
+  validatePassword,
+  validateProfile,
+} from '../userValidation';
+import { PasswordField } from './PasswordField';
 
 interface CreateUserModalProps {
   visible: boolean;
   onClose: () => void;
   /** Deve lançar um Error com a mensagem a exibir se a API recusar. */
   onSubmit: (input: NewUserInput) => Promise<void>;
-}
-
-function validate(input: NewUserInput): string | null {
-  const name = input.name.trim();
-  if (name.length < USER_NAME_MIN) {
-    return `Informe o nome com pelo menos ${USER_NAME_MIN} caracteres.`;
-  }
-  if (name.length > USER_NAME_MAX) {
-    return `O nome deve ter no máximo ${USER_NAME_MAX} caracteres.`;
-  }
-  if (!EMAIL_PATTERN.test(input.email.trim())) {
-    return 'Informe um e-mail válido.';
-  }
-  if (input.password.length < USER_PASSWORD_MIN) {
-    return `A senha deve ter pelo menos ${USER_PASSWORD_MIN} caracteres.`;
-  }
-  if (input.password.length > USER_PASSWORD_MAX) {
-    return `A senha deve ter no máximo ${USER_PASSWORD_MAX} caracteres.`;
-  }
-  return null;
 }
 
 export function CreateUserModal({
@@ -59,7 +40,6 @@ export function CreateUserModal({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const emailRef = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -70,7 +50,6 @@ export function CreateUserModal({
     setName('');
     setEmail('');
     setPassword('');
-    setShowPassword(false);
     setError(null);
     setIsSaving(false);
     onClose();
@@ -79,11 +58,10 @@ export function CreateUserModal({
   async function handleSave() {
     if (isSaving) return;
     const input: NewUserInput = {
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
+      ...normalizeProfile({ name, email }),
       password,
     };
-    const validationError = validate(input);
+    const validationError = validateProfile(input) ?? validatePassword(password);
     if (validationError) {
       setError(validationError);
       return;
@@ -192,46 +170,18 @@ export function CreateUserModal({
           </View>
 
           <View className="gap-2">
-            <Text className="text-sm font-semibold text-dev-text">
-              Senha inicial
-            </Text>
-            <View className="min-h-12 flex-row items-center rounded-2xl border border-dev-border bg-dev-background pl-4 pr-1">
-              <TextInput
-                ref={passwordRef}
-                accessibilityLabel="Senha inicial do usuário"
-                value={password}
-                onChangeText={(value) => {
-                  setPassword(value);
-                  setError(null);
-                }}
-                placeholder={`Mínimo de ${USER_PASSWORD_MIN} caracteres`}
-                placeholderTextColor={colors.textSecondary}
-                secureTextEntry={!showPassword}
-                autoCapitalize="none"
-                autoComplete="new-password"
-                autoCorrect={false}
-                textContentType="newPassword"
-                returnKeyType="done"
-                onSubmitEditing={() => void handleSave()}
-                maxLength={USER_PASSWORD_MAX}
-                editable={!isSaving}
-                className="min-h-12 flex-1 text-base text-dev-text"
-              />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  showPassword ? 'Ocultar senha' : 'Mostrar senha'
-                }
-                onPress={() => setShowPassword((value) => !value)}
-                className="h-10 w-10 items-center justify-center rounded-xl active:bg-dev-secondary"
-              >
-                {showPassword ? (
-                  <EyeOff color={colors.textSecondary} size={18} />
-                ) : (
-                  <Eye color={colors.textSecondary} size={18} />
-                )}
-              </Pressable>
-            </View>
+            <PasswordField
+              ref={passwordRef}
+              label="Senha inicial"
+              accessibilityLabel="Senha inicial do usuário"
+              value={password}
+              editable={!isSaving}
+              onChange={(value) => {
+                setPassword(value);
+                setError(null);
+              }}
+              onSubmit={() => void handleSave()}
+            />
             <Text className="text-xs text-dev-textSecondary">
               O usuário não troca a própria senha. Se esquecer, você pode
               redefini-la.

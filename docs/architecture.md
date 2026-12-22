@@ -253,17 +253,18 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Dados de exemplo** (mesma branch, só desenvolvimento): no app, Configurações > Sistema > "Carregar dados de exemplo" (`features/demo/`, sem tocar nos registros do usuário); no banco local, `npm run prisma:seed:demo` recria só a conta `demo@example.com`. Os dois caminhos usam os mesmos ids, então não duplicam.
 - [x] **Mobile: disciplinas, conteúdos e atividades pela API** (branch `feat/mobile-remote-studies`): Providers remotos, importação dos dados do aparelho (`POST /studies-import`), criação em lote (`POST /tasks/batch`) e limites da API iguais aos do formulário. Excluir um conteúdo exclui os subconteúdos.
 - [x] **Caderno de erros, metas e redações na conta** (branch `feat/mobile-remote-notebook`): módulos `errors` e `essays` na API, com as regras do caderno no servidor; Providers remotos no mobile e importação dos dados do aparelho. Todos os dados de estudo ficam isolados por usuário.
+- [x] **Mobile: gestão completa de usuários** (branch `feat/mobile-admin-manage-users`): tocar no usuário abre o `ManageUserModal`, uma janela única com um passo por ação (editar, redefinir senha, desativar/reativar e excluir com aviso).
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
-2. [ ] **Mobile: restante da gestão de usuários** (seção 5.1): editar nome/e-mail, redefinir senha, ativar/desativar e excluir (com `ConfirmActionModal` avisando que todos os dados serão apagados). A API já tem as rotas.
-3. [ ] `settings` na API e no mobile, para o tema acompanhar a conta (hoje fica só no aparelho).
-4. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
-5. [ ] Avaliar `packages/contracts` para compartilhar tipos.
+2. [ ] `settings` na API e no mobile, para o tema acompanhar a conta (hoje fica só no aparelho).
+3. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
+4. [ ] Avaliar `packages/contracts` para compartilhar tipos.
 
 **Pendências conhecidas**
 - `apps/mobile/src/features/subjects/subjectSeedData.ts` está vazio (remover ou implementar).
 - Não há testes automatizados (nem no mobile, nem na API).
+- Redefinir a senha não encerra as sessões já abertas do usuário: o token antigo vale até expirar (`JWT_EXPIRES_IN`). Para bloquear na hora, desative a conta.
 
 ## 8. Assistente (planejado)
 
