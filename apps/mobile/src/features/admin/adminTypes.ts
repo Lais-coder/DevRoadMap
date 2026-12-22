@@ -11,9 +11,12 @@ export interface ManagedUser {
   updatedAt: string;
 }
 
-export interface NewUserInput {
+export interface UserProfileInput {
   name: string;
   email: string;
+}
+
+export interface NewUserInput extends UserProfileInput {
   password: string;
 }
 

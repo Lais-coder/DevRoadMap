@@ -1,23 +1,35 @@
 import {
   CheckCircle2,
+  ChevronRight,
   RefreshCw,
   Route,
   UserPlus,
   Users,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AmbientBackdrop } from '../../components/AmbientBackdrop';
 import { FadeInView } from '../../components/FadeInView';
-import { ApiError } from '../../services/api/apiClient';
 import { useTheme } from '../../theme/ThemeProvider';
-import { useAuth } from '../auth/AuthProvider';
 import { AccountSignOut } from '../auth/components/AccountSignOut';
-import type { ManagedUser, NewUserInput } from './adminTypes';
-import { createUser, listUsers } from './adminUsersApi';
+import { useApi } from '../auth/useApi';
+import type {
+  ManagedUser,
+  NewUserInput,
+  UserProfileInput,
+} from './adminTypes';
+import {
+  createUser,
+  deleteUser,
+  listUsers,
+  resetUserPassword,
+  setUserStatus,
+  updateUser,
+} from './adminUsersApi';
 import { CreateUserModal } from './components/CreateUserModal';
+import { ManageUserModal } from './components/ManageUserModal';
 
 function formatDate(iso: string) {
   const date = new Date(iso);
@@ -30,9 +42,21 @@ function sortByName(users: ManagedUser[]) {
   return [...users].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 }
 
-function UserRow({ user }: { user: ManagedUser }) {
+function UserRow({
+  user,
+  onPress,
+}: {
+  user: ManagedUser;
+  onPress: () => void;
+}) {
+  const { colors } = useTheme();
   return (
-    <View className="flex-row items-center gap-3 rounded-2xl border border-dev-border bg-dev-background px-4 py-3">
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Gerenciar ${user.name}, ${user.isActive ? 'ativo' : 'desativado'}`}
+      onPress={onPress}
+      className="flex-row items-center gap-3 rounded-2xl border border-dev-border bg-dev-background px-4 py-3 active:opacity-80"
+    >
       <View className="h-10 w-10 items-center justify-center rounded-full bg-dev-primary/25">
         <Text className="text-base font-bold text-dev-primaryLight">
           {user.name.trim().charAt(0).toUpperCase()}
@@ -64,45 +88,35 @@ function UserRow({ user }: { user: ManagedUser }) {
           {user.isActive ? 'Ativo' : 'Desativado'}
         </Text>
       </View>
-    </View>
+      <ChevronRight color={colors.textSecondary} size={16} />
+    </Pressable>
   );
 }
 
-/** Área do administrador: lista e cadastro de usuários. */
+/** Área do administrador: lista, cadastro e gestão de usuários. */
 export function AdminHomeScreen() {
   const { colors } = useTheme();
-  const { token, signOut } = useAuth();
+  // Sessão inválida: o useApi já volta para o login com o aviso.
+  const api = useApi();
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isCreateVisible, setIsCreateVisible] = useState(false);
+  const [managedUser, setManagedUser] = useState<ManagedUser | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-
-  /** Sessão expirada ou conta sem permissão: volta para o login com o aviso. */
-  const handleAuthError = useCallback(
-    (error: unknown) => {
-      if (error instanceof ApiError && error.isAuthError) {
-        void signOut(error.message);
-        return true;
-      }
-      return false;
-    },
-    [signOut],
-  );
 
   // Incrementar refaz a busca (botão "Tentar novamente").
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (!token) return;
     let cancelled = false;
 
-    listUsers(token)
+    listUsers(api)
       .then((result) => {
         if (!cancelled) setUsers(sortByName(result));
       })
       .catch((error: unknown) => {
-        if (cancelled || handleAuthError(error)) return;
+        if (cancelled) return;
         setLoadError(
           error instanceof Error
             ? error.message
@@ -116,7 +130,7 @@ export function AdminHomeScreen() {
     return () => {
       cancelled = true;
     };
-  }, [handleAuthError, reloadKey, token]);
+  }, [api, reloadKey]);
 
   function retryLoad() {
     setIsLoading(true);
@@ -124,16 +138,49 @@ export function AdminHomeScreen() {
     setReloadKey((key) => key + 1);
   }
 
+  // Nas ações abaixo, um erro da API é exibido pelo próprio modal.
   async function handleCreate(input: NewUserInput) {
-    if (!token) return;
-    try {
-      const created = await createUser(token, input);
-      setUsers((current) => sortByName([...current, created]));
-      setSuccessMessage(`Usuário ${created.name} cadastrado com sucesso.`);
-    } catch (error) {
-      if (handleAuthError(error)) return;
-      throw error; // O modal mostra a mensagem (ex.: e-mail já cadastrado).
-    }
+    const created = await createUser(api, input);
+    setUsers((current) => sortByName([...current, created]));
+    setSuccessMessage(`Usuário ${created.name} cadastrado com sucesso.`);
+  }
+
+  function finishManaging(message: string) {
+    setManagedUser(null);
+    setSuccessMessage(message);
+  }
+
+  function replaceUser(updated: ManagedUser) {
+    setUsers((current) =>
+      sortByName(
+        current.map((user) => (user.id === updated.id ? updated : user)),
+      ),
+    );
+  }
+
+  async function handleEdit(id: string, input: UserProfileInput) {
+    const updated = await updateUser(api, id, input);
+    replaceUser(updated);
+    finishManaging(`Dados de ${updated.name} atualizados.`);
+  }
+
+  async function handleResetPassword(user: ManagedUser, password: string) {
+    await resetUserPassword(api, user.id, password);
+    finishManaging(`Senha de ${user.name} redefinida.`);
+  }
+
+  async function handleSetStatus(id: string, isActive: boolean) {
+    const updated = await setUserStatus(api, id, isActive);
+    replaceUser(updated);
+    finishManaging(
+      `Conta de ${updated.name} ${isActive ? 'reativada' : 'desativada'}.`,
+    );
+  }
+
+  async function handleDelete(user: ManagedUser) {
+    await deleteUser(api, user.id);
+    setUsers((current) => current.filter((item) => item.id !== user.id));
+    finishManaging(`Usuário ${user.name} excluído.`);
   }
 
   return (
@@ -233,7 +280,14 @@ export function AdminHomeScreen() {
                 ) : (
                   <View className="gap-2">
                     {users.map((user) => (
-                      <UserRow key={user.id} user={user} />
+                      <UserRow
+                        key={user.id}
+                        user={user}
+                        onPress={() => {
+                          setSuccessMessage(null);
+                          setManagedUser(user);
+                        }}
+                      />
                     ))}
                   </View>
                 )}
@@ -252,6 +306,19 @@ export function AdminHomeScreen() {
         onClose={() => setIsCreateVisible(false)}
         onSubmit={handleCreate}
       />
+      {managedUser ? (
+        <ManageUserModal
+          key={managedUser.id}
+          user={managedUser}
+          onClose={() => setManagedUser(null)}
+          onEdit={(input) => handleEdit(managedUser.id, input)}
+          onResetPassword={(password) =>
+            handleResetPassword(managedUser, password)
+          }
+          onSetStatus={(isActive) => handleSetStatus(managedUser.id, isActive)}
+          onDelete={() => handleDelete(managedUser)}
+        />
+      ) : null}
     </View>
   );
 }
