@@ -285,6 +285,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Modo estudo** (branch `feat/study-mode`): aba com cronômetro grande em cada foco, em números ou em círculo animado (uma volta por minuto), totais de hoje, da semana e geral e últimas sessões (regras na seção 4).
 - [x] **Aviso de cronômetro aberto e tela cheia** (branch `feat/study-timer-indicator`).
 - [x] **Aparência na conta** (branch `feat/account-settings`): `GET/PUT /api/settings` e `AccountSettingsSync`, que envia cada troca e busca a da conta ao abrir ou voltar para o app (regras na seção 4).
+- [x] **Visualizar atividade no foco** (branch `fix/track-task-view`): tocar no card abre o `StudyTaskDetailModal`, como na Agenda; editar fica no lápis ou dentro da janela.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
