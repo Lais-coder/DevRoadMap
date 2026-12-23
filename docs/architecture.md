@@ -289,6 +289,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Aparência na conta** (branch `feat/account-settings`): `GET/PUT /api/settings` e `AccountSettingsSync`, que envia cada troca e busca a da conta ao abrir ou voltar para o app (regras na seção 4).
 - [x] **Visualizar atividade no foco** (branch `fix/track-task-view`): tocar no card abre o `StudyTaskDetailModal`, como na Agenda; editar fica no lápis ou dentro da janela.
 - [x] **Links de cada foco** (branch `feat/track-links`): aba para guardar links de livros, provas e outros materiais, com busca. Só `http(s)`, com a mesma validação do link das atividades; sem nome, vale o site do link.
+- [x] **Atraso na busca** (branch `feat/search-delay`): as listas filtram 300 ms depois da última letra. Campo de busca novo usa `components/useSearchText`; filtros de toque continuam na hora.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.

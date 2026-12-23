@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { Text } from '../../../components/AppText';
+import { useSearchText } from '../../../components/useSearchText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import {
   ActionButton,
@@ -31,6 +32,7 @@ export function LinksView({ track }: { track: StudyTrack }) {
   const { colors } = useTheme();
   const { links, isLoading, loadError, reload, deleteLink } = useSavedLinks();
   const [search, setSearch] = useState('');
+  const searchText = useSearchText(search);
   const [form, setForm] = useState<{ link?: SavedLink } | null>(null);
   const [toDelete, setToDelete] = useState<SavedLink | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -56,7 +58,7 @@ export function LinksView({ track }: { track: StudyTrack }) {
   }
 
   const ownLinks = links.filter((item) => item.track === track);
-  const query = toSearchText(search.trim());
+  const query = toSearchText(searchText.trim());
   const visibleLinks = ownLinks.filter((item) =>
     toSearchText(`${item.title} ${item.url} ${item.note ?? ''}`).includes(
       query,

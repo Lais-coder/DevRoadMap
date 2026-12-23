@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 
 import { Text, TextInput } from '../../../components/AppText';
+import { useSearchText } from '../../../components/useSearchText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
 import type { Topic } from '../subjectTypes';
@@ -93,7 +94,7 @@ export function SubjectKanbanBoard({
     [topics],
   );
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = useSearchText(query).trim().toLowerCase();
   const filteredTasks = useMemo(() => {
     return tasks.filter((task) => {
       if (selectedTopicId && task.topicId !== selectedTopicId) return false;

@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import { Text, TextInput } from '../../../components/AppText';
+import { useSearchText } from '../../../components/useSearchText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
@@ -73,7 +74,7 @@ export function ActivityListView({
     [subjects],
   );
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = useSearchText(query).trim().toLowerCase();
   const filteredTasks = useMemo(() => {
     return [...tasks]
       .filter((task) => {
