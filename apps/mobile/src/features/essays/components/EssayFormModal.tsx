@@ -224,11 +224,13 @@ export function EssayFormModal({
                 </View>
               </View>
 
-              <TrackSelect
-                value={track}
-                onChange={setTrack}
-                hint="A redação aparece na página escolhida."
-              />
+              {initialTrack ? null : (
+                <TrackSelect
+                  value={track}
+                  onChange={setTrack}
+                  hint="A redação aparece na página escolhida."
+                />
+              )}
 
               {essay ? (
                 <View className="gap-2">

@@ -15,7 +15,7 @@ import type {
 } from '../../tasks/taskTypes';
 import { getDateKey } from '../../tasks/taskTypes';
 import { TrackSelect } from '../../tracks/components/TrackChips';
-import type { StudyTrack } from '../../tracks/trackTypes';
+import { STUDY_TRACK_MAP, type StudyTrack } from '../../tracks/trackTypes';
 import { WheelPicker } from './WheelPicker';
 
 const START_HOURS = Array.from({ length: 24 }, (_, index) => index);
@@ -42,6 +42,7 @@ interface TaskFormModalProps {
   initialTopicId?: string;
   initialStudyLink?: string;
   initialStatus?: StudyTaskStatus;
+  /** Foco já definido pela tela: o formulário não pergunta. */
   initialTrack?: StudyTrack;
   onClose: () => void;
   onSave: (tasks: NewStudyTask[]) => Promise<void>;
@@ -99,7 +100,7 @@ export function TaskFormModal({
   onSave,
 }: TaskFormModalProps) {
   const { colors } = useTheme();
-  const { subjects, topics } = useSubjects();
+  const { subjects } = useSubjects();
   const [title, setTitle] = useState(task?.title ?? initialTitle ?? '');
   const [description, setDescription] = useState(task?.description ?? '');
   const [studyLink, setStudyLink] = useState(
@@ -108,13 +109,12 @@ export function TaskFormModal({
   const [subjectId, setSubjectId] = useState<string | undefined>(
     task?.subjectId ?? initialSubjectId,
   );
+  // Sem seletor na tela: só mantém o conteúdo que a atividade já tinha ou de
+  // onde ela foi criada (página de disciplinas).
   const [topicId, setTopicId] = useState<string | undefined>(
     task?.topicId ?? initialTopicId,
   );
   const [track, setTrack] = useState(task ? task.track : initialTrack);
-  const subjectTopics = subjectId
-    ? topics.filter((topic) => topic.subjectId === subjectId)
-    : [];
   const [selectedWeekdays, setSelectedWeekdays] = useState<number[]>(() => [
     (selectedDate.getDay() + 6) % 7,
   ]);
@@ -339,6 +339,9 @@ export function TaskFormModal({
                   </Text>
                   <Text className="text-sm text-dev-textSecondary">
                     {formatSelectedDate(selectedDate)}
+                    {initialTrack
+                      ? ` · ${STUDY_TRACK_MAP[initialTrack].label}`
+                      : ''}
                   </Text>
                 </View>
                 <Pressable
@@ -368,7 +371,9 @@ export function TaskFormModal({
                 />
               </View>
 
-              <TrackSelect value={track} onChange={setTrack} />
+              {initialTrack ? null : (
+                <TrackSelect value={track} onChange={setTrack} />
+              )}
 
               {subjects.length > 0 && (
                 <View className="gap-2">
@@ -439,67 +444,6 @@ export function TaskFormModal({
                       );
                     })}
                   </ScrollView>
-
-                  {subjectTopics.length > 0 && (
-                    <View className="mt-1 gap-2">
-                      <Text className="text-xs text-dev-textSecondary">
-                        Conteúdo (opcional)
-                      </Text>
-                      <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        contentContainerClassName="gap-2"
-                      >
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityState={{ selected: !topicId }}
-                          onPress={() => setTopicId(undefined)}
-                          className={`min-h-9 items-center justify-center rounded-xl border px-3 ${
-                            !topicId
-                              ? 'border-dev-primary bg-dev-secondary'
-                              : 'border-dev-border bg-dev-background'
-                          }`}
-                        >
-                          <Text
-                            className={`text-xs ${
-                              !topicId
-                                ? 'text-dev-primaryLight'
-                                : 'text-dev-textSecondary'
-                            }`}
-                          >
-                            Geral
-                          </Text>
-                        </Pressable>
-                        {subjectTopics.map((topic) => {
-                          const isSelected = topicId === topic.id;
-                          return (
-                            <Pressable
-                              key={topic.id}
-                              accessibilityRole="button"
-                              accessibilityState={{ selected: isSelected }}
-                              onPress={() => setTopicId(topic.id)}
-                              className={`min-h-9 items-center justify-center rounded-xl border px-3 ${
-                                isSelected
-                                  ? 'border-dev-primary bg-dev-secondary'
-                                  : 'border-dev-border bg-dev-background'
-                              }`}
-                            >
-                              <Text
-                                numberOfLines={1}
-                                className={`max-w-[180px] text-xs ${
-                                  isSelected
-                                    ? 'text-dev-text'
-                                    : 'text-dev-textSecondary'
-                                }`}
-                              >
-                                {topic.title}
-                              </Text>
-                            </Pressable>
-                          );
-                        })}
-                      </ScrollView>
-                    </View>
-                  )}
                 </View>
               )}
 

@@ -122,7 +122,8 @@ export function useTaskActions({
           visible
           selectedDate={selectedDate}
           task={editingTask}
-          initialTrack={track}
+          // Ao editar pela Agenda, o foco continua podendo ser trocado.
+          initialTrack={editingTask ? undefined : track}
           onClose={() => setFormVisible(false)}
           onSave={handleSave}
         />

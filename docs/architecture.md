@@ -113,7 +113,7 @@ Cada foco (`StudyTrack`: `uece`, `concurso`, `enem`, `ingles`) tem uma página c
 ### Caderno de erros e revisões (regras)
 As revisões são **das questões do caderno**, não de atividades. **Quem aplica as regras é a API** (`apps/api/src/errors/error-schedule.ts`): o app envia a correção ou o resultado da revisão com o dia do aparelho (`today`, aceito com até 1 dia de diferença) e recebe a questão atualizada. O mobile mantém as mesmas funções em `errors/errorSchedule.ts` (agenda e dados de exemplo) — **mude os dois lados juntos** — e os indicadores em `errors/errorInsights.ts`.
 
-1. **Registro:** erro, acerto no chute, insegurança ou dificuldade. A questão recebe um número e fica `pending`. O diagnóstico pode ficar para a correção.
+1. **Registro:** erro, acerto no chute, insegurança ou dificuldade. A questão recebe um número e fica `pending`. O formulário é curto de propósito: o foco vem da página aberta (sem seletor), prova e link ficam em "Mais detalhes", e motivo e conteúdo são perguntados só na correção.
 2. **Correção:** só é concluída com motivo, conteúdo, análise, resolução, aprendizado e estratégia preenchidos. Ao concluir, a questão vai para `studying` e nasce um ciclo de revisões em 1, 7, 15 e 30 dias.
 3. **Revisões:** só podem ser registradas a partir da data programada. Um atraso empurra as seguintes, para manter o intervalo.
    - Dia 1: recordou, vai para `in_review`; não recordou, repete no dia seguinte (não conta como novo erro).
@@ -261,6 +261,8 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Nova fonte e Agenda refeita** (branch `feat/mobile-agenda-layout`): Plus Jakarta Sans em todo o app; "Cronograma de estudos" virou "Agenda", com filtro por foco, faixa da semana, cartão "A seguir" e mês com a contagem de atividades. O `AgendaPanel` (semana + lista do dia) e o `useTaskActions` (criar, ver, editar, concluir e excluir) são compartilhados com a Visão geral.
 - [x] **Metas centralizadas** (mesma branch): tela "Metas de estudos" no menu Acompanhamento; as metas saíram das páginas de cada foco.
 - [x] **Metas do mês em cada foco** (branch `feat/mobile-track-goals`): cartão no início do Resumo do foco, com atalho para a tela de metas já filtrada.
+- [x] **Registro de questão mais curto** (branch `feat/mobile-question-form`): sem seletor de foco nem motivo do erro; só as disciplinas do foco aparecem.
+- [x] **Atividades sem seletor de conteúdo** (mesma branch): o formulário só pergunta a disciplina. Atividades e redações criadas na página de um foco (ou na Agenda filtrada) também não perguntam o foco. O `topicId` continua no modelo e vem preenchido ao criar a atividade a partir de um conteúdo em Disciplinas.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.

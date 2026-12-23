@@ -1,18 +1,21 @@
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
+import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import { isValidStudyLink } from '../../tasks/studyLink';
 import { TrackSelect } from '../../tracks/components/TrackChips';
-import { hasAnyTrack, type StudyTrack } from '../../tracks/trackTypes';
 import {
-  ERROR_CATEGORIES,
+  hasAnyTrack,
+  STUDY_TRACK_MAP,
+  type StudyTrack,
+} from '../../tracks/trackTypes';
+import {
   ERROR_KINDS,
-  ERROR_KIND_MAP,
-  type ErrorCategory,
   type ErrorKind,
   type ErrorQuestion,
   type NewErrorQuestion,
@@ -34,13 +37,17 @@ interface ErrorFormModalProps {
   onSave: (data: NewErrorQuestion) => Promise<void>;
 }
 
-/** Etapa 1: registro da questão. O diagnóstico pode ficar para a correção. */
+/**
+ * Etapa 1: registro rápido. O foco vem da página em que a pessoa está, e o
+ * motivo do erro e o conteúdo são perguntados na correção.
+ */
 export function ErrorFormModal({
   errorItem,
   initialTrack,
   onClose,
   onSave,
 }: ErrorFormModalProps) {
+  const { colors } = useTheme();
   const { subjects, topics } = useSubjects();
   const [title, setTitle] = useState(errorItem?.title ?? '');
   const [kind, setKind] = useState<ErrorKind>(errorItem?.kind ?? 'wrong');
@@ -53,21 +60,35 @@ export function ErrorFormModal({
   const [contentLabel, setContentLabel] = useState(
     errorItem?.contentLabel ?? '',
   );
-  const [category, setCategory] = useState<ErrorCategory | undefined>(
-    errorItem?.category,
-  );
   const [studyLink, setStudyLink] = useState(errorItem?.studyLink ?? '');
+  const [showDetails, setShowDetails] = useState(
+    Boolean(errorItem?.source || errorItem?.studyLink),
+  );
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
+  // Só as disciplinas do foco. Se nenhuma foi ligada a ele, mostra todas.
+  const trackSubjects = subjects.filter(
+    (subject) => track && subject.tracks.includes(track),
+  );
+  const availableSubjects =
+    trackSubjects.length > 0
+      ? subjects.filter(
+          (subject) =>
+            trackSubjects.includes(subject) || subject.id === subjectId,
+        )
+      : subjects;
   const availableTopics = topics.filter(
     (topic) => topic.subjectId === subjectId,
   );
-  // Depois de corrigida, a questão precisa manter diagnóstico e conteúdo.
+  // Depois de corrigida, a questão precisa manter o conteúdo.
   const isCorrected = Boolean(errorItem?.correctedAt);
   // Uma questão antiga pode seguir os focos da disciplina; as novas, não.
   const isTrackRequired =
     !errorItem || !hasAnyTrack({ subjectId }, subjects);
+  // Só pergunta o foco se não houver de onde tirar.
+  const showTrackSelect =
+    isTrackRequired && !(errorItem ? errorItem.track : initialTrack);
 
   function selectSubject(nextId: string | undefined) {
     setSubjectId(nextId);
@@ -85,6 +106,7 @@ export function ErrorFormModal({
       return;
     }
     if (link && !isValidStudyLink(link)) {
+      setShowDetails(true);
       setFormError('Informe um link válido começando com http:// ou https://.');
       return;
     }
@@ -104,7 +126,7 @@ export function ErrorFormModal({
         subjectId,
         topicId,
         contentLabel,
-        category,
+        category: errorItem?.category,
         studyLink: link,
       });
       onClose();
@@ -120,7 +142,7 @@ export function ErrorFormModal({
 
   return (
     <AnimatedModal visible onRequestClose={onClose} keyboardAvoiding>
-      <SafeAreaView className="w-full max-w-[680px]">
+      <SafeAreaView className="w-full max-w-[560px]">
         <ModalPanel className="overflow-hidden rounded-[26px] border border-dev-border bg-dev-surface">
           <ModalHeader
             title={
@@ -128,7 +150,9 @@ export function ErrorFormModal({
                 ? `Editar questão nº ${errorItem.number}`
                 : 'Registrar questão'
             }
-            subtitle="Inclua também acertos no chute e questões que geraram insegurança."
+            subtitle={
+              track ? `Caderno de ${STUDY_TRACK_MAP[track].label}` : 'Caderno de erros'
+            }
             onClose={onClose}
           />
           <ScrollView
@@ -136,13 +160,13 @@ export function ErrorFormModal({
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            <View className="gap-4 pb-6">
+            <View className="gap-5 pb-6">
               <FormError message={formError} />
               <TextField
-                label="Questão ou resumo *"
+                label="Qual foi a questão? *"
                 value={title}
                 onChangeText={setTitle}
-                placeholder="Ex.: Vértice da parábola em problema de lucro máximo"
+                placeholder="Ex.: Vértice da parábola"
                 maxLength={200}
               />
 
@@ -159,46 +183,32 @@ export function ErrorFormModal({
                     />
                   ))}
                 </View>
-                <Text className="text-xs text-dev-textSecondary">
-                  {ERROR_KIND_MAP[kind].description}
-                </Text>
               </View>
 
-              <TextField
-                label="Prova ou lista (opcional)"
-                value={source}
-                onChangeText={setSource}
-                placeholder="Ex.: ENEM 2024 · Caderno Azul · Q. 142 ou UECE 2025.1"
-                maxLength={100}
-              />
+              {showTrackSelect ? (
+                <TrackSelect
+                  value={track}
+                  onChange={setTrack}
+                  required
+                  hint="A questão aparece só no caderno deste foco."
+                />
+              ) : null}
 
-              <TrackSelect
-                value={track}
-                onChange={setTrack}
-                required={isTrackRequired}
-                hint={
-                  track || isTrackRequired
-                    ? 'A questão aparece só no caderno deste foco.'
-                    : 'Sem escolha, aparece em todos os focos da disciplina.'
-                }
-              />
-
-              {subjects.length > 0 ? (
+              {availableSubjects.length > 0 ? (
                 <View className="gap-2">
-                  <FieldLabel>Disciplina</FieldLabel>
+                  <FieldLabel>Disciplina (opcional)</FieldLabel>
                   <View className="flex-row flex-wrap gap-2">
-                    <Chip
-                      label="Geral"
-                      active={!subjectId}
-                      onPress={() => selectSubject(undefined)}
-                    />
-                    {subjects.map((subject) => (
+                    {availableSubjects.map((subject) => (
                       <Chip
                         key={subject.id}
                         label={subject.name}
                         color={subject.color}
                         active={subjectId === subject.id}
-                        onPress={() => selectSubject(subject.id)}
+                        onPress={() =>
+                          selectSubject(
+                            subjectId === subject.id ? undefined : subject.id,
+                          )
+                        }
                       />
                     ))}
                   </View>
@@ -207,32 +217,27 @@ export function ErrorFormModal({
 
               {availableTopics.length > 0 ? (
                 <View className="gap-2">
-                  <FieldLabel>Conteúdo da disciplina</FieldLabel>
+                  <FieldLabel>Conteúdo (opcional)</FieldLabel>
                   <View className="flex-row flex-wrap gap-2">
-                    <Chip
-                      label="Outro"
-                      active={!topicId}
-                      onPress={() => setTopicId(undefined)}
-                    />
                     {availableTopics.map((topic) => (
                       <Chip
                         key={topic.id}
                         label={topic.title}
                         active={topicId === topic.id}
-                        onPress={() => setTopicId(topic.id)}
+                        onPress={() =>
+                          setTopicId(
+                            topicId === topic.id ? undefined : topic.id,
+                          )
+                        }
                       />
                     ))}
                   </View>
                 </View>
               ) : null}
 
-              {!topicId ? (
+              {isCorrected && !topicId ? (
                 <TextField
-                  label={
-                    isCorrected
-                      ? 'Conteúdo cobrado *'
-                      : 'Conteúdo cobrado (se já souber)'
-                  }
+                  label="Conteúdo cobrado *"
                   value={contentLabel}
                   onChangeText={setContentLabel}
                   placeholder="Ex.: Função quadrática"
@@ -240,37 +245,42 @@ export function ErrorFormModal({
                 />
               ) : null}
 
-              <View className="gap-2">
-                <FieldLabel>Motivo do erro</FieldLabel>
-                <View className="flex-row flex-wrap gap-2">
-                  {!isCorrected ? (
-                    <Chip
-                      label="Diagnosticar depois"
-                      active={!category}
-                      onPress={() => setCategory(undefined)}
-                    />
-                  ) : null}
-                  {ERROR_CATEGORIES.map((item) => (
-                    <Chip
-                      key={item.id}
-                      label={item.label}
-                      color={item.color}
-                      active={category === item.id}
-                      onPress={() => setCategory(item.id)}
-                    />
-                  ))}
-                </View>
-              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showDetails }}
+                onPress={() => setShowDetails((value) => !value)}
+                className="min-h-10 flex-row items-center gap-2 self-start active:opacity-80"
+              >
+                {showDetails ? (
+                  <ChevronUp color={colors.primaryLight} size={16} />
+                ) : (
+                  <ChevronDown color={colors.primaryLight} size={16} />
+                )}
+                <Text className="text-sm text-dev-primaryLight">
+                  {showDetails ? 'Menos detalhes' : 'Mais detalhes'}
+                </Text>
+              </Pressable>
 
-              <TextField
-                label="Link da questão (opcional)"
-                value={studyLink}
-                onChangeText={setStudyLink}
-                placeholder="https://..."
-                autoCapitalize="none"
-                keyboardType="url"
-                maxLength={400}
-              />
+              {showDetails ? (
+                <>
+                  <TextField
+                    label="Prova ou lista"
+                    value={source}
+                    onChangeText={setSource}
+                    placeholder="Ex.: ENEM 2024 · Q. 142"
+                    maxLength={100}
+                  />
+                  <TextField
+                    label="Link da questão"
+                    value={studyLink}
+                    onChangeText={setStudyLink}
+                    placeholder="https://..."
+                    autoCapitalize="none"
+                    keyboardType="url"
+                    maxLength={400}
+                  />
+                </>
+              ) : null}
             </View>
           </ScrollView>
           <View className="flex-row justify-end gap-3 border-t border-dev-border px-5 py-3.5">
