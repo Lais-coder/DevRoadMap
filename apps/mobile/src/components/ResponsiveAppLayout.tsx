@@ -43,6 +43,11 @@ import { useTheme } from '../theme/ThemeProvider';
 import { AmbientBackdrop } from './AmbientBackdrop';
 import { AnimatedModal } from './AnimatedModal';
 import { FadeInView } from './FadeInView';
+import {
+  useSidebarState,
+  type SectionId,
+  type SidebarControls,
+} from './useSidebarState';
 
 type AppPath =
   | '/'
@@ -59,7 +64,6 @@ type AppPath =
   | '/goals'
   | '/assistant'
   | '/settings';
-type SectionId = 'principal' | 'studies' | 'tracking' | 'preferences';
 
 interface NavigationItem {
   label: string;
@@ -292,29 +296,20 @@ function SidebarSection({
 
 function NavigationSections({
   pathname,
+  sidebar,
   collapsed = false,
   defaultExpandedAll = false,
   onNavigate,
 }: {
   pathname: string;
+  sidebar: SidebarControls;
   collapsed?: boolean;
   defaultExpandedAll?: boolean;
   onNavigate?: () => void;
 }) {
-  const [expandedSections, setExpandedSections] = useState<
-    Record<SectionId, boolean>
-  >(() => ({
-    principal: true,
-    studies:
-      defaultExpandedAll ||
-      studyItems.some((item) => item.path === pathname),
-    tracking: false,
-    preferences: defaultExpandedAll || pathname === '/settings',
-  }));
-
-  function toggleSection(id: SectionId) {
-    setExpandedSections((current) => ({ ...current, [id]: !current[id] }));
-  }
+  const isExpanded = (id: SectionId) =>
+    sidebar.sections[id] ??
+    (id === 'principal' || (defaultExpandedAll && id !== 'tracking'));
 
   return (
     <View className="gap-2">
@@ -326,9 +321,9 @@ function NavigationSections({
           icon={section.icon}
           items={section.items}
           pathname={pathname}
-          expanded={expandedSections[section.id]}
+          expanded={isExpanded(section.id)}
           collapsed={collapsed}
-          onToggle={toggleSection}
+          onToggle={(id) => sidebar.setSectionExpanded(id, !isExpanded(id))}
           onNavigate={onNavigate}
         />
       ))}
@@ -338,13 +333,12 @@ function NavigationSections({
 
 function TabletSidebar({
   pathname,
-  collapsed,
-  onToggle,
+  sidebar,
 }: {
   pathname: string;
-  collapsed: boolean;
-  onToggle: () => void;
+  sidebar: SidebarControls;
 }) {
+  const { isCollapsed: collapsed, toggleCollapsed: onToggle } = sidebar;
   const { colors, effectiveMode, settings, toggleLightDark } = useTheme();
   const blurClass =
     Platform.OS === 'web' && settings.backdropBlur !== 'off'
@@ -416,8 +410,8 @@ function TabletSidebar({
       >
         <OpenTimerIndicator variant={collapsed ? 'icon' : 'row'} />
         <NavigationSections
-          key={pathname}
           pathname={pathname}
+          sidebar={sidebar}
           collapsed={collapsed}
         />
       </ScrollView>
@@ -561,10 +555,12 @@ function MobileHeader({
 function MobileNavigationMenu({
   visible,
   pathname,
+  sidebar,
   onClose,
 }: {
   visible: boolean;
   pathname: string;
+  sidebar: SidebarControls;
   onClose: () => void;
 }) {
   const { colors, effectiveMode, toggleLightDark } = useTheme();
@@ -609,8 +605,8 @@ function MobileNavigationMenu({
         >
           <OpenTimerIndicator variant="row" onNavigate={onClose} />
           <NavigationSections
-            key={pathname}
             pathname={pathname}
+            sidebar={sidebar}
             defaultExpandedAll
             onNavigate={onClose}
           />
@@ -651,20 +647,16 @@ export function ResponsiveAppLayout() {
   const pathname = usePathname();
   const isTablet = width >= 768;
   const [isMobileMenuVisible, setIsMobileMenuVisible] = useState(false);
-  const [isTabletSidebarCollapsed, setIsTabletSidebarCollapsed] =
-    useState(false);
+  const sidebar = useSidebarState(
+    sections.find(({ items }) => items.some((item) => item.path === pathname))
+      ?.id,
+  );
 
   return (
     <View className="relative flex-1 flex-row bg-dev-background">
       <AmbientBackdrop />
       {isTablet && (
-        <TabletSidebar
-          pathname={pathname}
-          collapsed={isTabletSidebarCollapsed}
-          onToggle={() =>
-            setIsTabletSidebarCollapsed((collapsed) => !collapsed)
-          }
-        />
+        <TabletSidebar pathname={pathname} sidebar={sidebar} />
       )}
       <View className="min-w-0 flex-1">
         {!isTablet && (
@@ -681,6 +673,7 @@ export function ResponsiveAppLayout() {
         <MobileNavigationMenu
           visible={isMobileMenuVisible}
           pathname={pathname}
+          sidebar={sidebar}
           onClose={() => setIsMobileMenuVisible(false)}
         />
       )}
