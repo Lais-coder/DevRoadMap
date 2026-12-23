@@ -265,6 +265,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Atividades sem seletor de conteúdo** (mesma branch): o formulário só pergunta a disciplina. Atividades e redações criadas na página de um foco (ou na Agenda filtrada) também não perguntam o foco. O `topicId` continua no modelo e vem preenchido ao criar a atividade a partir de um conteúdo em Disciplinas.
 - [x] **Formulário de atividade mais curto** (branch `feat/mobile-task-form`): descrição e link em "Mais detalhes" (`components/DetailsToggle`), só as disciplinas do foco (`getSubjectOptions`), disciplina, horário e duração em selects ancorados no campo (`components/SelectField`; horário e duração com números de rolar, `WheelPicker`) e resumo dos dias só com mais de um marcado.
 - [x] **Botões escondidos nas janelas** (branch `fix/mobile-modal-buttons`): a altura máxima em `%` valia para o conteúdo, não para a tela, e cortava o fim. Use sempre o `ModalPanel` (`errors/components/ErrorUi`), com os botões fora da rolagem, e `colors.placeholder` nos campos.
+- [x] **Temas rosa e lilás** (branch `feat/mobile-pink-lilac-themes`): cada um em versão clara e escura, em `theme/themeCatalog.ts`. Tema novo precisa de contraste mínimo de 4,5:1 nos textos.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
