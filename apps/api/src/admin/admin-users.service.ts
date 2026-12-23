@@ -120,13 +120,14 @@ export class AdminUsersService {
     }
   }
 
+  /** Troca a senha e encerra as sessões abertas com a antiga. */
   async resetPassword(id: string, password: string) {
     await this.assertManagedUser(id);
     const passwordHash = await hashPassword(password);
 
     const { email } = await this.prisma.user.update({
       where: { id },
-      data: { passwordHash },
+      data: { passwordHash, tokenVersion: { increment: 1 } },
       select: { email: true },
     });
     await this.loginAttempts.clear(email);

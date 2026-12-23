@@ -209,8 +209,8 @@ export function ManageUserModal({
           />
           <Text className="text-xs text-dev-textSecondary">
             Anote e envie a nova senha para a pessoa: ela não aparece de novo.
-            A senha antiga deixa de valer para novos logins, mas quem já está
-            conectado continua. Para bloquear na hora, desative a conta.
+            A senha antiga deixa de valer, e a pessoa sai do app em todos os
+            aparelhos.
           </Text>
         </>
       ),

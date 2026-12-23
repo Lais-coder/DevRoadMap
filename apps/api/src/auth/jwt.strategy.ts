@@ -14,6 +14,8 @@ import type { AuthenticatedUser } from './current-user.decorator';
 interface JwtPayload {
   sub: string;
   email: string;
+  /** Ausente nos tokens criados antes de existir a versão, que valem como 0. */
+  ver?: number;
 }
 
 @Injectable()
@@ -38,7 +40,14 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     // usuário tenha efeito imediato, mesmo com um token ainda válido.
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, email: true, name: true, role: true, isActive: true },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        isActive: true,
+        tokenVersion: true,
+      },
     });
 
     if (!user) {
@@ -47,6 +56,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     if (!user.isActive) {
       throw new ForbiddenException(ACCOUNT_DISABLED_MESSAGE);
+    }
+
+    if ((payload.ver ?? 0) !== user.tokenVersion) {
+      throw new UnauthorizedException(
+        'Sua senha foi redefinida. Entre com a nova senha.',
+      );
     }
 
     return { id: user.id, email: user.email, name: user.name, role: user.role };
