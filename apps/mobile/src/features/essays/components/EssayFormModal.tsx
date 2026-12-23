@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text, TextInput } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
+import { ModalPanel } from '../../errors/components/ErrorUi';
 import { TrackSelect } from '../../tracks/components/TrackChips';
 import type { StudyTrack } from '../../tracks/trackTypes';
 import {
@@ -134,8 +135,9 @@ export function EssayFormModal({
     >
       <SafeAreaView
         edges={['top', 'bottom']}
-        className="max-h-[88%] w-full max-w-[560px] rounded-[28px] border border-dev-border bg-dev-surface"
+        className="w-full max-w-[560px]"
       >
+        <ModalPanel className="overflow-hidden rounded-[28px] border border-dev-border bg-dev-surface">
             <ScrollView
               className="shrink"
               keyboardShouldPersistTaps="handled"
@@ -170,7 +172,7 @@ export function EssayFormModal({
                   value={theme}
                   onChangeText={setTheme}
                   placeholder="Ex.: Desafios para a inclusão digital na educação brasileira"
-                  placeholderTextColor={colors.textSecondary}
+                  placeholderTextColor={colors.placeholder}
                   maxLength={200}
                   multiline
                   textAlignVertical="top"
@@ -242,7 +244,7 @@ export function EssayFormModal({
                     value={scoreText}
                     onChangeText={setScoreText}
                     placeholder="Ex.: 920"
-                    placeholderTextColor={colors.textSecondary}
+                    placeholderTextColor={colors.placeholder}
                     keyboardType="numeric"
                     maxLength={4}
                     className="min-h-12 rounded-2xl border border-dev-border bg-dev-background px-4 text-base text-dev-text"
@@ -259,14 +261,15 @@ export function EssayFormModal({
                   value={feedback}
                   onChangeText={setFeedback}
                   placeholder="Anotações sobre competências, repertório ou pontos a melhorar"
-                  placeholderTextColor={colors.textSecondary}
+                  placeholderTextColor={colors.placeholder}
                   maxLength={1000}
                   multiline
                   textAlignVertical="top"
                   className="min-h-24 rounded-2xl border border-dev-border bg-dev-background px-4 py-3 text-base text-dev-text"
                 />
               </View>
-
+            </ScrollView>
+            <View className="gap-3 border-t border-dev-border px-5 py-4">
               {error ? (
                 <Text accessibilityRole="alert" className="text-sm text-dev-danger">
                   {error}
@@ -293,8 +296,9 @@ export function EssayFormModal({
                   </Text>
                 </Pressable>
               </View>
-            </ScrollView>
-          </SafeAreaView>
+            </View>
+        </ModalPanel>
+      </SafeAreaView>
     </AnimatedModal>
   );
 }

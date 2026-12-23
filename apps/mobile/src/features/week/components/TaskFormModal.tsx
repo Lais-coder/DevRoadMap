@@ -90,8 +90,6 @@ export function TaskFormModal({
   onSave,
 }: TaskFormModalProps) {
   const { colors } = useTheme();
-  // Mais claro que o texto secundário, para não parecer um campo preenchido.
-  const placeholderColor = `${colors.textSecondary}80`;
   const { subjects } = useSubjects();
   const [title, setTitle] = useState(task?.title ?? initialTitle ?? '');
   const [description, setDescription] = useState(task?.description ?? '');
@@ -284,7 +282,7 @@ export function TaskFormModal({
                   value={title}
                   onChangeText={setTitle}
                   placeholder="Ex.: Fundamentos de TypeScript"
-                  placeholderTextColor={placeholderColor}
+                  placeholderTextColor={colors.placeholder}
                   maxLength={80}
                   returnKeyType="next"
                   className="min-h-12 rounded-2xl border border-dev-border bg-dev-background px-4 text-base text-dev-text"
@@ -390,7 +388,7 @@ export function TaskFormModal({
                       value={description}
                       onChangeText={setDescription}
                       placeholder="Anote detalhes importantes"
-                      placeholderTextColor={placeholderColor}
+                      placeholderTextColor={colors.placeholder}
                       maxLength={500}
                       multiline
                       textAlignVertical="top"
@@ -407,7 +405,7 @@ export function TaskFormModal({
                       value={studyLink}
                       onChangeText={setStudyLink}
                       placeholder="https://..."
-                      placeholderTextColor={placeholderColor}
+                      placeholderTextColor={colors.placeholder}
                       autoCapitalize="none"
                       autoCorrect={false}
                       keyboardType="url"

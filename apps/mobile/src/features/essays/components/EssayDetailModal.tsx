@@ -12,6 +12,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
+import { ModalPanel } from '../../errors/components/ErrorUi';
 import {
   ESSAY_AREAS,
   ESSAY_AREA_MAP,
@@ -82,7 +83,7 @@ export function EssayDetailModal({
 
   return (
     <AnimatedModal visible onRequestClose={onClose} variant="dialog">
-      <View className="max-h-[88%] w-full max-w-[1040px] overflow-hidden rounded-[26px] border border-dev-border bg-dev-surface">
+      <ModalPanel className="w-full max-w-[1040px] overflow-hidden rounded-[26px] border border-dev-border bg-dev-surface">
           <View className="flex-row items-center justify-between border-b border-dev-border px-5 py-3.5">
             <View className="flex-row items-center gap-2">
               <FileText color={colors.primaryLight} size={17} />
@@ -261,7 +262,7 @@ export function EssayDetailModal({
               </View>
             </View>
           </ScrollView>
-        </View>
+      </ModalPanel>
     </AnimatedModal>
   );
 }

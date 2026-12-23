@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text, TextInput } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
+import { ModalPanel } from '../../errors/components/ErrorUi';
 import {
   USER_EMAIL_MAX,
   USER_NAME_MAX,
@@ -89,8 +90,9 @@ export function CreateUserModal({
     >
       <SafeAreaView
         edges={['top', 'bottom']}
-        className="max-h-[88%] w-full max-w-[500px] rounded-[28px] border border-dev-border bg-dev-surface"
+        className="w-full max-w-[500px]"
       >
+        <ModalPanel className="overflow-hidden rounded-[28px] border border-dev-border bg-dev-surface">
         <ScrollView
           className="shrink"
           keyboardShouldPersistTaps="handled"
@@ -126,7 +128,7 @@ export function CreateUserModal({
                 setError(null);
               }}
               placeholder="Ex.: Maria Souza"
-              placeholderTextColor={colors.textSecondary}
+              placeholderTextColor={colors.placeholder}
               autoCapitalize="words"
               autoComplete="off"
               returnKeyType="next"
@@ -149,7 +151,7 @@ export function CreateUserModal({
                 setError(null);
               }}
               placeholder="maria@exemplo.com"
-              placeholderTextColor={colors.textSecondary}
+              placeholderTextColor={colors.placeholder}
               autoCapitalize="none"
               autoComplete="off"
               autoCorrect={false}
@@ -181,7 +183,8 @@ export function CreateUserModal({
               redefini-la.
             </Text>
           </View>
-
+        </ScrollView>
+        <View className="gap-3 border-t border-dev-border px-5 py-4">
           {error ? (
             <Text accessibilityRole="alert" className="text-sm text-dev-danger">
               {error}
@@ -212,7 +215,8 @@ export function CreateUserModal({
               </Text>
             </Pressable>
           </View>
-        </ScrollView>
+        </View>
+        </ModalPanel>
       </SafeAreaView>
     </AnimatedModal>
   );

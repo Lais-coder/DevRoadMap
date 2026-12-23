@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text, TextInput } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
+import { ModalPanel } from '../../errors/components/ErrorUi';
 import { TrackMultiSelect } from '../../tracks/components/TrackChips';
 import type { StudyTrack } from '../../tracks/trackTypes';
 import {
@@ -84,8 +85,9 @@ export function SubjectFormModal({
     >
       <SafeAreaView
         edges={['top', 'bottom']}
-        className="max-h-[88%] w-full max-w-[500px] rounded-[28px] border border-dev-border bg-dev-surface"
+        className="w-full max-w-[500px]"
       >
+        <ModalPanel className="overflow-hidden rounded-[28px] border border-dev-border bg-dev-surface">
             <ScrollView
               className="shrink"
               keyboardShouldPersistTaps="handled"
@@ -120,7 +122,7 @@ export function SubjectFormModal({
                   value={name}
                   onChangeText={setName}
                   placeholder="Ex.: Matemática, TypeScript, Redação"
-                  placeholderTextColor={colors.textSecondary}
+                  placeholderTextColor={colors.placeholder}
                   maxLength={60}
                   className="min-h-12 rounded-2xl border border-dev-border bg-dev-background px-4 text-base text-dev-text"
                 />
@@ -135,7 +137,7 @@ export function SubjectFormModal({
                   value={description}
                   onChangeText={setDescription}
                   placeholder="Ex.: Edital ENEM, trilha backend, foco principal..."
-                  placeholderTextColor={colors.textSecondary}
+                  placeholderTextColor={colors.placeholder}
                   maxLength={240}
                   multiline
                   textAlignVertical="top"
@@ -175,7 +177,8 @@ export function SubjectFormModal({
                   })}
                 </View>
               </View>
-
+            </ScrollView>
+            <View className="gap-3 border-t border-dev-border px-5 py-4">
               {error ? (
                 <Text accessibilityRole="alert" className="text-sm text-dev-danger">
                   {error}
@@ -202,8 +205,9 @@ export function SubjectFormModal({
                   </Text>
                 </Pressable>
               </View>
-            </ScrollView>
-          </SafeAreaView>
+            </View>
+        </ModalPanel>
+      </SafeAreaView>
     </AnimatedModal>
   );
 }

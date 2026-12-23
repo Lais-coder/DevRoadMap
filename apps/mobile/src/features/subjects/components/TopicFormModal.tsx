@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text, TextInput } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
 import { useTheme } from '../../../theme/ThemeProvider';
+import { ModalPanel } from '../../errors/components/ErrorUi';
 import { isValidStudyLink } from '../../tasks/studyLink';
 import {
   TOPIC_PRIORITY_META,
@@ -112,8 +113,9 @@ export function TopicFormModal({
     >
       <SafeAreaView
         edges={['top', 'bottom']}
-        className="max-h-[88%] w-full max-w-[540px] rounded-[28px] border border-dev-border bg-dev-surface"
+        className="w-full max-w-[540px]"
       >
+        <ModalPanel className="overflow-hidden rounded-[28px] border border-dev-border bg-dev-surface">
             <ScrollView
               className="shrink"
               keyboardShouldPersistTaps="handled"
@@ -160,7 +162,7 @@ export function TopicFormModal({
                       ? 'Ex.: Função quadrática, Hooks customizados'
                       : 'Ex.: Funções, Estruturas de Dados'
                   }
-                  placeholderTextColor={colors.textSecondary}
+                  placeholderTextColor={colors.placeholder}
                   maxLength={100}
                   className="min-h-12 rounded-2xl border border-dev-border bg-dev-background px-4 text-base text-dev-text"
                 />
@@ -243,7 +245,7 @@ export function TopicFormModal({
                   value={notes}
                   onChangeText={setNotes}
                   placeholder="Pontos-chave, dúvidas ou resumo rápido"
-                  placeholderTextColor={colors.textSecondary}
+                  placeholderTextColor={colors.placeholder}
                   maxLength={500}
                   multiline
                   textAlignVertical="top"
@@ -260,7 +262,7 @@ export function TopicFormModal({
                   value={studyLink}
                   onChangeText={setStudyLink}
                   placeholder="https://..."
-                  placeholderTextColor={colors.textSecondary}
+                  placeholderTextColor={colors.placeholder}
                   autoCapitalize="none"
                   autoCorrect={false}
                   keyboardType="url"
@@ -268,7 +270,8 @@ export function TopicFormModal({
                   className="min-h-12 rounded-2xl border border-dev-border bg-dev-background px-4 text-base text-dev-text"
                 />
               </View>
-
+            </ScrollView>
+            <View className="gap-3 border-t border-dev-border px-5 py-4">
               {error ? (
                 <Text accessibilityRole="alert" className="text-sm text-dev-danger">
                   {error}
@@ -295,8 +298,9 @@ export function TopicFormModal({
                   </Text>
                 </Pressable>
               </View>
-            </ScrollView>
-          </SafeAreaView>
+            </View>
+        </ModalPanel>
+      </SafeAreaView>
     </AnimatedModal>
   );
 }
