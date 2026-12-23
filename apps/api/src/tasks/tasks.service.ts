@@ -113,6 +113,7 @@ export class TasksService {
       studyLink: this.normalizeOptional(dto.studyLink),
       status,
       completed: status === StudyTaskStatus.done,
+      completedAt: status === StudyTaskStatus.done ? new Date() : null,
     };
   }
 
@@ -137,6 +138,7 @@ export class TasksService {
     await this.assertValidRelations(userId, nextSubjectId, nextTopicId);
 
     const nextStatus = dto.status ?? existing.status;
+    const isDone = nextStatus === StudyTaskStatus.done;
 
     return this.prisma.studyTask.update({
       where: { id },
@@ -161,7 +163,11 @@ export class TasksService {
           : {}),
         ...(dto.track !== undefined ? { track: dto.track } : {}),
         status: nextStatus,
-        completed: nextStatus === StudyTaskStatus.done,
+        completed: isDone,
+        // Editar uma atividade já concluída mantém a data da conclusão.
+        ...(isDone === existing.completed
+          ? {}
+          : { completedAt: isDone ? new Date() : null }),
       },
     });
   }

@@ -299,6 +299,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Limite de tentativas de login** (branch `feat/login-attempt-limit`): contagem no banco, para valer entre reinícios e instâncias da API (regras na seção da API).
 - [x] **Redefinir a senha encerra as sessões** (branch `feat/end-sessions-on-reset`): `User.tokenVersion` vai no token; tokens de antes dessa versão continuam valendo até a próxima redefinição.
 - [x] **Limpeza de código e medição de requisições** (branch `chore/code-cleanup`): abrir o app faz 10 pedidos (`/auth/me`, `/settings` e 8 listas, em paralelo); trocar de tela não faz nenhum, porque os dados ficam nos Providers. Cada gravação é um pedido, e voltar ao app busca só `/settings`. Na web, o navegador guarda a verificação de CORS por até 2 horas (`maxAge` em `main.ts`).
+- [x] **Concluídas somem na virada da semana** (mesma branch): listas e quadros usam `week/agendaUtils.withoutPastWeeksDone`, que considera a data planejada e `StudyTask.completedAt`. Nada é apagado: as antigas continuam no calendário, na agenda, nos totais e no quadro do menu ao voltar semanas. As atrasadas não somem.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed. Na hospedagem, definir `TRUST_PROXY_HOPS` com o número de proxies: sem isso, todos parecem vir do mesmo IP e dividem o limite de login.

@@ -22,7 +22,7 @@ import { FadeInView } from '../../../components/FadeInView';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { formatDateKey } from '../../errors/errorSchedule';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
-import { formatDuration } from '../../week/agendaUtils';
+import { formatDuration, withoutPastWeeksDone } from '../../week/agendaUtils';
 import {
   TOPIC_PRIORITY_META,
   TOPIC_STATUS_META,
@@ -319,6 +319,11 @@ export function SubjectDetailPanel({
       ? 0
       : Math.round((completedTopicsCount / topics.length) * 100);
 
+  // Os totais do resumo contam todas; o quadro e a lista, só as atuais.
+  const currentTasks = useMemo(
+    () => withoutPastWeeksDone(tasks, new Date()),
+    [tasks],
+  );
   const todoTasksCount = tasks.filter((task) => task.status === 'todo').length;
   const doingTasksCount = tasks.filter(
     (task) => task.status === 'doing',
@@ -380,7 +385,7 @@ export function SubjectDetailPanel({
   }, [parentTopics, subtopicsByParent, topicFilter]);
 
   const visibleTasks = useMemo(() => {
-    const sorted = [...tasks].sort(
+    const sorted = [...currentTasks].sort(
       (first, second) =>
         second.date.localeCompare(first.date) ||
         first.startTime.localeCompare(second.startTime),
@@ -392,7 +397,7 @@ export function SubjectDetailPanel({
       return sorted.filter((task) => task.status !== 'done');
     }
     return sorted;
-  }, [activityFilter, tasks]);
+  }, [activityFilter, currentTasks]);
 
   function toggleParent(id: string) {
     setCollapsedParents((current) => ({ ...current, [id]: !current[id] }));
@@ -404,7 +409,7 @@ export function SubjectDetailPanel({
     icon: typeof Kanban;
   }[] = [
     { id: 'summary', label: 'Resumo', icon: LayoutGrid },
-    { id: 'board', label: `Quadro (${tasks.length})`, icon: Kanban },
+    { id: 'board', label: `Quadro (${currentTasks.length})`, icon: Kanban },
     { id: 'topics', label: `Conteúdos (${topics.length})`, icon: BookOpen },
     { id: 'list', label: 'Lista', icon: List },
   ];
@@ -689,7 +694,7 @@ export function SubjectDetailPanel({
 
         {activeTab === 'board' ? (
           <SubjectKanbanBoard
-            tasks={tasks}
+            tasks={currentTasks}
             topics={topics}
             onOpenTask={onOpenTask}
             onAddTask={(status) => onAddActivity(status)}

@@ -23,6 +23,22 @@ function getTaskEnd(task: StudyTask) {
   return new Date(getTaskStart(task).getTime() + task.durationMinutes * 60_000);
 }
 
+/**
+ * Tira das listas e dos quadros as concluídas de semanas anteriores. Vale a
+ * data mais recente entre a planejada e a da conclusão: uma atrasada concluída
+ * hoje fica até o fim desta semana. Elas continuam no calendário e na agenda.
+ */
+export function withoutPastWeeksDone(tasks: StudyTask[], now: Date) {
+  const weekStart = getDateKey(getWeekStart(now));
+  return tasks.filter(
+    (task) =>
+      !task.completed ||
+      task.date >= weekStart ||
+      (task.completedAt != null &&
+        getDateKey(new Date(task.completedAt)) >= weekStart),
+  );
+}
+
 /** Atividades não concluídas que estão em andamento ou por vir, em ordem. */
 export function getUpcomingTasks(tasks: StudyTask[], now: Date) {
   return tasks

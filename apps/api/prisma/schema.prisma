@@ -208,6 +208,8 @@ model StudyTask {
   studyLink       String?
   status          StudyTaskStatus @default(todo)
   completed       Boolean         @default(false)
+  /// Quando foi concluída; nulo nas concluídas antes de este campo existir.
+  completedAt     DateTime?
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
 

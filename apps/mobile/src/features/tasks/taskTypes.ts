@@ -13,13 +13,15 @@ export interface StudyTask {
   track?: StudyTrack;
   status: StudyTaskStatus;
   completed: boolean;
+  /** Nulo nas concluídas antes de a API guardar a data. */
+  completedAt?: string | null;
 }
 
 export type StudyTaskStatus = 'todo' | 'doing' | 'done';
 
 export type NewStudyTask = Omit<
   StudyTask,
-  'id' | 'completed' | 'status'
+  'id' | 'completed' | 'completedAt' | 'status'
 > & {
   status?: StudyTaskStatus;
 };
