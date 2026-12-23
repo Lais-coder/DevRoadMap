@@ -41,7 +41,7 @@ O app exige login, então **a API precisa estar rodando** para entrar. O app pro
 
 ## Publicar
 
-Banco e API no Render, frontend na Vercel: [docs/deploy.md](docs/deploy.md).
+Banco no Neon, API no Render e frontend na Vercel: [docs/deploy.md](docs/deploy.md).
 
 ## Organização
 
@@ -51,7 +51,7 @@ apps/
   api/          Backend NestJS + Prisma + PostgreSQL
 docs/
   architecture.md
-  deploy.md     Publicação no Render e na Vercel
+  deploy.md     Publicação no Neon, no Render e na Vercel
 AGENTS.md       Guia para agentes de IA
 ```
 

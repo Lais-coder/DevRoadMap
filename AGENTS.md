@@ -11,7 +11,7 @@ Leia antes de qualquer alteração:
 - O mobile já faz **login/logout pela API** (token no `expo-secure-store`; na web, `localStorage`) e separa as áreas por papel com `Stack.Protected`. **Todos os dados de estudo ficam na API**; no aparelho ficam só uma cópia da aparência, o cronômetro aberto e a cópia antiga usada na importação.
 - A área admin do mobile lista, cadastra, edita, redefine senha, ativa/desativa e exclui usuários (veja a seção 5.1 da arquitetura).
 - A API tem autenticação JWT própria (sem cadastro público), papéis `admin`/`user` com `RolesGuard`, gestão de usuários em `/api/admin/users` e CRUD de subjects/topics, tasks, essays, errors (com revisões e metas; as regras do caderno são aplicadas no servidor), study-sessions, saved-links e settings (aparência).
-- **Não** usar Supabase Auth, RLS nem `supabase-js`. Produção: banco e API no Render, frontend na Vercel ([docs/deploy.md](docs/deploy.md)).
+- **Não** usar Supabase Auth, RLS nem `supabase-js`. Produção: banco no Neon, API no Render, frontend na Vercel ([docs/deploy.md](docs/deploy.md)).
 
 ## Regras
 - Textos de UI, mensagens de validação e erros da API ficam em **português (pt-BR)**.

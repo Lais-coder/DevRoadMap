@@ -9,6 +9,9 @@ coverage/
 .env.*
 !.env.example
 
+# Cópias do banco de produção (dados pessoais)
+backups/
+
 .DS_Store
 Thumbs.db
 npm-debug.log*

@@ -39,8 +39,8 @@ apps/
   api/          Backend NestJS 11 + Prisma 6 + PostgreSQL (workspace @devroadmap/api)
 docs/
   architecture.md   Este documento
-  deploy.md         Publicação no Render e na Vercel
-render.yaml         Banco e API no Render (o frontend usa apps/mobile/vercel.json)
+  deploy.md         Publicação no Neon, no Render e na Vercel
+render.yaml         API no Render (o banco fica no Neon; o frontend usa apps/mobile/vercel.json)
 AGENTS.md           Guia rápido para agentes de IA
 ```
 
@@ -56,7 +56,7 @@ flowchart LR
   A -. "futuro" .-> IA["Provedor de IA"]
 ```
 
-**Decisão:** o projeto usa um **backend próprio em NestJS** com autenticação própria (JWT + bcrypt). O banco é um **PostgreSQL gerenciado no Render**, acessado pelo Prisma. A API também fica no Render, e o frontend web, na Vercel ([deploy.md](deploy.md)).
+**Decisão:** o projeto usa um **backend próprio em NestJS** com autenticação própria (JWT + bcrypt). O banco é um **PostgreSQL gerenciado no Neon**, acessado pelo Prisma. A API fica no Render, e o frontend web, na Vercel ([deploy.md](deploy.md)).
 
 > [!IMPORTANT]
 > Esta decisão **substitui** a direção anterior deste documento, que previa o mobile acessando o Supabase diretamente com Supabase Auth (`auth.users`) e RLS. **Não** usar `supabase-js`, Supabase Auth nem RLS como mecanismo de autorização do app. A tabela `users` é própria (com `passwordHash`).
@@ -65,7 +65,7 @@ Motivos: centralizar regras de negócio e validação no servidor, manter chaves
 
 Consequências:
 - **A autorização acontece na API**: todo acesso ao banco filtra por `userId` do token (veja o padrão na seção 5).
-- O banco só aceita conexões da rede privada do Render (`ipAllowList: []` no `render.yaml`).
+- O Neon fecha as conexões quando dorme (5 minutos sem uso). O `PrismaService` troca as paradas há 4 minutos; sem isso, o primeiro pedido depois de uma pausa falharia.
 - O mobile **nunca** fala com o banco diretamente.
 
 ## 4. Mobile (`apps/mobile`)
@@ -153,7 +153,7 @@ NestJS 11, Prisma 6 (PostgreSQL), `class-validator`, Passport JWT, bcryptjs (12 
 - Prefixo global `/api`. Swagger em `/docs`. Porta padrão `3333`.
 - `ValidationPipe` global com `whitelist`, `forbidNonWhitelisted` e `transform`.
 - CORS configurado por `CORS_ORIGIN` (lista separada por vírgula ou `*`).
-- Variáveis de ambiente: veja `apps/api/.env.example` (`PORT`, `CORS_ORIGIN`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `DATABASE_URL`, `DIRECT_URL` para migrações (no Render, igual à `DATABASE_URL`), `ADMIN_NAME`/`ADMIN_EMAIL`/`ADMIN_PASSWORD` para o seed do primeiro admin).
+- Variáveis de ambiente: veja `apps/api/.env.example` (`PORT`, `CORS_ORIGIN`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `DATABASE_URL`, `DIRECT_URL` para migrações (em produção, igual à `DATABASE_URL`), `ADMIN_NAME`/`ADMIN_EMAIL`/`ADMIN_PASSWORD` para o seed do primeiro admin).
 
 ### Módulos e endpoints
 | Módulo | Endpoints | Status |
@@ -307,9 +307,10 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Preparo da publicação** (branch `chore/deploy-render-vercel`): `render.yaml`, `apps/mobile/vercel.json` e `docs/deploy.md`. O Supabase deixou de ser o banco de produção.
 - [x] **Novo nome e nova logo** (branch `feat/rebrand-meu-foco`): "Meu Foco", com o livro e o ponto de foco. Nome, símbolo e frase ficam em `components/Brand`; os PNGs de `assets/` usam o mesmo desenho.
 - [x] **Publicado** em 23/12/2026: site na Vercel e API e banco no Render (endereços em [deploy.md](deploy.md)). O limite de login passou a ler o IP de `CF-Connecting-IP` (branch `fix/login-limit-client-ip`), porque contar proxies não funcionou no Render.
+- [x] **Banco no Neon** (branch `chore/neon-database`): plano gratuito no lugar do Postgres pago do Render, `/api/health/live` sem consulta ao banco e cópia no computador com `npm run db:backup`.
 
 **Próximos passos (em ordem sugerida)**
-1. [ ] Conferir o limite de login em produção depois de publicar o `CLIENT_IP_HEADER` (passo 4 de [deploy.md](deploy.md)).
+1. [ ] Trocar o banco de produção para o Neon ("Trocar o banco" em [deploy.md](deploy.md)) e, com tudo conferido, apagar o `meufoco-db` do Render.
 2. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
 3. [ ] Avaliar `packages/contracts` para compartilhar tipos.
 

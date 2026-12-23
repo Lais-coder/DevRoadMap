@@ -1,6 +1,6 @@
 # Banco PostgreSQL local para desenvolvimento da API.
 # Subir: npm run db:up   |   Parar: npm run db:down   |   Apagar os dados: npm run db:reset
-# Em produção o banco é o PostgreSQL do Render (veja docs/deploy.md).
+# Em produção o banco é o PostgreSQL do Neon (veja docs/deploy.md).
 name: devroadmap
 
 services:
