@@ -9,7 +9,7 @@ import {
   Target,
   Timer,
 } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { Text } from '../../components/AppText';
@@ -50,10 +50,16 @@ import { StudyModeView } from '../study-timer/components/StudyModeView';
 import { SubjectFormModal } from '../subjects/components/SubjectFormModal';
 import { useSubjects } from '../subjects/SubjectsProvider';
 import type { Subject } from '../subjects/subjectTypes';
+import { TaskStatusBoard } from '../tasks/components/TaskStatusBoard';
 import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
 import { openSafeStudyLink } from '../tasks/studyLink';
 import { useTasks } from '../tasks/TasksProvider';
 import { getDateKey, type StudyTask } from '../tasks/taskTypes';
+import {
+  loadTaskView,
+  saveTaskView,
+  type TaskView,
+} from '../tasks/taskViewStorage';
 import { StudyTaskCard } from '../week/components/StudyTaskCard';
 import { StudyTaskDetailModal } from '../week/components/StudyTaskDetailModal';
 import { TaskFormModal } from '../week/components/TaskFormModal';
@@ -114,6 +120,10 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
   }
   const [isChoosing, setIsChoosing] = useState(false);
   const [form, setForm] = useState<FormModal | null>(null);
+  const [taskView, setTaskView] = useState<TaskView>('board');
+  useEffect(() => {
+    void loadTaskView().then(setTaskView);
+  }, []);
   const [viewingTaskId, setViewingTaskId] = useState<string | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<StudyTask | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -162,6 +172,11 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
       items: tasks.filter((item) => item.completed).reverse().slice(0, 10),
     },
   ].filter((section) => section.items.length > 0);
+
+  function changeTaskView(view: TaskView) {
+    setTaskView(view);
+    saveTaskView(view).catch(() => undefined);
+  }
 
   function toggleTask(task: StudyTask) {
     tasksState.toggleTask(task.id).catch(showActionError);
@@ -340,8 +355,27 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
 
   const taskList = (
     <View className="gap-5">
-      <View className="flex-row justify-end">{newTaskButton}</View>
-      {taskSections.length === 0 ? (
+      <View className="flex-row flex-wrap items-center justify-between gap-3">
+        <View className="flex-row gap-2">
+          <Chip
+            label="Quadro"
+            active={taskView === 'board'}
+            onPress={() => changeTaskView('board')}
+          />
+          <Chip
+            label="Lista"
+            active={taskView === 'list'}
+            onPress={() => changeTaskView('list')}
+          />
+        </View>
+        {newTaskButton}
+      </View>
+      {tasks.length > 0 && taskView === 'board' ? (
+        <TaskStatusBoard
+          tasks={tasks}
+          onOpenTask={(task) => setViewingTaskId(task.id)}
+        />
+      ) : taskSections.length === 0 ? (
         <Card>
           <EmptyText>
             Nenhuma atividade para {config.label}. Planeje um horário de estudo
