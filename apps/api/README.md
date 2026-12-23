@@ -1,6 +1,6 @@
-# DevRoadmap API
+# Meu Foco API
 
-Backend em **NestJS + Prisma + PostgreSQL** para o aplicativo DevRoadmap.
+Backend em **NestJS + Prisma + PostgreSQL** para o aplicativo Meu Foco.
 
 ## Desenvolvimento local (Docker)
 

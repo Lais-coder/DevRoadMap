@@ -47,9 +47,9 @@ async function bootstrap() {
   );
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('DevRoadmap API')
+    .setTitle('Meu Foco API')
     .setDescription(
-      'API em NestJS + Prisma + PostgreSQL para o aplicativo DevRoadmap',
+      'API em NestJS + Prisma + PostgreSQL para o aplicativo Meu Foco',
     )
     .setVersion('0.1.0')
     .addBearerAuth()

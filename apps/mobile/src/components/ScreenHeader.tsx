@@ -1,8 +1,7 @@
-import { Route } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { Text } from './AppText';
-import { useTheme } from '../theme/ThemeProvider';
+import { APP_TAGLINE, BrandMark, BrandName } from './Brand';
 
 function getGreeting(date: Date) {
   const hour = date.getHours();
@@ -23,22 +22,18 @@ function getDateLabel(date: Date) {
 }
 
 export function ScreenHeader() {
-  const { colors } = useTheme();
   const today = new Date();
 
   return (
     <View className="gap-6">
       <View className="flex-row items-center">
         <View className="mr-2.5 h-[42px] w-[42px] items-center justify-center rounded-[15px] border border-dev-border bg-dev-secondary">
-          <Route color={colors.primaryLight} size={21} strokeWidth={2.2} />
+          <BrandMark size={21} />
         </View>
         <View className="flex-1">
-          <Text className="text-[19px] font-extrabold -tracking-[0.6px]" accessibilityLabel="DevRoadmap">
-            <Text className="text-dev-text">Dev</Text>
-            <Text className="text-dev-primaryLight">Roadmap</Text>
-          </Text>
+          <BrandName className="text-[19px] -tracking-[0.6px]" />
           <Text className="mt-0.5 text-[8px] tracking-[1.4px] text-dev-textSecondary">
-            PLANEJE · ESTUDE · EVOLUA
+            {APP_TAGLINE}
           </Text>
         </View>
       </View>

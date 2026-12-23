@@ -16,7 +16,6 @@ import {
   MessageCircle,
   Moon,
   RotateCw,
-  Route,
   School,
   Settings,
   Sun,
@@ -42,6 +41,7 @@ import { STUDY_TRACKS, type StudyTrack } from '../features/tracks/trackTypes';
 import { useTheme } from '../theme/ThemeProvider';
 import { AmbientBackdrop } from './AmbientBackdrop';
 import { AnimatedModal } from './AnimatedModal';
+import { APP_NAME, APP_TAGLINE, BrandMark, BrandName } from './Brand';
 import { FadeInView } from './FadeInView';
 import {
   useSidebarState,
@@ -379,14 +379,12 @@ function TabletSidebar({
         ) : (
           <>
             <View className="h-10 w-10 items-center justify-center rounded-xl bg-dev-secondary">
-              <Route color={colors.primaryLight} size={21} />
+              <BrandMark size={21} />
             </View>
             <View className="flex-1">
-              <Text className="text-[17px] font-extrabold text-dev-text">
-                Dev<Text className="text-dev-primaryLight">Roadmap</Text>
-              </Text>
+              <BrandName className="text-[17px]" />
               <Text className="mt-0.5 text-[8px] tracking-[1.2px] text-dev-textSecondary">
-                PLANEJE · ESTUDE · EVOLUA
+                {APP_TAGLINE}
               </Text>
             </View>
             <Pressable
@@ -489,7 +487,7 @@ function MobileHeader({
   const surfaceClass =
     settings.backdropBlur !== 'off' ? 'bg-dev-surface/80' : 'bg-dev-surface';
   const currentTitle =
-    ROUTE_TITLES[pathname as AppPath] ?? 'DevRoadmap';
+    ROUTE_TITLES[pathname as AppPath] ?? APP_NAME;
 
   return (
     <SafeAreaView
@@ -510,16 +508,11 @@ function MobileHeader({
           {/* Dá lugar ao cronômetro, para o título caber em telas estreitas. */}
           {timer ? null : (
             <View className="h-8 w-8 items-center justify-center rounded-lg bg-dev-secondary">
-              <Route color={colors.primaryLight} size={17} />
+              <BrandMark size={17} />
             </View>
           )}
           <View className="min-w-0 flex-1">
-            <Text
-              numberOfLines={1}
-              className="text-sm font-extrabold text-dev-text"
-            >
-              Dev<Text className="text-dev-primaryLight">Roadmap</Text>
-            </Text>
+            <BrandName className="text-sm" />
             <Text
               numberOfLines={1}
               className="text-[11px] text-dev-textSecondary"
@@ -578,14 +571,12 @@ function MobileNavigationMenu({
         <View className="flex-row items-center justify-between gap-2 border-b border-dev-border px-4 py-4">
           <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
             <View className="h-9 w-9 items-center justify-center rounded-xl bg-dev-secondary">
-              <Route color={colors.primaryLight} size={19} />
+              <BrandMark size={19} />
             </View>
             <View className="min-w-0 flex-1">
-              <Text className="text-[16px] font-extrabold text-dev-text">
-                Dev<Text className="text-dev-primaryLight">Roadmap</Text>
-              </Text>
+              <BrandName className="text-[16px]" />
               <Text className="mt-0.5 text-[8px] tracking-[1.2px] text-dev-textSecondary">
-                PLANEJE · ESTUDE · EVOLUA
+                {APP_TAGLINE}
               </Text>
             </View>
           </View>
