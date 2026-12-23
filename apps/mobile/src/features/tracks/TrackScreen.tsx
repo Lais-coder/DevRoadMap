@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import {
   AlertTriangle,
   CalendarDays,
@@ -6,8 +6,9 @@ import {
   LayoutGrid,
   Plus,
   Target,
+  Timer,
 } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { Text } from '../../components/AppText';
@@ -43,6 +44,7 @@ import { EssayFormModal } from '../essays/components/EssayFormModal';
 import { useEssays } from '../essays/EssaysProvider';
 import { ESSAY_STATUS_MAP } from '../essays/essayTypes';
 import { TrackGoalsCard } from '../goals/components/TrackGoalsCard';
+import { StudyModeView } from '../study-timer/components/StudyModeView';
 import { SubjectFormModal } from '../subjects/components/SubjectFormModal';
 import { useSubjects } from '../subjects/SubjectsProvider';
 import type { Subject } from '../subjects/subjectTypes';
@@ -58,10 +60,11 @@ import {
   type StudyTrack,
 } from './trackTypes';
 
-type TrackTab = 'summary' | 'tasks' | 'notebook' | 'performance';
+type TrackTab = 'summary' | 'study' | 'tasks' | 'notebook' | 'performance';
 
 const TABS: readonly TabItem<TrackTab>[] = [
   { id: 'summary', label: 'Resumo', icon: LayoutGrid },
+  { id: 'study', label: 'Modo estudo', shortLabel: 'Estudo', icon: Timer },
   { id: 'tasks', label: 'Atividades', icon: CalendarDays },
   {
     id: 'notebook',
@@ -89,6 +92,17 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
   const questionModals = useQuestionModals(track);
 
   const [activeTab, setActiveTab] = useState<TrackTab>('summary');
+  // Outro foco pode abrir esta página direto no cronômetro. O parâmetro é
+  // consumido, para o mesmo pedido poder se repetir.
+  const { tab: requestedTab } = useLocalSearchParams<{ tab?: string }>();
+  const [lastRequestedTab, setLastRequestedTab] = useState<string>();
+  if (requestedTab !== lastRequestedTab) {
+    setLastRequestedTab(requestedTab);
+    if (requestedTab === 'study') setActiveTab('study');
+  }
+  useEffect(() => {
+    if (requestedTab) router.setParams({ tab: undefined });
+  }, [requestedTab]);
   const [isChoosing, setIsChoosing] = useState(false);
   const [form, setForm] = useState<FormModal | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<StudyTask | null>(null);
@@ -447,6 +461,8 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
           <FadeInView key={activeTab} offsetY={6} duration={180}>
             {activeTab === 'summary' ? (
               summary
+            ) : activeTab === 'study' ? (
+              <StudyModeView track={track} />
             ) : activeTab === 'tasks' ? (
               taskList
             ) : activeTab === 'notebook' ? (

@@ -22,6 +22,7 @@ Módulos do app:
 | Disciplinas e conteúdos | `(tabs)/subjects` | `subjects/` |
 | Revisões | `(tabs)/reviews` | `reviews/` |
 | Caderno de erros | aba das páginas de estudo (sem rota própria) | `errors/` |
+| Modo estudo (cronômetro e tempo registrado) | aba das páginas de estudo (sem rota própria) | `study-timer/` |
 | Redações | `(tabs)/essays` | `essays/` |
 | Metas de estudos (mensais, de todos os focos) | `(tabs)/goals` | `goals/` (dados no `ErrorsProvider`) |
 | Configurações (aparência) | `(tabs)/settings` | `settings/` |
@@ -98,17 +99,23 @@ O app usa a Plus Jakarta Sans. Importe `Text` e `TextInput` de `src/components/A
 | `@devroadmap/studies-import-dismissed/v2` | Quais contas dispensaram a importação |
 | `@devroadmap/study-reviews/v1` | Revisões de atividades (recurso removido): não é mais lido nem apagado |
 | `@devroadmap/theme-settings/v1` | Preferências de aparência |
+| `@devroadmap/study-timer/v1/<userId>` | Cronômetro aberto do modo estudo (a sessão só vai para a API ao concluir) |
+| `@devroadmap/study-clock-view/v1` | Aparência do cronômetro: números ou círculo |
 
 **Importação dos dados antigos** (`features/import`): o app pergunta antes de levar os dados para a conta, porque o aparelho pode ter sido usado por outra pessoa. O id na API é derivado do usuário e do id local (`importId`), então repetir a importação não duplica. A importação só cria o que falta: não desfaz revisões feitas depois na conta. Quem já tinha importado a primeira parte só é perguntado sobre o caderno e as redações. Dados de exemplo só vão junto se algo da pessoa depender deles.
 
 ### Páginas de estudo (focos)
-Cada foco (`StudyTrack`: `uece`, `concurso`, `enem`, `ingles`) tem uma página com resumo, atividades, caderno de erros (lista ou quadro) e desempenho (com a análise mensal). Não há caderno geral; "Revisões do dia" junta as questões de todos os focos.
+Cada foco (`StudyTrack`: `uece`, `concurso`, `enem`, `ingles`) tem uma página com resumo, modo estudo, atividades, caderno de erros (lista ou quadro) e desempenho (com a análise mensal). Não há caderno geral; "Revisões do dia" junta as questões de todos os focos.
 
 - `Subject.tracks` é uma lista: a disciplina pode aparecer em várias páginas, com o mesmo progresso.
 - Atividades, questões e redações têm um `track` opcional. Se definido, o item aparece só naquela página; sem ele, segue os focos da disciplina (redações não têm disciplina). A regra está em `belongsToTrack` (`tracks/trackTypes.ts`).
 - Itens criados dentro de uma página já nascem com o foco dela.
 - O foco é obrigatório ao registrar uma questão. As que ficam sem foco próprio e sem disciplina ligada a um foco (antigas, ou após excluir a disciplina) aparecem no `UnclassifiedNotice` para serem classificadas.
 - Metas mensais têm `track`, e são criadas e excluídas só na tela "Metas de estudos", com filtro por foco. O Resumo de cada foco começa com as metas do mês dele, que podem ser marcadas ali. As antigas, sem foco, aparecem como "Geral" em qualquer filtro.
+
+### Modo estudo (cronômetro)
+- Há **um cronômetro por vez** por conta e aparelho (`StudyTimerProvider`). Ele guarda a hora de início, não um contador: continua contando fora da tela, em segundo plano ou após recarregar, até pausar.
+- Concluir envia a sessão (`StudySession`) com foco, dia do início no fuso do aparelho e segundos sem as pausas (até 24 h). Se falhar, o cronômetro fica pausado para tentar de novo; `[userId, startedAt]` é único, então reenviar não duplica.
 
 ### Caderno de erros e revisões (regras)
 As revisões são **das questões do caderno**, não de atividades. **Quem aplica as regras é a API** (`apps/api/src/errors/error-schedule.ts`): o app envia a correção ou o resultado da revisão com o dia do aparelho (`today`, aceito com até 1 dia de diferença) e recebe a questão atualizada. O mobile mantém as mesmas funções em `errors/errorSchedule.ts` (agenda e dados de exemplo) — **mude os dois lados juntos** — e os indicadores em `errors/errorInsights.ts`.
@@ -144,6 +151,7 @@ NestJS 11, Prisma 6 (PostgreSQL/Supabase), `class-validator`, Passport JWT, bcry
 | `studies-import` | `POST /api/studies-import` (dados do aparelho; pode ser repetido) | ✅ |
 | `essays` | `GET/POST /api/essays`, `PATCH/DELETE /api/essays/:id` | ✅ |
 | `errors` (ErrorQuestion, ErrorReview, MonthlyGoal) | `GET/POST /api/errors`, `PATCH/DELETE /api/errors/:id`, `PUT /api/errors/:id/correction`, `POST /api/errors/:id/reviews/:reviewId` (409 se já registrada), `PUT /api/errors/:id/mastery`, `GET/POST /api/errors/goals`, `PATCH/DELETE /api/errors/goals/:goalId` | ✅ |
+| `study-sessions` (StudySession) | `GET/POST /api/study-sessions`, `DELETE /api/study-sessions/:id` | ✅ |
 | `settings` (UserSettings) | — (criado automaticamente quando o usuário é cadastrado) | ⏳ |
 
 - `login` retorna `{ accessToken, user: { id, name, email, role, createdAt } }`. O payload do JWT é `{ sub, email, role }`, mas o papel válido é sempre o lido do banco.
@@ -233,7 +241,7 @@ Fora do escopo por enquanto: autoatendimento de senha (troca ou recuperação pe
 Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`), `StudyTask`, `Essay`, `ErrorQuestion`, `ErrorReview`, `MonthlyGoal`. Todos têm `userId` com `onDelete: Cascade` e índices por `userId`. Datas do cronograma são `String` (`YYYY-MM-DD`, horário `HH:mm`) para bater com o mobile.
 
 > [!WARNING]
-> As migrations estão em `prisma/migrations/` (`init`, `add_user_role_and_status`, `rebuild_error_notebook` e `add_study_tracks`). Em desenvolvimento, use o Postgres local do `compose.yaml` (`npm run db:up`, porta 5433); o passo a passo está em `apps/api/README.md`. Em produção, o banco é o Supabase.
+> As migrations estão em `prisma/migrations/` (`init`, `add_user_role_and_status`, `rebuild_error_notebook`, `add_study_tracks` e `add_study_sessions`). Em desenvolvimento, use o Postgres local do `compose.yaml` (`npm run db:up`, porta 5433); o passo a passo está em `apps/api/README.md`. Em produção, o banco é o Supabase.
 
 ## 6. Contrato mobile ↔ API
 
@@ -266,6 +274,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Formulário de atividade mais curto** (branch `feat/mobile-task-form`): descrição e link em "Mais detalhes" (`components/DetailsToggle`), só as disciplinas do foco (`getSubjectOptions`), disciplina, horário e duração em selects ancorados no campo (`components/SelectField`; horário e duração com números de rolar, `WheelPicker`) e resumo dos dias só com mais de um marcado.
 - [x] **Botões escondidos nas janelas** (branch `fix/mobile-modal-buttons`): a altura máxima em `%` valia para o conteúdo, não para a tela, e cortava o fim. Use sempre o `ModalPanel` (`errors/components/ErrorUi`), com os botões fora da rolagem, e `colors.placeholder` nos campos.
 - [x] **Temas rosa e lilás** (branch `feat/mobile-pink-lilac-themes`): cada um em versão clara e escura, em `theme/themeCatalog.ts`. Tema novo precisa de contraste mínimo de 4,5:1 nos textos.
+- [x] **Modo estudo** (branch `feat/study-mode`): aba com cronômetro grande em cada foco, em números ou em círculo animado (uma volta por minuto), totais de hoje, da semana e geral e últimas sessões (regras na seção 4).
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.

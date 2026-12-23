@@ -3,6 +3,7 @@ import { useAuth } from '../../features/auth/AuthProvider';
 import { ErrorsProvider } from '../../features/errors/ErrorsProvider';
 import { EssaysProvider } from '../../features/essays/EssaysProvider';
 import { StudiesImportProvider } from '../../features/import/StudiesImportProvider';
+import { StudyTimerProvider } from '../../features/study-timer/StudyTimerProvider';
 import { SubjectsProvider } from '../../features/subjects/SubjectsProvider';
 import { TasksProvider } from '../../features/tasks/TasksProvider';
 
@@ -20,7 +21,9 @@ export default function TabLayout() {
         <ErrorsProvider>
           <EssaysProvider>
             <StudiesImportProvider>
-              <ResponsiveAppLayout />
+              <StudyTimerProvider>
+                <ResponsiveAppLayout />
+              </StudyTimerProvider>
             </StudiesImportProvider>
           </EssaysProvider>
         </ErrorsProvider>
