@@ -11,8 +11,10 @@ import {
 import { Text, TextInput } from '../../../components/AppText';
 import { useSearchText } from '../../../components/useSearchText';
 import { useTheme } from '../../../theme/ThemeProvider';
+import { formatDateKey } from '../../errors/errorSchedule';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
+import { formatDuration } from '../../week/agendaUtils';
 
 interface ActivityListViewProps {
   tasks: StudyTask[];
@@ -28,23 +30,6 @@ const STATUS_META: Record<StudyTaskStatus, { label: string; color: string }> = {
   doing: { label: 'Fazendo', color: '#3B82F6' },
   done: { label: 'Feito', color: '#22C55E' },
 };
-
-function formatDuration(minutes: number) {
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const remainder = minutes % 60;
-  return remainder === 0 ? `${hours} h` : `${hours} h ${remainder} min`;
-}
-
-function formatTaskDate(date: string) {
-  const [year, month, day] = date.split('-').map(Number);
-  return new Intl.DateTimeFormat('pt-BR', {
-    day: '2-digit',
-    month: 'short',
-  })
-    .format(new Date(year, month - 1, day))
-    .replace('.', '');
-}
 
 export function ActivityListView({
   tasks,
@@ -306,7 +291,7 @@ export function ActivityListView({
                       {task.title}
                     </Text>
                     <Text className="text-xs text-dev-textSecondary">
-                      {formatTaskDate(task.date)} · {task.startTime} ·{' '}
+                      {formatDateKey(task.date)} · {task.startTime} ·{' '}
                       {formatDuration(task.durationMinutes)}
                     </Text>
                   </View>

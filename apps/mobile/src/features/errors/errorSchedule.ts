@@ -1,7 +1,6 @@
 import { getDateKey } from '../tasks/taskTypes';
 import {
   REVIEW_STAGES,
-  type ErrorCorrection,
   type ErrorQuestion,
   type ErrorReview,
   type MasteryCriteria,
@@ -21,14 +20,14 @@ export function addDays(key: string, amount: number) {
   return getDateKey(date);
 }
 
-export function daysBetween(from: string, to: string) {
+function daysBetween(from: string, to: string) {
   // Math.round absorve a hora a mais ou a menos do horário de verão.
   return Math.round(
     (parseDateKey(to).getTime() - parseDateKey(from).getTime()) / 86_400_000,
   );
 }
 
-export function createId() {
+function createId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
@@ -59,22 +58,6 @@ export function isMastered(question: ErrorQuestion) {
     question.solvesSimilar &&
     !getNextReview(question)
   );
-}
-
-export function getMissingCorrectionFields(
-  question: Pick<ErrorQuestion, 'topicId'>,
-  correction: ErrorCorrection,
-): string[] {
-  const missing: string[] = [];
-  if (!correction.category) missing.push('motivo do erro');
-  if (!question.topicId && !correction.contentLabel?.trim()) {
-    missing.push('conteúdo cobrado');
-  }
-  if (!correction.mistakeNotes?.trim()) missing.push('análise da resposta');
-  if (!correction.correctionNotes?.trim()) missing.push('resolução correta');
-  if (!correction.learningNotes?.trim()) missing.push('aprendizado');
-  if (!correction.preventionNotes?.trim()) missing.push('estratégia');
-  return missing;
 }
 
 /** Conclui a correção e agenda as revisões de 1, 7, 15 e 30 dias. */

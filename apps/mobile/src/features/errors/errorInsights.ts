@@ -65,7 +65,7 @@ export function getWeekRange(date: Date, offset = 0): DateRange {
   return { start, end: addDays(start, 6) };
 }
 
-export function getMonthRange(month: Date): DateRange {
+function getMonthRange(month: Date): DateRange {
   return {
     start: getDateKey(new Date(month.getFullYear(), month.getMonth(), 1)),
     end: getDateKey(new Date(month.getFullYear(), month.getMonth() + 1, 0)),

@@ -69,12 +69,6 @@ export class TasksController {
     return this.tasksService.update(user.id, id, dto);
   }
 
-  @Patch(':id/toggle')
-  @ApiOperation({ summary: 'Alterna a conclusão da atividade' })
-  toggle(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string) {
-    return this.tasksService.toggle(user.id, id);
-  }
-
   @Delete(':id')
   @ApiOperation({ summary: 'Remove uma atividade' })
   delete(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string) {

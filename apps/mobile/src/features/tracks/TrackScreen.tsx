@@ -55,6 +55,7 @@ import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
 import { openSafeStudyLink } from '../tasks/studyLink';
 import { useTasks } from '../tasks/TasksProvider';
 import { getDateKey, type StudyTask } from '../tasks/taskTypes';
+import { withoutPastWeeksDone } from '../week/agendaUtils';
 import {
   loadTaskView,
   saveTaskView,
@@ -150,6 +151,7 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
 
   const now = new Date();
   const today = getDateKey(now);
+  const currentTasks = withoutPastWeeksDone(tasks, now);
   const week = getWeekRange(now);
   const weekTasks = tasks.filter(
     (item) => item.date >= week.start && item.date <= week.end,
@@ -168,8 +170,8 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
       items: tasks.filter((item) => !item.completed && item.date >= today),
     },
     {
-      title: 'Concluídas recentemente',
-      items: tasks.filter((item) => item.completed).reverse().slice(0, 10),
+      title: 'Concluídas na semana',
+      items: currentTasks.filter((item) => item.completed).reverse(),
     },
   ].filter((section) => section.items.length > 0);
 
@@ -370,9 +372,9 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
         </View>
         {newTaskButton}
       </View>
-      {tasks.length > 0 && taskView === 'board' ? (
+      {currentTasks.length > 0 && taskView === 'board' ? (
         <TaskStatusBoard
-          tasks={tasks}
+          tasks={currentTasks}
           onOpenTask={(task) => setViewingTaskId(task.id)}
         />
       ) : taskSections.length === 0 ? (

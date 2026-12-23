@@ -15,6 +15,7 @@ import {
   ESSAY_AREAS,
   ESSAY_AREA_MAP,
   ESSAY_STATUSES,
+  formatEssayDate,
   type Essay,
   type EssayArea,
   type EssayStatus,
@@ -25,17 +26,6 @@ interface EssayKanbanBoardProps {
   onOpenEssay: (essay: Essay) => void;
   onAddEssay: (status: EssayStatus) => void;
   onMoveStatus: (essayId: string, status: EssayStatus) => Promise<void>;
-}
-
-function formatShortDate(iso: string) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('pt-BR', {
-    day: '2-digit',
-    month: 'short',
-  })
-    .format(date)
-    .replace('.', '');
 }
 
 export function EssayKanbanBoard({
@@ -130,7 +120,7 @@ function EssayCard({ essay }: { essay: Essay }) {
       <View className="flex-row items-center gap-1.5">
         <CalendarDays color={colors.textSecondary} size={13} />
         <Text className="text-xs text-dev-textSecondary">
-          {formatShortDate(essay.createdAt)}
+          {formatEssayDate(essay.createdAt)}
         </Text>
       </View>
       <KanbanCardTag label={area.label} color={area.color} />

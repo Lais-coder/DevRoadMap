@@ -5,6 +5,7 @@ import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
+import { formatDuration } from '../../week/agendaUtils';
 
 interface ActivitySummaryViewProps {
   tasks: StudyTask[];
@@ -20,14 +21,6 @@ const STATUS_ROWS: {
   { id: 'doing', label: 'Fazendo', color: '#3B82F6' },
   { id: 'done', label: 'Feito', color: '#22C55E' },
 ];
-
-function formatDuration(minutes: number) {
-  if (minutes <= 0) return '0 min';
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const remainder = minutes % 60;
-  return remainder === 0 ? `${hours} h` : `${hours} h ${remainder} min`;
-}
 
 export function ActivitySummaryView({
   tasks,

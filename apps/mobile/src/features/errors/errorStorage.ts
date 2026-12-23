@@ -99,7 +99,7 @@ const LEGACY_CATEGORIES: Record<
  * Converte os registros do formato antigo. As questões não dominadas voltam
  * para "Pendente", porque a correção antiga não tinha todos os passos.
  */
-export function migrateLegacyQuestions(items: unknown[]): ErrorQuestion[] {
+function migrateLegacyQuestions(items: unknown[]): ErrorQuestion[] {
   const text = (value: unknown) =>
     typeof value === 'string' && value.trim() ? value : undefined;
 

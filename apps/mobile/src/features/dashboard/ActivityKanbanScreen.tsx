@@ -18,6 +18,7 @@ import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
 import { openSafeStudyLink } from '../tasks/studyLink';
 import { useTasks } from '../tasks/TasksProvider';
 import type { NewStudyTask, StudyTask } from '../tasks/taskTypes';
+import { withoutPastWeeksDone } from '../week/agendaUtils';
 import { StudyTaskDetailModal } from '../week/components/StudyTaskDetailModal';
 import { TaskFormModal } from '../week/components/TaskFormModal';
 
@@ -50,6 +51,8 @@ export function ActivityKanbanScreen() {
     toggleTask,
   } = useTasks();
   const viewingTask = tasks.find((task) => task.id === viewingTaskId);
+  // O quadro recebe todas: nele, a pessoa escolhe a semana.
+  const currentTasks = withoutPastWeeksDone(tasks, new Date());
 
   async function handleMoveTaskDate(
     taskId: string,
@@ -136,7 +139,7 @@ export function ActivityKanbanScreen() {
 
   const tabs: { id: ActivityTab; label: string; icon: typeof LayoutGrid }[] = [
     { id: 'summary', label: 'Resumo', icon: LayoutGrid },
-    { id: 'board', label: `Quadro (${tasks.length})`, icon: Kanban },
+    { id: 'board', label: `Quadro (${currentTasks.length})`, icon: Kanban },
     { id: 'list', label: 'Lista', icon: List },
   ];
 
@@ -253,7 +256,7 @@ export function ActivityKanbanScreen() {
             />
           ) : (
             <ActivityListView
-              tasks={tasks}
+              tasks={currentTasks}
               isLoading={isLoading}
               onToggleTask={(id) => void handleToggleTask(id)}
               onOpenTask={(task) => setViewingTaskId(task.id)}

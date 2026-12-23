@@ -457,8 +457,6 @@ export const LIGHT_THEMES: ThemeDefinition[] = [
   },
 ];
 
-export const ALL_THEMES: ThemeDefinition[] = [...DARK_THEMES, ...LIGHT_THEMES];
-
 export const DEFAULT_APPEARANCE_SETTINGS: AppearanceSettings = {
   mode: 'dark',
   darkThemeId: 'devroadmap-dark',
@@ -485,7 +483,7 @@ export function getThemeById(
   return list.find((theme) => theme.id === id) ?? list[0];
 }
 
-export function hexToRgbChannels(hex: string): string {
+function hexToRgbChannels(hex: string): string {
   const clean = hex.replace('#', '');
   const r = Number.parseInt(clean.slice(0, 2), 16);
   const g = Number.parseInt(clean.slice(2, 4), 16);

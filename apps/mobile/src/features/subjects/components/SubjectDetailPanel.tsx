@@ -20,7 +20,9 @@ import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../../../components/AppText';
 import { FadeInView } from '../../../components/FadeInView';
 import { useTheme } from '../../../theme/ThemeProvider';
+import { formatDateKey } from '../../errors/errorSchedule';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
+import { formatDuration, withoutPastWeeksDone } from '../../week/agendaUtils';
 import {
   TOPIC_PRIORITY_META,
   TOPIC_STATUS_META,
@@ -70,22 +72,6 @@ interface SubjectDetailPanelProps {
   onToggleTask: (taskId: string) => void;
   onOpenTask: (task: StudyTask) => void;
   onOpenLink: (url: string) => void;
-}
-
-function formatDuration(minutes: number) {
-  if (minutes <= 0) return '0 min';
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const remainder = minutes % 60;
-  return remainder === 0 ? `${hours} h` : `${hours} h ${remainder} min`;
-}
-
-function formatTaskDate(date: string) {
-  const [year, month, day] = date.split('-').map(Number);
-  return new Intl.DateTimeFormat('pt-BR', {
-    day: 'numeric',
-    month: 'short',
-  }).format(new Date(year, month - 1, day));
 }
 
 function getStatusBadgeClasses(status: TopicStatus) {
@@ -333,6 +319,11 @@ export function SubjectDetailPanel({
       ? 0
       : Math.round((completedTopicsCount / topics.length) * 100);
 
+  // Os totais do resumo contam todas; o quadro e a lista, só as atuais.
+  const currentTasks = useMemo(
+    () => withoutPastWeeksDone(tasks, new Date()),
+    [tasks],
+  );
   const todoTasksCount = tasks.filter((task) => task.status === 'todo').length;
   const doingTasksCount = tasks.filter(
     (task) => task.status === 'doing',
@@ -394,7 +385,7 @@ export function SubjectDetailPanel({
   }, [parentTopics, subtopicsByParent, topicFilter]);
 
   const visibleTasks = useMemo(() => {
-    const sorted = [...tasks].sort(
+    const sorted = [...currentTasks].sort(
       (first, second) =>
         second.date.localeCompare(first.date) ||
         first.startTime.localeCompare(second.startTime),
@@ -406,7 +397,7 @@ export function SubjectDetailPanel({
       return sorted.filter((task) => task.status !== 'done');
     }
     return sorted;
-  }, [activityFilter, tasks]);
+  }, [activityFilter, currentTasks]);
 
   function toggleParent(id: string) {
     setCollapsedParents((current) => ({ ...current, [id]: !current[id] }));
@@ -418,7 +409,7 @@ export function SubjectDetailPanel({
     icon: typeof Kanban;
   }[] = [
     { id: 'summary', label: 'Resumo', icon: LayoutGrid },
-    { id: 'board', label: `Quadro (${tasks.length})`, icon: Kanban },
+    { id: 'board', label: `Quadro (${currentTasks.length})`, icon: Kanban },
     { id: 'topics', label: `Conteúdos (${topics.length})`, icon: BookOpen },
     { id: 'list', label: 'Lista', icon: List },
   ];
@@ -703,7 +694,7 @@ export function SubjectDetailPanel({
 
         {activeTab === 'board' ? (
           <SubjectKanbanBoard
-            tasks={tasks}
+            tasks={currentTasks}
             topics={topics}
             onOpenTask={onOpenTask}
             onAddTask={(status) => onAddActivity(status)}
@@ -953,7 +944,7 @@ export function SubjectDetailPanel({
                             {task.title}
                           </Text>
                           <Text className="text-xs text-dev-textSecondary">
-                            {formatTaskDate(task.date)} · {task.startTime} ·{' '}
+                            {formatDateKey(task.date)} · {task.startTime} ·{' '}
                             {formatDuration(task.durationMinutes)}
                           </Text>
                         </View>
