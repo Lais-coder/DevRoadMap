@@ -166,9 +166,9 @@ NestJS 11, Prisma 6 (PostgreSQL/Supabase), `class-validator`, Passport JWT, bcry
 | `saved-links` (SavedLink) | `GET/POST /api/saved-links`, `PATCH/DELETE /api/saved-links/:id` | ✅ |
 | `settings` (UserSettings) | `GET/PUT /api/settings` (a linha padrão é criada com o usuário; `savedAt` nulo = nunca escolheu) | ✅ |
 
-- `login` retorna `{ accessToken, user: { id, name, email, role, createdAt } }`. O payload do JWT é `{ sub, email, role }`, mas o papel válido é sempre o lido do banco.
+- `login` retorna `{ accessToken, user: { id, name, email, role, createdAt } }`. O payload do JWT é `{ sub, email, role, ver }`, mas o papel válido é sempre o lido do banco.
 - `login` responde `429` depois de 5 erros em 15 minutos para o mesmo e-mail e rede (`auth/login-attempts.service.ts`, tabela `login_attempts`). Há também um limite de 30 erros por rede e de 50 por e-mail. Vale igual para e-mails sem conta; o acerto zera a contagem, e redefinir a senha pelo admin libera a pessoa.
-- `JwtStrategy` confere em cada requisição se o usuário ainda existe (`401`) e se está ativo (`403`). O decorator `@CurrentUser()` injeta `{ id, email, name, role }`.
+- `JwtStrategy` confere em cada requisição se o usuário ainda existe (`401`), se está ativo (`403`) e se `ver` é igual a `User.tokenVersion` (`401`). Redefinir a senha aumenta a versão e encerra as sessões abertas. O decorator `@CurrentUser()` injeta `{ id, email, name, role }`.
 - Autorização por papel: `@Roles(...)` + `RolesGuard` (`src/auth/`). Rotas de estudo usam `@Roles('user')`; as de gestão, `@Roles('admin')`.
 
 ### 5.1 Usuários, admin e isolamento de dados (multiusuário)
@@ -297,6 +297,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Quadro de atividades no foco** (branch `feat/track-task-board`): a aba Atividades alterna entre lista (padrão) e quadro. No quadro (`tasks/components/TaskStatusBoard`), arrastar o card muda o status: com mouse, na hora; com o dedo, segurando antes. Dentro da coluna, a ordem é por data.
 - [x] **Quadros padronizados** (mesma branch): todos usam `components/KanbanBoard` (arraste, rolagem na borda, volta do card se a API falhar) e `KanbanCard`: focos, "Quadro de atividades", disciplina, redações e caderno de erros. Quadro novo deve usar o mesmo componente. O caderno de erros não recebe `onMove`, porque o status vem do fluxo. No quadro do menu, soltar o card em um dia muda a data.
 - [x] **Limite de tentativas de login** (branch `feat/login-attempt-limit`): contagem no banco, para valer entre reinícios e instâncias da API (regras na seção da API).
+- [x] **Redefinir a senha encerra as sessões** (branch `feat/end-sessions-on-reset`): `User.tokenVersion` vai no token; tokens de antes dessa versão continuam valendo até a próxima redefinição.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed. Na hospedagem, definir `TRUST_PROXY_HOPS` com o número de proxies: sem isso, todos parecem vir do mesmo IP e dividem o limite de login.
@@ -306,7 +307,6 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 **Pendências conhecidas**
 - `apps/mobile/src/features/subjects/subjectSeedData.ts` está vazio (remover ou implementar).
 - Não há testes automatizados (nem no mobile, nem na API).
-- Redefinir a senha não encerra as sessões já abertas do usuário: o token antigo vale até expirar (`JWT_EXPIRES_IN`). Para bloquear na hora, desative a conta.
 
 ## 8. Assistente (planejado)
 

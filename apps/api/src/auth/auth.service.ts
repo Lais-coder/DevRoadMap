@@ -36,11 +36,17 @@ export class AuthService {
     private readonly loginAttempts: LoginAttemptsService,
   ) {}
 
-  private async signToken(user: { id: string; email: string; role: UserRole }) {
+  private async signToken(user: {
+    id: string;
+    email: string;
+    role: UserRole;
+    tokenVersion: number;
+  }) {
     return this.jwtService.signAsync({
       sub: user.id,
       email: user.email,
       role: user.role,
+      ver: user.tokenVersion,
     });
   }
 
@@ -50,7 +56,12 @@ export class AuthService {
 
     const user = await this.prisma.user.findUnique({
       where: { email },
-      select: { ...publicUserSelect, passwordHash: true, isActive: true },
+      select: {
+        ...publicUserSelect,
+        passwordHash: true,
+        isActive: true,
+        tokenVersion: true,
+      },
     });
 
     // Sem conta, confere um hash qualquer: o tempo de resposta não pode

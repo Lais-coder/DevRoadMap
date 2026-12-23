@@ -114,6 +114,8 @@ model User {
   passwordHash String
   role         UserRole @default(user)
   isActive     Boolean  @default(true)
+  /// Vai no token. Aumentar o valor encerra as sessões abertas.
+  tokenVersion Int      @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
