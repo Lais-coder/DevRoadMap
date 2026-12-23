@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Text } from '../../../components/AppText';
 import {
   formatClock,
-  getElapsedSeconds,
   type ClockView,
   type StudyTimer,
 } from '../studySessionTypes';
+import { useElapsedSeconds } from '../useElapsedSeconds';
 import { MinuteRing } from './MinuteRing';
 
 /** Largura de cada caractere em relação ao tamanho da letra. */
@@ -23,35 +23,21 @@ const CIRCLE_TEXT_WIDTH = 0.76;
 export function Stopwatch({
   timer,
   view,
+  maxFontSize = MAX_FONT_SIZE,
+  maxCircleSize = MAX_CIRCLE_SIZE,
 }: {
   timer: StudyTimer | null;
   view: ClockView;
+  maxFontSize?: number;
+  maxCircleSize?: number;
 }) {
-  const [now, setNow] = useState(() => Date.now());
   const [width, setWidth] = useState(0);
-  const accumulatedMs = timer?.accumulatedMs ?? 0;
-  const runningSince = timer?.runningSince ?? null;
-  const isRunning = runningSince !== null;
-
-  useEffect(() => {
-    if (runningSince === null) return;
-    // Acorda logo após cada segundo virar, para os números trocarem no ritmo.
-    const tick = () => {
-      const current = Date.now();
-      const elapsedMs = accumulatedMs + Math.max(0, current - runningSince);
-      setNow(current);
-      timeout = setTimeout(tick, 1005 - (elapsedMs % 1000));
-    };
-    let timeout = setTimeout(tick, 0);
-    return () => clearTimeout(timeout);
-  }, [accumulatedMs, runningSince]);
-
-  const elapsed = timer ? getElapsedSeconds(timer, now) : 0;
-  const clock = formatClock(elapsed);
+  const isRunning = timer !== null && timer.runningSince !== null;
+  const clock = formatClock(useElapsedSeconds(timer));
   const isCircle = view === 'circle';
-  const size = Math.min(MAX_CIRCLE_SIZE, width);
+  const size = Math.min(maxCircleSize, width);
   const fontSize = Math.min(
-    MAX_FONT_SIZE,
+    maxFontSize,
     Math.floor((isCircle ? size * CIRCLE_TEXT_WIDTH : width) / CLOCK_WIDTH),
   );
 

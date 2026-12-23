@@ -8,7 +8,7 @@ import {
   Target,
   Timer,
 } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { Text } from '../../components/AppText';
@@ -92,17 +92,16 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
   const questionModals = useQuestionModals(track);
 
   const [activeTab, setActiveTab] = useState<TrackTab>('summary');
-  // Outro foco pode abrir esta página direto no cronômetro. O parâmetro é
-  // consumido, para o mesmo pedido poder se repetir.
-  const { tab: requestedTab } = useLocalSearchParams<{ tab?: string }>();
-  const [lastRequestedTab, setLastRequestedTab] = useState<string>();
-  if (requestedTab !== lastRequestedTab) {
-    setLastRequestedTab(requestedTab);
-    if (requestedTab === 'study') setActiveTab('study');
+  // O aviso do cronômetro e os outros focos abrem esta página direto nele.
+  const { tab, request } = useLocalSearchParams<{
+    tab?: string;
+    request?: string;
+  }>();
+  const [lastRequest, setLastRequest] = useState<string>();
+  if (request !== lastRequest) {
+    setLastRequest(request);
+    if (tab === 'study') setActiveTab('study');
   }
-  useEffect(() => {
-    if (requestedTab) router.setParams({ tab: undefined });
-  }, [requestedTab]);
   const [isChoosing, setIsChoosing] = useState(false);
   const [form, setForm] = useState<FormModal | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<StudyTask | null>(null);

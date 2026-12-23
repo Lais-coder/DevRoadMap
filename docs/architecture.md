@@ -116,6 +116,8 @@ Cada foco (`StudyTrack`: `uece`, `concurso`, `enem`, `ingles`) tem uma página c
 ### Modo estudo (cronômetro)
 - Há **um cronômetro por vez** por conta e aparelho (`StudyTimerProvider`). Ele guarda a hora de início, não um contador: continua contando fora da tela, em segundo plano ou após recarregar, até pausar.
 - Concluir envia a sessão (`StudySession`) com foco, dia do início no fuso do aparelho e segundos sem as pausas (até 24 h). Se falhar, o cronômetro fica pausado para tentar de novo; `[userId, startedAt]` é único, então reenviar não duplica.
+- Com um cronômetro aberto (rodando ou pausado), o menu e o topo do celular mostram foco e tempo (`OpenTimerIndicator`); o toque abre o modo estudo daquele foco.
+- A tela cheia (`StudyFullscreen`) mostra só o cronômetro. No navegador usa também a tela cheia do próprio navegador, quando há suporte; com o tempo rodando, `expo-keep-awake` impede a tela de apagar.
 
 ### Caderno de erros e revisões (regras)
 As revisões são **das questões do caderno**, não de atividades. **Quem aplica as regras é a API** (`apps/api/src/errors/error-schedule.ts`): o app envia a correção ou o resultado da revisão com o dia do aparelho (`today`, aceito com até 1 dia de diferença) e recebe a questão atualizada. O mobile mantém as mesmas funções em `errors/errorSchedule.ts` (agenda e dados de exemplo) — **mude os dois lados juntos** — e os indicadores em `errors/errorInsights.ts`.
@@ -275,6 +277,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Botões escondidos nas janelas** (branch `fix/mobile-modal-buttons`): a altura máxima em `%` valia para o conteúdo, não para a tela, e cortava o fim. Use sempre o `ModalPanel` (`errors/components/ErrorUi`), com os botões fora da rolagem, e `colors.placeholder` nos campos.
 - [x] **Temas rosa e lilás** (branch `feat/mobile-pink-lilac-themes`): cada um em versão clara e escura, em `theme/themeCatalog.ts`. Tema novo precisa de contraste mínimo de 4,5:1 nos textos.
 - [x] **Modo estudo** (branch `feat/study-mode`): aba com cronômetro grande em cada foco, em números ou em círculo animado (uma volta por minuto), totais de hoje, da semana e geral e últimas sessões (regras na seção 4).
+- [x] **Aviso de cronômetro aberto e tela cheia** (branch `feat/study-timer-indicator`).
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
