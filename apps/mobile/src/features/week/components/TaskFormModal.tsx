@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronDown, X } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 
 import { Text, TextInput } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
+import { DetailsToggle } from '../../../components/DetailsToggle';
+import { OptionSelect } from '../../../components/SelectField';
 import { useTheme } from '../../../theme/ThemeProvider';
+import { ModalPanel } from '../../errors/components/ErrorUi';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import { isValidStudyLink } from '../../tasks/studyLink';
 import type {
@@ -15,13 +18,13 @@ import type {
 } from '../../tasks/taskTypes';
 import { getDateKey } from '../../tasks/taskTypes';
 import { TrackSelect } from '../../tracks/components/TrackChips';
-import { STUDY_TRACK_MAP, type StudyTrack } from '../../tracks/trackTypes';
-import { WheelPicker } from './WheelPicker';
+import {
+  getSubjectOptions,
+  STUDY_TRACK_MAP,
+  type StudyTrack,
+} from '../../tracks/trackTypes';
+import { DurationSelect, StartTimeSelect } from './TimeSelects';
 
-const START_HOURS = Array.from({ length: 24 }, (_, index) => index);
-const MINUTES = Array.from({ length: 60 }, (_, index) => index);
-const DURATION_HOURS = Array.from({ length: 25 }, (_, index) => index);
-const NONZERO_MINUTES = Array.from({ length: 59 }, (_, index) => index + 1);
 const WEEKDAYS = [
   { index: 0, label: 'Seg', accessibilityLabel: 'Segunda-feira' },
   { index: 1, label: 'Ter', accessibilityLabel: 'Terça-feira' },
@@ -31,8 +34,6 @@ const WEEKDAYS = [
   { index: 5, label: 'Sáb', accessibilityLabel: 'Sábado' },
   { index: 6, label: 'Dom', accessibilityLabel: 'Domingo' },
 ] as const;
-type ActivePicker = 'time' | 'duration' | null;
-
 interface TaskFormModalProps {
   visible: boolean;
   selectedDate: Date;
@@ -75,17 +76,6 @@ function getWeekStart(date: Date) {
   return weekStart;
 }
 
-function formatDuration(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  const remainder = minutes % 60;
-
-  if (hours === 0) {
-    return `${remainder} min`;
-  }
-
-  return remainder === 0 ? `${hours} h` : `${hours} h ${remainder} min`;
-}
-
 export function TaskFormModal({
   visible,
   selectedDate,
@@ -100,6 +90,8 @@ export function TaskFormModal({
   onSave,
 }: TaskFormModalProps) {
   const { colors } = useTheme();
+  // Mais claro que o texto secundário, para não parecer um campo preenchido.
+  const placeholderColor = `${colors.textSecondary}80`;
   const { subjects } = useSubjects();
   const [title, setTitle] = useState(task?.title ?? initialTitle ?? '');
   const [description, setDescription] = useState(task?.description ?? '');
@@ -115,6 +107,10 @@ export function TaskFormModal({
     task?.topicId ?? initialTopicId,
   );
   const [track, setTrack] = useState(task ? task.track : initialTrack);
+  const [showDetails, setShowDetails] = useState(
+    Boolean(description || studyLink),
+  );
+  const subjectOptions = getSubjectOptions(subjects, track, subjectId);
   const [selectedWeekdays, setSelectedWeekdays] = useState<number[]>(() => [
     (selectedDate.getDay() + 6) % 7,
   ]);
@@ -124,17 +120,8 @@ export function TaskFormModal({
   const [durationMinutes, setDurationMinutes] = useState(() =>
     getInitialDuration(task?.durationMinutes),
   );
-  const [activePicker, setActivePicker] = useState<ActivePicker>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const durationHours = Math.floor(durationMinutes / 60);
-  const durationRemainder = durationMinutes % 60;
-  const durationMinuteOptions =
-    durationHours === 24
-      ? [0]
-      : durationHours === 0
-        ? NONZERO_MINUTES
-        : MINUTES;
   const weekStart = getWeekStart(selectedDate);
   const selectedDaySummary = selectedWeekdays
     .map((weekday) => {
@@ -148,6 +135,17 @@ export function TaskFormModal({
       return dayLabel ? `${dayLabel}, ${dateLabel}` : dateLabel;
     })
     .join(' · ');
+  // Ao criar, o cabeçalho acompanha os dias marcados.
+  function getHeaderDate() {
+    if (task) return formatSelectedDate(selectedDate);
+    if (selectedWeekdays.length === 0) return 'Nenhum dia selecionado';
+    if (selectedWeekdays.length > 1) {
+      return `${selectedWeekdays.length} dias da semana`;
+    }
+    const date = new Date(weekStart);
+    date.setDate(weekStart.getDate() + selectedWeekdays[0]);
+    return formatSelectedDate(date);
+  }
 
   async function handleSave() {
     const normalizedTitle = title.trim();
@@ -163,6 +161,7 @@ export function TaskFormModal({
     }
 
     if (normalizedStudyLink && !isValidStudyLink(normalizedStudyLink)) {
+      setShowDetails(true);
       setError('Informe um link válido começando com http:// ou https://.');
       return;
     }
@@ -187,7 +186,7 @@ export function TaskFormModal({
       durationMinutes < 1 ||
       durationMinutes > 1440
     ) {
-      setError('A duração deve ser de 1 a 1440 minutos.');
+      setError('A duração deve ser de 1 minuto a 24 horas.');
       return;
     }
 
@@ -227,16 +226,6 @@ export function TaskFormModal({
     }
   }
 
-  function handleDurationHoursChange(hours: number) {
-    const minutes =
-      hours === 24
-        ? 0
-        : hours === 0 && durationRemainder === 0
-          ? 1
-          : durationRemainder;
-    setDurationMinutes(hours * 60 + minutes);
-  }
-
   function toggleWeekday(weekday: number) {
     setSelectedWeekdays((current) =>
       current.includes(weekday)
@@ -245,75 +234,6 @@ export function TaskFormModal({
     );
   }
 
-  const pickerOverlay = activePicker ? (
-    <View className="absolute inset-0 z-20 items-center justify-center bg-black/40 px-4 py-6">
-      <Pressable
-        accessible={false}
-        onPress={() => setActivePicker(null)}
-        className="absolute inset-0"
-      />
-      <View className="w-full max-w-[360px] gap-4 rounded-[28px] border border-dev-border bg-dev-surface p-5">
-        <View className="flex-row justify-end">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Fechar seletor"
-            onPress={() => setActivePicker(null)}
-            className="h-9 w-9 items-center justify-center rounded-full bg-dev-secondary"
-          >
-            <X color={colors.textSecondary} size={17} />
-          </Pressable>
-        </View>
-
-        <View className="flex-row items-center justify-center gap-3">
-          {activePicker === 'time' ? (
-            <>
-              <View>
-                <WheelPicker
-                  accessibilityLabel="Hora de início"
-                  options={START_HOURS}
-                  value={startHour}
-                  onValueChange={setStartHour}
-                />
-              </View>
-              <Text className="text-xl text-dev-text">:</Text>
-              <View>
-                <WheelPicker
-                  accessibilityLabel="Minuto de início"
-                  options={MINUTES}
-                  value={startMinute}
-                  onValueChange={setStartMinute}
-                />
-              </View>
-            </>
-          ) : (
-            <>
-              <View>
-                <WheelPicker
-                  accessibilityLabel="Horas de duração"
-                  options={DURATION_HOURS}
-                  value={durationHours}
-                  onValueChange={handleDurationHoursChange}
-                />
-              </View>
-              <Text className="text-xs text-dev-text">h</Text>
-              <View>
-                <WheelPicker
-                  key={durationHours}
-                  accessibilityLabel="Minutos de duração"
-                  options={durationMinuteOptions}
-                  value={durationRemainder}
-                  onValueChange={(minutes) =>
-                    setDurationMinutes(durationHours * 60 + minutes)
-                  }
-                />
-              </View>
-            </>
-          )}
-        </View>
-      </View>
-    </View>
-  ) : null;
-
   return (
     <AnimatedModal
       visible={visible}
@@ -321,12 +241,12 @@ export function TaskFormModal({
       backdropDisabled={isSaving}
       variant="dialog"
       keyboardAvoiding
-      overlay={pickerOverlay}
     >
       <SafeAreaView
         edges={['top', 'bottom']}
-        className="max-h-[88%] w-full max-w-[560px] rounded-[28px] border border-dev-border bg-dev-surface"
+        className="w-full max-w-[560px]"
       >
+        <ModalPanel className="overflow-hidden rounded-[28px] border border-dev-border bg-dev-surface">
             <ScrollView
               className="shrink"
               keyboardShouldPersistTaps="handled"
@@ -338,7 +258,7 @@ export function TaskFormModal({
                     {task ? 'Editar atividade' : 'Nova atividade'}
                   </Text>
                   <Text className="text-sm text-dev-textSecondary">
-                    {formatSelectedDate(selectedDate)}
+                    {getHeaderDate()}
                     {initialTrack
                       ? ` · ${STUDY_TRACK_MAP[initialTrack].label}`
                       : ''}
@@ -364,7 +284,7 @@ export function TaskFormModal({
                   value={title}
                   onChangeText={setTitle}
                   placeholder="Ex.: Fundamentos de TypeScript"
-                  placeholderTextColor={colors.textSecondary}
+                  placeholderTextColor={placeholderColor}
                   maxLength={80}
                   returnKeyType="next"
                   className="min-h-12 rounded-2xl border border-dev-border bg-dev-background px-4 text-base text-dev-text"
@@ -376,111 +296,23 @@ export function TaskFormModal({
               )}
 
               {subjects.length > 0 && (
-                <View className="gap-2">
-                  <Text className="text-sm text-dev-text">
-                    Disciplina
-                  </Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerClassName="gap-2"
-                  >
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: !subjectId }}
-                      onPress={() => {
-                        setSubjectId(undefined);
-                        setTopicId(undefined);
-                      }}
-                      className={`min-h-10 items-center justify-center rounded-xl border px-3.5 ${
-                        !subjectId
-                          ? 'border-dev-primary bg-dev-secondary'
-                          : 'border-dev-border bg-dev-background'
-                      }`}
-                    >
-                      <Text
-                        className={`text-xs ${
-                          !subjectId
-                            ? 'text-dev-primaryLight'
-                            : 'text-dev-textSecondary'
-                        }`}
-                      >
-                        Nenhuma
-                      </Text>
-                    </Pressable>
-                    {subjects.map((subject) => {
-                      const isSelected = subjectId === subject.id;
-                      return (
-                        <Pressable
-                          key={subject.id}
-                          accessibilityRole="button"
-                          accessibilityState={{ selected: isSelected }}
-                          onPress={() => {
-                            setSubjectId(subject.id);
-                            if (subjectId !== subject.id) {
-                              setTopicId(undefined);
-                            }
-                          }}
-                          className={`min-h-10 flex-row items-center gap-2 rounded-xl border px-3.5 ${
-                            isSelected
-                              ? 'border-dev-primary bg-dev-secondary'
-                              : 'border-dev-border bg-dev-background'
-                          }`}
-                        >
-                          <View
-                            className="h-2.5 w-2.5 rounded-full"
-                            style={{ backgroundColor: subject.color }}
-                          />
-                          <Text
-                            className={`text-xs ${
-                              isSelected
-                                ? 'text-dev-text'
-                                : 'text-dev-textSecondary'
-                            }`}
-                          >
-                            {subject.name}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </ScrollView>
-                </View>
+                <OptionSelect
+                  label="Disciplina"
+                  options={[
+                    { value: undefined, label: 'Nenhuma' },
+                    ...subjectOptions.map((subject) => ({
+                      value: subject.id,
+                      label: subject.name,
+                      color: subject.color,
+                    })),
+                  ]}
+                  value={subjectId}
+                  onChange={(nextId) => {
+                    setSubjectId(nextId);
+                    if (nextId !== subjectId) setTopicId(undefined);
+                  }}
+                />
               )}
-
-              <View className="gap-2">
-                <Text className="text-sm text-dev-text">
-                  Descrição
-                </Text>
-                <TextInput
-                  accessibilityLabel="Descrição da atividade"
-                  value={description}
-                  onChangeText={setDescription}
-                  placeholder="Anote detalhes importantes"
-                  placeholderTextColor={colors.textSecondary}
-                  maxLength={500}
-                  multiline
-                  textAlignVertical="top"
-                  className="min-h-20 rounded-2xl border border-dev-border bg-dev-background px-4 py-3 text-base text-dev-text"
-                />
-              </View>
-
-              <View className="gap-2">
-                <Text className="text-sm text-dev-text">
-                  Link para estudar
-                </Text>
-                <TextInput
-                  accessibilityLabel="Link para estudar"
-                  value={studyLink}
-                  onChangeText={setStudyLink}
-                  placeholder="https://..."
-                  placeholderTextColor={colors.textSecondary}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  keyboardType="url"
-                  maxLength={2048}
-                  className="min-h-12 rounded-2xl border border-dev-border bg-dev-background px-4 text-base text-dev-text"
-                />
-              </View>
 
               {!task && (
                 <View className="gap-2">
@@ -516,88 +348,77 @@ export function TaskFormModal({
                       );
                     })}
                   </View>
-                  <View className="gap-1 rounded-xl border border-dev-border bg-dev-background px-3 py-2.5">
-                    <Text className="text-sm text-dev-text">
-                      {selectedWeekdays.length === 1
-                        ? '1 atividade será criada na semana selecionada'
-                        : `${selectedWeekdays.length} atividades serão criadas na semana selecionada`}
-                    </Text>
+                  {selectedWeekdays.length > 1 ? (
                     <Text className="text-xs leading-5 text-dev-textSecondary">
-                      {selectedDaySummary || 'Nenhum dia selecionado'}
+                      {`${selectedWeekdays.length} atividades: ${selectedDaySummary}`}
                     </Text>
-                  </View>
+                  ) : null}
                 </View>
               )}
 
               <View className="flex-row gap-3">
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Horário, ${String(startHour).padStart(2, '0')}:${String(startMinute).padStart(2, '0')}`}
-                  accessibilityState={{ expanded: activePicker === 'time' }}
-                  onPress={() =>
-                    setActivePicker((current) =>
-                      current === 'time' ? null : 'time',
-                    )
-                  }
-                  className="min-h-16 flex-1 flex-row items-center justify-between rounded-2xl border border-dev-border bg-dev-background px-4 active:opacity-80"
-                >
-                  <View className="gap-1">
-                    <Text className="text-xs text-dev-textSecondary">
-                      Horário
-                    </Text>
-                    <Text className="text-lg text-dev-text">
-                      {String(startHour).padStart(2, '0')}:
-                      {String(startMinute).padStart(2, '0')}
-                    </Text>
-                  </View>
-                  <ChevronDown
-                    color={colors.textSecondary}
-                    size={18}
-                    style={{
-                      transform: [
-                        {
-                          rotate: activePicker === 'time' ? '180deg' : '0deg',
-                        },
-                      ],
+                <View className="min-w-0 flex-1">
+                  <StartTimeSelect
+                    hour={startHour}
+                    minute={startMinute}
+                    onChange={(hour, minute) => {
+                      setStartHour(hour);
+                      setStartMinute(minute);
                     }}
                   />
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Duração, ${formatDuration(durationMinutes)}`}
-                  accessibilityState={{
-                    expanded: activePicker === 'duration',
-                  }}
-                  onPress={() =>
-                    setActivePicker((current) =>
-                      current === 'duration' ? null : 'duration',
-                    )
-                  }
-                  className="min-h-16 flex-1 flex-row items-center justify-between rounded-2xl border border-dev-border bg-dev-background px-4 active:opacity-80"
-                >
-                  <View className="gap-1">
-                    <Text className="text-xs text-dev-textSecondary">
-                      Duração
-                    </Text>
-                    <Text className="text-lg text-dev-text">
-                      {formatDuration(durationMinutes)}
-                    </Text>
-                  </View>
-                  <ChevronDown
-                    color={colors.textSecondary}
-                    size={18}
-                    style={{
-                      transform: [
-                        {
-                          rotate:
-                            activePicker === 'duration' ? '180deg' : '0deg',
-                        },
-                      ],
-                    }}
+                </View>
+                <View className="min-w-0 flex-1">
+                  <DurationSelect
+                    value={durationMinutes}
+                    onChange={setDurationMinutes}
                   />
-                </Pressable>
+                </View>
               </View>
 
+              <DetailsToggle
+                expanded={showDetails}
+                onToggle={() => setShowDetails((value) => !value)}
+              />
+              {showDetails ? (
+                <>
+                  <View className="gap-2">
+                    <Text className="text-sm text-dev-text">
+                      Descrição
+                    </Text>
+                    <TextInput
+                      accessibilityLabel="Descrição da atividade"
+                      value={description}
+                      onChangeText={setDescription}
+                      placeholder="Anote detalhes importantes"
+                      placeholderTextColor={placeholderColor}
+                      maxLength={500}
+                      multiline
+                      textAlignVertical="top"
+                      className="min-h-20 rounded-2xl border border-dev-border bg-dev-background px-4 py-3 text-base text-dev-text"
+                    />
+                  </View>
+
+                  <View className="gap-2">
+                    <Text className="text-sm text-dev-text">
+                      Link para estudar
+                    </Text>
+                    <TextInput
+                      accessibilityLabel="Link para estudar"
+                      value={studyLink}
+                      onChangeText={setStudyLink}
+                      placeholder="https://..."
+                      placeholderTextColor={placeholderColor}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      keyboardType="url"
+                      maxLength={2048}
+                      className="min-h-12 rounded-2xl border border-dev-border bg-dev-background px-4 text-base text-dev-text"
+                    />
+                  </View>
+                </>
+              ) : null}
+            </ScrollView>
+            <View className="gap-3 border-t border-dev-border px-5 py-4">
               {error && (
                 <Text accessibilityRole="alert" className="text-sm text-dev-danger">
                   {error}
@@ -625,8 +446,9 @@ export function TaskFormModal({
                   </Text>
                 </Pressable>
               </View>
-            </ScrollView>
-          </SafeAreaView>
+            </View>
+        </ModalPanel>
+      </SafeAreaView>
     </AnimatedModal>
   );
 }
