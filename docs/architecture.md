@@ -108,7 +108,7 @@ Cada foco (`StudyTrack`: `uece`, `concurso`, `enem`, `ingles`) tem uma página c
 - Atividades, questões e redações têm um `track` opcional. Se definido, o item aparece só naquela página; sem ele, segue os focos da disciplina (redações não têm disciplina). A regra está em `belongsToTrack` (`tracks/trackTypes.ts`).
 - Itens criados dentro de uma página já nascem com o foco dela.
 - O foco é obrigatório ao registrar uma questão. As que ficam sem foco próprio e sem disciplina ligada a um foco (antigas, ou após excluir a disciplina) aparecem no `UnclassifiedNotice` para serem classificadas.
-- Metas mensais têm `track`, mas ficam só na tela "Metas de estudos", com filtro por foco. As antigas, sem foco, aparecem como "Geral" em qualquer filtro.
+- Metas mensais têm `track`, e são criadas e excluídas só na tela "Metas de estudos", com filtro por foco. O Resumo de cada foco começa com as metas do mês dele, que podem ser marcadas ali. As antigas, sem foco, aparecem como "Geral" em qualquer filtro.
 
 ### Caderno de erros e revisões (regras)
 As revisões são **das questões do caderno**, não de atividades. **Quem aplica as regras é a API** (`apps/api/src/errors/error-schedule.ts`): o app envia a correção ou o resultado da revisão com o dia do aparelho (`today`, aceito com até 1 dia de diferença) e recebe a questão atualizada. O mobile mantém as mesmas funções em `errors/errorSchedule.ts` (agenda e dados de exemplo) — **mude os dois lados juntos** — e os indicadores em `errors/errorInsights.ts`.
@@ -260,6 +260,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Mobile: gestão completa de usuários** (branch `feat/mobile-admin-manage-users`): tocar no usuário abre o `ManageUserModal`, uma janela única com um passo por ação (editar, redefinir senha, desativar/reativar e excluir com aviso).
 - [x] **Nova fonte e Agenda refeita** (branch `feat/mobile-agenda-layout`): Plus Jakarta Sans em todo o app; "Cronograma de estudos" virou "Agenda", com filtro por foco, faixa da semana, cartão "A seguir" e mês com a contagem de atividades. O `AgendaPanel` (semana + lista do dia) e o `useTaskActions` (criar, ver, editar, concluir e excluir) são compartilhados com a Visão geral.
 - [x] **Metas centralizadas** (mesma branch): tela "Metas de estudos" no menu Acompanhamento; as metas saíram das páginas de cada foco.
+- [x] **Metas do mês em cada foco** (branch `feat/mobile-track-goals`): cartão no início do Resumo do foco, com atalho para a tela de metas já filtrada.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
