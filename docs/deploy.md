@@ -3,6 +3,8 @@
 - **Banco e API:** Render, pelo [render.yaml](../render.yaml).
 - **Frontend (web):** Vercel, pelo [apps/mobile/vercel.json](../apps/mobile/vercel.json).
 
+Em produção: site em <https://meufoco-app.vercel.app> e API em <https://meufoco-api.onrender.com>.
+
 Senhas e segredos são preenchidos só nos painéis. Nunca os coloque no repositório.
 
 ## Custos (preços vistos em 23/12/2026)
@@ -23,19 +25,19 @@ Os dois serviços publicam a branch `main`. Antes de começar, leve `dev` para `
 
 ### 1. Render (banco e API)
 
-1. No [painel do Render](https://dashboard.render.com), abra **New > Blueprint** e conecte o repositório.
+1. No [painel do Render](https://dashboard.render.com), abra **[New > Blueprint](https://dashboard.render.com/select-repo?type=blueprint)** e conecte o repositório. Não use **New Web Service**: ele cria só a API, sem o banco.
 2. Escolha a branch `main`.
 3. Preencha os valores pedidos. Se o painel não pedir algum, preencha em **meufoco-api > Environment** e publique de novo:
-   - `CORS_ORIGIN`: o endereço esperado na Vercel, por exemplo `https://meufoco.vercel.app`. É corrigido no passo 3.
+   - `CORS_ORIGIN`: o endereço esperado na Vercel, por exemplo `https://meufoco-app.vercel.app`. É corrigido no passo 3.
    - `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` (8 a 128 caracteres): o primeiro administrador.
 4. Confira o preço e clique em **Deploy Blueprint**. O build cria as tabelas e o administrador.
 5. Abra `https://<endereço-da-api>/api/health`. O esperado é `"database":"connected"`.
 
 ### 2. Vercel (frontend)
 
-1. Em **Add New > Project**, importe o repositório e use `meufoco` como nome do projeto (o endereço nasce dele).
+1. Em **Add New > Project**, importe o repositório e use `meufoco-app` como nome do projeto (o endereço nasce dele).
 2. Em **Root Directory**, escolha `apps/mobile`. As outras opções vêm do `vercel.json`.
-3. Crie a variável `EXPO_PUBLIC_API_URL` com `https://<endereço-da-api>/api`.
+3. Crie a variável `EXPO_PUBLIC_API_URL` com `https://<endereço-da-api>/api`, incluindo o `/api`, e marque o tipo **Config** (a Vercel recusa **Secret** em `EXPO_PUBLIC_*`).
 4. Publique e confira se a branch de produção é a `main`.
 
 ### 3. Ligar os dois
@@ -47,12 +49,12 @@ Os dois serviços publicam a branch `main`. Antes de começar, leve `dev` para `
 
 ### 4. Conferir o limite de login
 
-`TRUST_PROXY_HOPS=1` é a recomendação do Render, mas a documentação não detalha o cabeçalho com o IP. Confira uma vez:
+O limite usa o IP que a Cloudflare, na frente do Render, envia em `CF-Connecting-IP` (`CLIENT_IP_HEADER`). Contar proxies (`trust proxy`, a recomendação do Render) não funcionou em produção. Depois de mudar algo nessa parte, confira:
 
 1. No computador, erre a senha de um e-mail inexistente 5 vezes. A quinta deve responder "Muitas tentativas de login".
 2. No celular, pela rede móvel (sem Wi-Fi), tente o mesmo e-mail. Deve aparecer "E-mail ou senha inválidos".
 
-Se o computador não for bloqueado ou se o celular já começar bloqueado, o número de proxies está errado.
+Se o computador não for bloqueado ou se o celular já começar bloqueado, o IP lido está errado.
 
 ## Próximas publicações
 
