@@ -1,15 +1,14 @@
-import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Text } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
-import { useTheme } from '../../../theme/ThemeProvider';
+import { DetailsToggle } from '../../../components/DetailsToggle';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import { isValidStudyLink } from '../../tasks/studyLink';
 import { TrackSelect } from '../../tracks/components/TrackChips';
 import {
+  getSubjectOptions,
   hasAnyTrack,
   STUDY_TRACK_MAP,
   type StudyTrack,
@@ -47,7 +46,6 @@ export function ErrorFormModal({
   onClose,
   onSave,
 }: ErrorFormModalProps) {
-  const { colors } = useTheme();
   const { subjects, topics } = useSubjects();
   const [title, setTitle] = useState(errorItem?.title ?? '');
   const [kind, setKind] = useState<ErrorKind>(errorItem?.kind ?? 'wrong');
@@ -67,17 +65,7 @@ export function ErrorFormModal({
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Só as disciplinas do foco. Se nenhuma foi ligada a ele, mostra todas.
-  const trackSubjects = subjects.filter(
-    (subject) => track && subject.tracks.includes(track),
-  );
-  const availableSubjects =
-    trackSubjects.length > 0
-      ? subjects.filter(
-          (subject) =>
-            trackSubjects.includes(subject) || subject.id === subjectId,
-        )
-      : subjects;
+  const availableSubjects = getSubjectOptions(subjects, track, subjectId);
   const availableTopics = topics.filter(
     (topic) => topic.subjectId === subjectId,
   );
@@ -245,21 +233,10 @@ export function ErrorFormModal({
                 />
               ) : null}
 
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: showDetails }}
-                onPress={() => setShowDetails((value) => !value)}
-                className="min-h-10 flex-row items-center gap-2 self-start active:opacity-80"
-              >
-                {showDetails ? (
-                  <ChevronUp color={colors.primaryLight} size={16} />
-                ) : (
-                  <ChevronDown color={colors.primaryLight} size={16} />
-                )}
-                <Text className="text-sm text-dev-primaryLight">
-                  {showDetails ? 'Menos detalhes' : 'Mais detalhes'}
-                </Text>
-              </Pressable>
+              <DetailsToggle
+                expanded={showDetails}
+                onToggle={() => setShowDetails((value) => !value)}
+              />
 
               {showDetails ? (
                 <>

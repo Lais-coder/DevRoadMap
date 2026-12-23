@@ -73,3 +73,20 @@ export function belongsToTrack(
       subject.id === item.subjectId && subject.tracks.includes(track),
   );
 }
+
+/**
+ * Disciplinas para escolher em um formulário: só as do foco, mais a que já
+ * estava selecionada. Sem foco, ou sem nenhuma ligada a ele, mostra todas.
+ */
+export function getSubjectOptions(
+  subjects: Subject[],
+  track: StudyTrack | undefined,
+  selectedId?: string,
+) {
+  if (!track || !subjects.some((item) => item.tracks.includes(track))) {
+    return subjects;
+  }
+  return subjects.filter(
+    (item) => item.tracks.includes(track) || item.id === selectedId,
+  );
+}

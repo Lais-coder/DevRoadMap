@@ -263,6 +263,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Metas do mês em cada foco** (branch `feat/mobile-track-goals`): cartão no início do Resumo do foco, com atalho para a tela de metas já filtrada.
 - [x] **Registro de questão mais curto** (branch `feat/mobile-question-form`): sem seletor de foco nem motivo do erro; só as disciplinas do foco aparecem.
 - [x] **Atividades sem seletor de conteúdo** (mesma branch): o formulário só pergunta a disciplina. Atividades e redações criadas na página de um foco (ou na Agenda filtrada) também não perguntam o foco. O `topicId` continua no modelo e vem preenchido ao criar a atividade a partir de um conteúdo em Disciplinas.
+- [x] **Formulário de atividade mais curto** (branch `feat/mobile-task-form`): descrição e link em "Mais detalhes" (`components/DetailsToggle`), só as disciplinas do foco (`getSubjectOptions`), disciplina, horário e duração em selects ancorados no campo (`components/SelectField`; horário e duração com números de rolar, `WheelPicker`) e resumo dos dias só com mais de um marcado.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
