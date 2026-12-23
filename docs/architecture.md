@@ -167,6 +167,7 @@ NestJS 11, Prisma 6 (PostgreSQL/Supabase), `class-validator`, Passport JWT, bcry
 | `settings` (UserSettings) | `GET/PUT /api/settings` (a linha padrão é criada com o usuário; `savedAt` nulo = nunca escolheu) | ✅ |
 
 - `login` retorna `{ accessToken, user: { id, name, email, role, createdAt } }`. O payload do JWT é `{ sub, email, role }`, mas o papel válido é sempre o lido do banco.
+- `login` responde `429` depois de 5 erros em 15 minutos para o mesmo e-mail e rede (`auth/login-attempts.service.ts`, tabela `login_attempts`). Há também um limite de 30 erros por rede e de 50 por e-mail. Vale igual para e-mails sem conta; o acerto zera a contagem, e redefinir a senha pelo admin libera a pessoa.
 - `JwtStrategy` confere em cada requisição se o usuário ainda existe (`401`) e se está ativo (`403`). O decorator `@CurrentUser()` injeta `{ id, email, name, role }`.
 - Autorização por papel: `@Roles(...)` + `RolesGuard` (`src/auth/`). Rotas de estudo usam `@Roles('user')`; as de gestão, `@Roles('admin')`.
 
@@ -236,7 +237,7 @@ model User {
 - Logout limpa o token **e todo o estado em memória dos Providers**.
 - Se a API responder `401` ou `403` (sessão expirada ou conta desativada), o app faz logout e mostra a mensagem em português.
 
-Fora do escopo por enquanto: autoatendimento de senha (troca ou recuperação pelo próprio usuário), confirmação de e-mail, refresh token, múltiplos admins e limite de tentativas no login (rate limiting, recomendado antes de ir para produção).
+Fora do escopo por enquanto: autoatendimento de senha (troca ou recuperação pelo próprio usuário), confirmação de e-mail, refresh token e múltiplos admins.
 
 > [!WARNING]
 > Não guarde dados de estudo no aparelho: o isolamento por usuário depende de eles ficarem só na API. Se for preciso algum cache local, separe as chaves por usuário (por exemplo, `@devroadmap/<userId>/tasks/v1`).
@@ -295,9 +296,10 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Menu mantém o estado** (branch `fix/sidebar-state`): grupos recolhidos e barra lateral recolhida não voltam ao padrão ao trocar de tela nem ao recarregar (`components/useSidebarState`).
 - [x] **Quadro de atividades no foco** (branch `feat/track-task-board`): a aba Atividades alterna entre lista (padrão) e quadro. No quadro (`tasks/components/TaskStatusBoard`), arrastar o card muda o status: com mouse, na hora; com o dedo, segurando antes. Dentro da coluna, a ordem é por data.
 - [x] **Quadros padronizados** (mesma branch): todos usam `components/KanbanBoard` (arraste, rolagem na borda, volta do card se a API falhar) e `KanbanCard`: focos, "Quadro de atividades", disciplina, redações e caderno de erros. Quadro novo deve usar o mesmo componente. O caderno de erros não recebe `onMove`, porque o status vem do fluxo. No quadro do menu, soltar o card em um dia muda a data.
+- [x] **Limite de tentativas de login** (branch `feat/login-attempt-limit`): contagem no banco, para valer entre reinícios e instâncias da API (regras na seção da API).
 
 **Próximos passos (em ordem sugerida)**
-1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
+1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed. Na hospedagem, definir `TRUST_PROXY_HOPS` com o número de proxies: sem isso, todos parecem vir do mesmo IP e dividem o limite de login.
 2. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
 3. [ ] Avaliar `packages/contracts` para compartilhar tipos.
 
@@ -315,7 +317,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 ## 9. Decisões de segurança
 
 - Nunca incluir chaves de IA, senhas, `JWT_SECRET`, `DATABASE_URL` nem a `service_role` do Supabase no app. Variáveis `EXPO_PUBLIC_*` são embutidas no cliente.
-- Senhas apenas como hash bcrypt. O login responde com uma mensagem genérica ("E-mail ou senha inválidos").
+- Senhas apenas como hash bcrypt. O login responde com uma mensagem genérica ("E-mail ou senha inválidos"), leva o mesmo tempo com ou sem conta e limita as tentativas.
 - Autorização por `userId` em toda operação da API e por papel (`admin`/`user`) via `RolesGuard`. Usuários desativados são bloqueados a cada requisição. Validação de UI não substitui validação no servidor.
 - As credenciais do admin inicial (`ADMIN_*`) ficam só no `.env` do servidor.
 - Não tratar mensagens nem saídas do modelo de IA como comandos confiáveis.

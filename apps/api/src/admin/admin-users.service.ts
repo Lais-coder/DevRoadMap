@@ -6,6 +6,7 @@ import {
 import { Prisma, UserRole } from '@prisma/client';
 
 import { hashPassword, normalizeEmail } from '../auth/credentials';
+import { LoginAttemptsService } from '../auth/login-attempts.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -30,7 +31,10 @@ const adminUserSelect = {
  */
 @Injectable()
 export class AdminUsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly loginAttempts: LoginAttemptsService,
+  ) {}
 
   private async assertManagedUser(id: string) {
     const user = await this.prisma.user.findFirst({
@@ -120,10 +124,12 @@ export class AdminUsersService {
     await this.assertManagedUser(id);
     const passwordHash = await hashPassword(password);
 
-    await this.prisma.user.update({
+    const { email } = await this.prisma.user.update({
       where: { id },
       data: { passwordHash },
+      select: { email: true },
     });
+    await this.loginAttempts.clear(email);
     return { id, passwordReset: true };
   }
 

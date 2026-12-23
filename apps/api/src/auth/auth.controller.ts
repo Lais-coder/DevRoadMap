@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Ip, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { AuthService } from './auth.service';
@@ -15,10 +15,10 @@ export class AuthController {
   @ApiOperation({
     summary: 'Autentica o usuário e retorna um token JWT',
     description:
-      'Não há cadastro público: as contas são criadas pelo administrador.',
+      'Não há cadastro público: as contas são criadas pelo administrador. Depois de 5 erros em 15 minutos, responde 429.',
   })
-  login(@Body() dto: LoginDto) {
-    return this.authService.login(dto);
+  login(@Body() dto: LoginDto, @Ip() ip: string) {
+    return this.authService.login(dto, ip);
   }
 
   @Get('me')
