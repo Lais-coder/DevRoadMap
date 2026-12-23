@@ -1,0 +1,367 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  admin
+  user
+}
+
+/// Páginas de estudo do app: cada item pode ser acompanhado por foco.
+enum StudyTrack {
+  uece
+  concurso
+  enem
+  ingles
+}
+
+enum ThemeMode {
+  auto
+  light
+  dark
+}
+
+enum BackdropBlurLevel {
+  off
+  soft
+  intense
+}
+
+enum TopicStatus {
+  not_started
+  in_progress
+  completed
+  review
+}
+
+enum TopicPriority {
+  low
+  medium
+  high
+}
+
+enum StudyTaskStatus {
+  todo
+  doing
+  done
+}
+
+enum EssayStatus {
+  start
+  in_progress
+  finished
+  reviewing
+  result
+}
+
+enum EssayArea {
+  social_issues
+  rights_citizenship
+  health_science
+  education
+  technology
+  environment
+  arts_culture
+  economy_work
+}
+
+enum ErrorStatus {
+  pending
+  studying
+  in_review
+  recovered
+  recurrent
+}
+
+enum ErrorCategory {
+  content_gap
+  interpretation
+  careless
+  application
+  memorization
+  insecurity
+}
+
+enum ErrorKind {
+  wrong
+  guessed
+  insecure
+  difficulty
+}
+
+enum ReviewStage {
+  day_1
+  day_7
+  day_15
+  day_30
+}
+
+enum ReviewResult {
+  success
+  fail
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(user)
+  isActive     Boolean  @default(true)
+  /// Vai no token. Aumentar o valor encerra as sessões abertas.
+  tokenVersion Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  settings       UserSettings?
+  subjects       Subject[]
+  topics         Topic[]
+  studyTasks     StudyTask[]
+  essays         Essay[]
+  errorQuestions ErrorQuestion[]
+  errorReviews   ErrorReview[]
+  monthlyGoals   MonthlyGoal[]
+  studySessions  StudySession[]
+  savedLinks     SavedLink[]
+
+  @@map("users")
+}
+
+model UserSettings {
+  id           String            @id @default(cuid())
+  userId       String            @unique
+  mode         ThemeMode         @default(auto)
+  darkThemeId  String            @default("devroadmap-dark")
+  lightThemeId String            @default("devroadmap-light")
+  backdropBlur BackdropBlurLevel @default(soft)
+  ambientGlow  Boolean           @default(true)
+  /// Nulo enquanto a pessoa não escolher: os valores são só o padrão.
+  savedAt      DateTime?
+  updatedAt    DateTime          @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+model Subject {
+  id          String       @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  color       String
+  tracks      StudyTrack[] @default([])
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topics         Topic[]
+  studyTasks     StudyTask[]
+  errorQuestions ErrorQuestion[]
+
+  @@index([userId])
+  @@map("subjects")
+}
+
+model Topic {
+  id        String        @id @default(cuid())
+  userId    String
+  subjectId String
+  parentId  String?
+  title     String
+  status    TopicStatus   @default(not_started)
+  priority  TopicPriority @default(medium)
+  notes     String?
+  studyLink String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject        Subject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  parent         Topic?          @relation("TopicHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children       Topic[]         @relation("TopicHierarchy")
+  studyTasks     StudyTask[]
+  errorQuestions ErrorQuestion[]
+
+  @@index([userId, subjectId])
+  @@index([parentId])
+  @@map("topics")
+}
+
+model StudyTask {
+  id              String          @id @default(cuid())
+  userId          String
+  subjectId       String?
+  topicId         String?
+  track           StudyTrack?
+  title           String
+  date            String
+  startTime       String
+  durationMinutes Int
+  description     String?
+  studyLink       String?
+  status          StudyTaskStatus @default(todo)
+  completed       Boolean         @default(false)
+  /// Quando foi concluída; nulo nas concluídas antes de este campo existir.
+  completedAt     DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  topic   Topic?   @relation(fields: [topicId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+  @@index([userId, subjectId])
+  @@index([userId, status])
+  @@map("study_tasks")
+}
+
+model Essay {
+  id        String      @id @default(cuid())
+  userId    String
+  theme     String
+  area      EssayArea
+  track     StudyTrack?
+  status    EssayStatus @default(start)
+  score     Int?
+  feedback  String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([userId, area])
+  @@map("essays")
+}
+
+model ErrorQuestion {
+  id              String         @id @default(cuid())
+  userId          String
+  /// Número de identificação da questão no caderno do usuário.
+  number          Int
+  subjectId       String?
+  topicId         String?
+  contentLabel    String?
+  track           StudyTrack?
+  title           String
+  kind            ErrorKind      @default(wrong)
+  source          String?
+  category        ErrorCategory?
+  status          ErrorStatus    @default(pending)
+  mistakeNotes    String?
+  correctionNotes String?
+  theoryReviewed  Boolean        @default(false)
+  learningNotes   String?
+  preventionNotes String?
+  studyLink       String?
+  correctedAt     DateTime?
+  canExplain      Boolean        @default(false)
+  solvesSimilar   Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject?      @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  topic   Topic?        @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  reviews ErrorReview[]
+
+  @@unique([userId, number])
+  @@index([userId, status])
+  @@index([userId, category])
+  @@index([userId, subjectId])
+  @@map("error_questions")
+}
+
+/// Revisão programada de uma questão (1, 7, 15 e 30 dias após a correção).
+model ErrorReview {
+  id            String        @id @default(cuid())
+  userId        String
+  questionId    String
+  cycle         Int
+  stage         ReviewStage
+  scheduledDate String
+  completedAt   DateTime?
+  result        ReviewResult?
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question ErrorQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, scheduledDate])
+  @@index([questionId])
+  @@map("error_reviews")
+}
+
+/// Metas da avaliação mensal do caderno de erros. `month` no formato YYYY-MM.
+model MonthlyGoal {
+  id     String      @id @default(cuid())
+  userId String
+  /// Sem foco, a meta vale para todas as páginas de estudo.
+  track  StudyTrack?
+  month  String
+  text   String
+  done   Boolean     @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, month])
+  @@map("monthly_goals")
+}
+
+/// Tempo registrado no cronômetro do modo estudo.
+/// Material guardado na aba Links de um foco.
+model SavedLink {
+  id        String     @id @default(cuid())
+  userId    String
+  track     StudyTrack
+  title     String
+  url       String
+  note      String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, track])
+  @@map("saved_links")
+}
+
+model StudySession {
+  id              String     @id @default(cuid())
+  userId          String
+  track           StudyTrack
+  /// Dia do início no fuso do aparelho, no formato YYYY-MM-DD.
+  date            String
+  startedAt       DateTime
+  /// Tempo estudado, sem as pausas.
+  durationSeconds Int
+  createdAt       DateTime   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Reenviar a mesma sessão (queda de conexão) não duplica o tempo.
+  @@unique([userId, startedAt])
+  @@index([userId, track, date])
+  @@map("study_sessions")
+}
+
+/// Erros de login recentes, para limitar as tentativas. Não tem ligação com
+/// `users`: e-mails sem conta também contam.
+model LoginAttempt {
+  key       String   @id
+  email     String?
+  count     Int      @default(1)
+  /// Fim da janela: depois disso, a contagem recomeça.
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([email])
+  @@index([expiresAt])
+  @@map("login_attempts")
+}

@@ -1,0 +1,31 @@
+{
+  "name": "devroadmap",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/mobile",
+    "apps/api"
+  ],
+  "scripts": {
+    "start": "npm run start --workspace @devroadmap/mobile",
+    "android": "npm run android --workspace @devroadmap/mobile",
+    "ios": "npm run ios --workspace @devroadmap/mobile",
+    "web": "npm run web --workspace @devroadmap/mobile",
+    "api:dev": "npm run dev --workspace @devroadmap/api",
+    "api:build": "npm run build --workspace @devroadmap/api",
+    "api:typecheck": "npm run typecheck --workspace @devroadmap/api",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose stop postgres",
+    "db:reset": "docker compose down -v postgres && docker compose up -d --wait postgres",
+    "prisma:generate": "npm run prisma:generate --workspace @devroadmap/api",
+    "prisma:migrate": "npm run prisma:migrate --workspace @devroadmap/api",
+    "prisma:seed": "npm run prisma:seed --workspace @devroadmap/api",
+    "prisma:seed:demo": "npm run prisma:seed:demo --workspace @devroadmap/api",
+    "typecheck": "npm run typecheck --workspace @devroadmap/mobile && npm run typecheck --workspace @devroadmap/api",
+    "lint": "expo lint"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4"
+  }
+}
