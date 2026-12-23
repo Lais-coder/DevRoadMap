@@ -18,9 +18,9 @@ npm run api:dev          # http://localhost:3333/docs
 - `npm run db:down` para o banco; os dados continuam no volume.
 - `npm run db:reset` apaga **todos os dados locais** e sobe um banco vazio (rode as migrations e o seed de novo).
 
-## Produção (Render)
+## Produção (Neon e Render)
 
-O banco e a API são publicados pelo `render.yaml` da raiz. O passo a passo está em [docs/deploy.md](../../docs/deploy.md).
+O banco fica no Neon e a API é publicada no Render pelo `render.yaml` da raiz. O passo a passo está em [docs/deploy.md](../../docs/deploy.md).
 
 O build aplica as migrations (`prisma migrate deploy`) e roda o seed, que cria o primeiro administrador e não faz nada quando já existe um.
 

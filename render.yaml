@@ -1,17 +1,5 @@
-# Publicação da API e do banco no Render (New > Blueprint).
+# Publicação da API no Render (New > Blueprint). O banco fica no Neon.
 # Passo a passo e custos: docs/deploy.md.
-databases:
-  - name: meufoco-db
-    # Pago. O banco gratuito é APAGADO: vence em 30 dias e não tem backup.
-    plan: 0.1c-256mb
-    region: virginia
-    postgresMajorVersion: "17"
-    diskSizeGB: 1
-    databaseName: meufoco
-    user: meufoco
-    # Sem acesso pela internet: só a API, pela rede privada do Render.
-    ipAllowList: []
-
 services:
   - type: web
     name: meufoco-api
@@ -19,7 +7,7 @@ services:
     # Gratuito: dorme após 15 min sem uso e leva cerca de 1 min para acordar.
     # Para ficar sempre ligado, troque por 0.5c-512mb.
     plan: free
-    # A mesma região do banco. Não dá para mudar depois de criado.
+    # Perto do banco (Neon, us-east-1). Não dá para mudar depois de criado.
     region: virginia
     # O package-lock.json fica na raiz, então o build também roda na raiz.
     buildCommand: >-
@@ -29,7 +17,7 @@ services:
       && npm run prisma:deploy --workspace @devroadmap/api
       && npm run prisma:seed
     startCommand: node apps/api/dist/main.js
-    healthCheckPath: /api/health
+    healthCheckPath: /api/health/live
     buildFilter:
       paths:
         - apps/api/**
@@ -39,14 +27,6 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 24.15.0
-      - key: DATABASE_URL
-        fromDatabase:
-          name: meufoco-db
-          property: connectionString
-      - key: DIRECT_URL
-        fromDatabase:
-          name: meufoco-db
-          property: connectionString
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_EXPIRES_IN
@@ -56,6 +36,11 @@ services:
       - key: CLIENT_IP_HEADER
         value: cf-connecting-ip
       # sync: false = o valor é preenchido no painel do Render, nunca aqui.
+      # As duas primeiras recebem o mesmo endereço, sem "-pooler".
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
       - key: CORS_ORIGIN
         sync: false
       - key: ADMIN_NAME

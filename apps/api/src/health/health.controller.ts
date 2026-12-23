@@ -8,6 +8,16 @@ import { PrismaService } from '../prisma/prisma.service';
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
 
+  @Get('live')
+  @ApiOperation({
+    summary: 'Diz só se a API está no ar',
+    description:
+      'Usada pela hospedagem a cada poucos segundos. Não consulta o banco, para ele poder dormir.',
+  })
+  live() {
+    return { status: 'ok' };
+  }
+
   @Get()
   @ApiOperation({ summary: 'Verifica status da API e conexão com o banco' })
   async check() {
