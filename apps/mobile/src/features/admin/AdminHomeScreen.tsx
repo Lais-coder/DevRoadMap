@@ -2,7 +2,6 @@ import {
   CheckCircle2,
   ChevronRight,
   RefreshCw,
-  Route,
   UserPlus,
   Users,
 } from 'lucide-react-native';
@@ -12,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '../../components/AppText';
 import { AmbientBackdrop } from '../../components/AmbientBackdrop';
+import { BrandMark, BrandName } from '../../components/Brand';
 import { FadeInView } from '../../components/FadeInView';
 import { useTheme } from '../../theme/ThemeProvider';
 import { AccountSignOut } from '../auth/components/AccountSignOut';
@@ -190,12 +190,10 @@ export function AdminHomeScreen() {
       <SafeAreaView edges={['top', 'bottom']} className="flex-1">
         <View className="flex-row items-center gap-3 border-b border-dev-border bg-dev-surface px-5 py-4">
           <View className="h-10 w-10 items-center justify-center rounded-xl bg-dev-secondary">
-            <Route color={colors.primaryLight} size={21} />
+            <BrandMark size={21} />
           </View>
           <View className="flex-1">
-            <Text className="text-[17px] font-extrabold text-dev-text">
-              Dev<Text className="text-dev-primaryLight">Roadmap</Text>
-            </Text>
+            <BrandName className="text-[17px]" />
             <Text className="mt-0.5 text-[10px] tracking-[1.2px] text-dev-textSecondary">
               ÁREA DO ADMINISTRADOR
             </Text>

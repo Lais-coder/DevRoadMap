@@ -1,5 +1,5 @@
 /**
- * Client HTTP da API do DevRoadmap.
+ * Client HTTP da API do Meu Foco.
  *
  * A URL base vem de EXPO_PUBLIC_API_URL. Ela é embutida no app, então nunca
  * coloque segredos em variáveis EXPO_PUBLIC_*.

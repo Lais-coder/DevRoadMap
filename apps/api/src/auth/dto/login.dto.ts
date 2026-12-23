@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 export class LoginDto {
-  @ApiProperty({ example: 'lais@devroadmap.app' })
+  @ApiProperty({ example: 'nome@exemplo.com' })
   @IsEmail({}, { message: 'Informe um e-mail válido.' })
   @MaxLength(160)
   email: string;

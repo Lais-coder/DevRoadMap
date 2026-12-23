@@ -1,20 +1,20 @@
 # Publicação da API e do banco no Render (New > Blueprint).
 # Passo a passo e custos: docs/deploy.md.
 databases:
-  - name: devroadmap-db
+  - name: meufoco-db
     # Pago. O banco gratuito é APAGADO: vence em 30 dias e não tem backup.
     plan: 0.1c-256mb
     region: virginia
     postgresMajorVersion: "17"
     diskSizeGB: 1
-    databaseName: devroadmap
-    user: devroadmap
+    databaseName: meufoco
+    user: meufoco
     # Sem acesso pela internet: só a API, pela rede privada do Render.
     ipAllowList: []
 
 services:
   - type: web
-    name: devroadmap-api
+    name: meufoco-api
     runtime: node
     # Gratuito: dorme após 15 min sem uso e leva cerca de 1 min para acordar.
     # Para ficar sempre ligado, troque por 0.5c-512mb.
@@ -41,11 +41,11 @@ services:
         value: 24.15.0
       - key: DATABASE_URL
         fromDatabase:
-          name: devroadmap-db
+          name: meufoco-db
           property: connectionString
       - key: DIRECT_URL
         fromDatabase:
-          name: devroadmap-db
+          name: meufoco-db
           property: connectionString
       - key: JWT_SECRET
         generateValue: true

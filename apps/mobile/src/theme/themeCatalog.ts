@@ -45,9 +45,9 @@ export interface AppearanceSettings {
 export const DARK_THEMES: ThemeDefinition[] = [
   {
     id: 'devroadmap-dark',
-    name: 'DevRoadmap Sálvia',
+    name: 'Meu Foco Sálvia',
     description:
-      'Base escura padrão do DevRoadmap com destaque verde sálvia equilibrado.',
+      'Base escura padrão do Meu Foco com destaque verde sálvia equilibrado.',
     scheme: 'dark',
     colors: {
       background: '#121416',
@@ -282,7 +282,7 @@ export const DARK_THEMES: ThemeDefinition[] = [
 export const LIGHT_THEMES: ThemeDefinition[] = [
   {
     id: 'devroadmap-light',
-    name: 'DevRoadmap Claro',
+    name: 'Meu Foco Claro',
     description:
       'Superfícies claras com toque sálvia para estudar durante o dia.',
     scheme: 'light',

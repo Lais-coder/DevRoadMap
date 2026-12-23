@@ -25,22 +25,22 @@ Os dois serviços publicam a branch `main`. Antes de começar, leve `dev` para `
 
 1. No [painel do Render](https://dashboard.render.com), abra **New > Blueprint** e conecte o repositório.
 2. Escolha a branch `main`.
-3. Preencha os valores pedidos. Se o painel não pedir algum, preencha em **devroadmap-api > Environment** e publique de novo:
-   - `CORS_ORIGIN`: o endereço esperado na Vercel, por exemplo `https://devroadmap.vercel.app`. É corrigido no passo 3.
+3. Preencha os valores pedidos. Se o painel não pedir algum, preencha em **meufoco-api > Environment** e publique de novo:
+   - `CORS_ORIGIN`: o endereço esperado na Vercel, por exemplo `https://meufoco.vercel.app`. É corrigido no passo 3.
    - `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` (8 a 128 caracteres): o primeiro administrador.
 4. Confira o preço e clique em **Deploy Blueprint**. O build cria as tabelas e o administrador.
 5. Abra `https://<endereço-da-api>/api/health`. O esperado é `"database":"connected"`.
 
 ### 2. Vercel (frontend)
 
-1. Em **Add New > Project**, importe o repositório.
+1. Em **Add New > Project**, importe o repositório e use `meufoco` como nome do projeto (o endereço nasce dele).
 2. Em **Root Directory**, escolha `apps/mobile`. As outras opções vêm do `vercel.json`.
 3. Crie a variável `EXPO_PUBLIC_API_URL` com `https://<endereço-da-api>/api`.
 4. Publique e confira se a branch de produção é a `main`.
 
 ### 3. Ligar os dois
 
-1. No Render, em **devroadmap-api > Environment**, ajuste `CORS_ORIGIN` para o endereço real da Vercel. Para mais de um, separe por vírgula.
+1. No Render, em **meufoco-api > Environment**, ajuste `CORS_ORIGIN` para o endereço real da Vercel. Para mais de um, separe por vírgula.
 2. Salve e espere a API reiniciar.
 3. Entre no site com o administrador e crie os usuários.
 4. Remova `ADMIN_PASSWORD` do Render: depois que existe um administrador, o seed não usa mais essas variáveis.

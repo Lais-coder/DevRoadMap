@@ -1,11 +1,13 @@
-# Arquitetura do DevRoadmap
+# Arquitetura do Meu Foco
 
 > Documento vivo. Atualize as seções **Estado atual** e **Roadmap** sempre que uma etapa for concluída.
 > Última atualização: 2026-12-22 (branch `feat/error-notebook-reviews`).
 
 ## 1. Visão do produto
 
-O DevRoadmap é um aplicativo mobile (com suporte a web via Expo) para organizar estudos, acompanhar o progresso e planejar a evolução profissional.
+O Meu Foco é um aplicativo mobile (com suporte a web via Expo) para organizar estudos, acompanhar o progresso e planejar a evolução profissional.
+
+> O sistema se chamava **DevRoadmap**. O nome antigo continua, de propósito, no repositório, nos pacotes (`@devroadmap/*`), no banco local, nas chaves salvas no aparelho e nos ids dos temas: trocar esses dois últimos apagaria a sessão e a aparência dos usuários.
 
 > [!IMPORTANT]
 > **O sistema é multiusuário e fechado.** Várias pessoas vão usar o app, e cada uma vê **somente os próprios dados**. As contas são criadas **apenas por um administrador**; não há cadastro público. Toda funcionalidade nova precisa respeitar esse isolamento. Os detalhes estão na seção 5.1.
@@ -303,6 +305,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Limpeza de código e medição de requisições** (branch `chore/code-cleanup`): abrir o app faz 10 pedidos (`/auth/me`, `/settings` e 8 listas, em paralelo); trocar de tela não faz nenhum, porque os dados ficam nos Providers. Cada gravação é um pedido, e voltar ao app busca só `/settings`. Na web, o navegador guarda a verificação de CORS por até 2 horas (`maxAge` em `main.ts`).
 - [x] **Concluídas somem na virada da semana** (mesma branch): listas e quadros usam `week/agendaUtils.withoutPastWeeksDone`, que considera a data planejada e `StudyTask.completedAt`. Nada é apagado: as antigas continuam no calendário, na agenda, nos totais e no quadro do menu ao voltar semanas. As atrasadas não somem.
 - [x] **Preparo da publicação** (branch `chore/deploy-render-vercel`): `render.yaml`, `apps/mobile/vercel.json` e `docs/deploy.md`. O Supabase deixou de ser o banco de produção.
+- [x] **Novo nome e nova logo** (branch `feat/rebrand-meu-foco`): "Meu Foco", com o livro e o ponto de foco. Nome, símbolo e frase ficam em `components/Brand`; os PNGs de `assets/` usam o mesmo desenho.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Publicar: seguir [deploy.md](deploy.md) (levar `dev` para `main`, criar o Blueprint no Render e o projeto na Vercel) e conferir o limite de login em produção.

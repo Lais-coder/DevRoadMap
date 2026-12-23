@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Info, Lock, Mail, Route } from 'lucide-react-native';
+import { Eye, EyeOff, Info, Lock, Mail } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -12,6 +12,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text, TextInput } from '../../components/AppText';
 import { AmbientBackdrop } from '../../components/AmbientBackdrop';
+import {
+  APP_TAGLINE,
+  BrandMark,
+  BrandName,
+} from '../../components/Brand';
 import { FadeInView } from '../../components/FadeInView';
 import { ApiError } from '../../services/api/apiClient';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -88,14 +93,12 @@ export function LoginScreen() {
               <View className="w-full gap-6 rounded-3xl border border-dev-border bg-dev-surface p-6">
                 <View className="items-center gap-3">
                   <View className="h-14 w-14 items-center justify-center rounded-2xl bg-dev-secondary">
-                    <Route color={colors.primaryLight} size={28} />
+                    <BrandMark size={28} />
                   </View>
                   <View className="items-center">
-                    <Text className="text-2xl font-extrabold text-dev-text">
-                      Dev<Text className="text-dev-primaryLight">Roadmap</Text>
-                    </Text>
+                    <BrandName className="text-2xl" />
                     <Text className="mt-1 text-[10px] tracking-[1.4px] text-dev-textSecondary">
-                      PLANEJE · ESTUDE · EVOLUA
+                      {APP_TAGLINE}
                     </Text>
                   </View>
                   <Text className="text-center text-sm text-dev-textSecondary">
