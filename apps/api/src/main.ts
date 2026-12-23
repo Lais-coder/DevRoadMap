@@ -11,11 +11,6 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const config = app.get(ConfigService);
 
-  // Atrás do proxy da hospedagem, o IP de quem acessa vem no cabeçalho
-  // X-Forwarded-For. Só confie nele quando houver mesmo um proxy na frente.
-  const proxyHops = Number(config.get<string>('TRUST_PROXY_HOPS') ?? 0);
-  if (proxyHops > 0) app.set('trust proxy', proxyHops);
-
   app.use(helmet());
   // A importação dos dados do aparelho passa do limite padrão (100 kB).
   app.useBodyParser('json', { limit: '3mb' });

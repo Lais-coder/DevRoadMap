@@ -51,8 +51,10 @@ services:
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 7d
-      - key: TRUST_PROXY_HOPS
-        value: "1"
+      # A Cloudflare, na frente do Render, informa aqui o IP de quem acessa e
+      # recusa pedidos que tentam enviar este cabeçalho.
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
       # sync: false = o valor é preenchido no painel do Render, nunca aqui.
       - key: CORS_ORIGIN
         sync: false
