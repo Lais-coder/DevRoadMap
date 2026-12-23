@@ -30,7 +30,3 @@ export function getDateKey(date: Date) {
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
-
-export function isSameDateKey(dateKey: string, date: Date) {
-  return dateKey === getDateKey(date);
-}

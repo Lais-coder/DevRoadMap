@@ -166,22 +166,6 @@ export class TasksService {
     });
   }
 
-  async toggle(userId: string, id: string) {
-    const existing = await this.assertTaskOwnership(userId, id);
-    const nextCompleted = !existing.completed;
-    const nextStatus = nextCompleted
-      ? StudyTaskStatus.done
-      : StudyTaskStatus.todo;
-
-    return this.prisma.studyTask.update({
-      where: { id },
-      data: {
-        completed: nextCompleted,
-        status: nextStatus,
-      },
-    });
-  }
-
   async delete(userId: string, id: string) {
     await this.assertTaskOwnership(userId, id);
     await this.prisma.studyTask.delete({ where: { id } });

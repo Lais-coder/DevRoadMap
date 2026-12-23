@@ -158,7 +158,7 @@ NestJS 11, Prisma 6 (PostgreSQL/Supabase), `class-validator`, Passport JWT, bcry
 | `auth` | `POST /api/auth/login`, `GET /api/auth/me` (sem cadastro público) | ✅ |
 | `admin/users` | `GET/POST /api/admin/users`, `PATCH/DELETE /api/admin/users/:id`, `PATCH /api/admin/users/:id/password`, `PATCH /api/admin/users/:id/status` (veja a seção 5.1) | ✅ |
 | `subjects` | `GET/POST /api/subjects`, `PATCH/DELETE /api/subjects/:id`, `POST /api/subjects/:subjectId/topics`, `GET /api/subjects/topics?subjectId=`, `PATCH/DELETE /api/subjects/topics/:topicId` | ✅ |
-| `tasks` | `GET /api/tasks?date=&subjectId=&status=`, `POST /api/tasks`, `POST /api/tasks/batch` (tudo ou nada), `PATCH /api/tasks/:id`, `PATCH /api/tasks/:id/toggle`, `DELETE /api/tasks/:id` | ✅ |
+| `tasks` | `GET /api/tasks?date=&subjectId=&status=`, `POST /api/tasks`, `POST /api/tasks/batch` (tudo ou nada), `PATCH /api/tasks/:id`, `DELETE /api/tasks/:id` | ✅ |
 | `studies-import` | `POST /api/studies-import` (dados do aparelho; pode ser repetido) | ✅ |
 | `essays` | `GET/POST /api/essays`, `PATCH/DELETE /api/essays/:id` | ✅ |
 | `errors` (ErrorQuestion, ErrorReview, MonthlyGoal) | `GET/POST /api/errors`, `PATCH/DELETE /api/errors/:id`, `PUT /api/errors/:id/correction`, `POST /api/errors/:id/reviews/:reviewId` (409 se já registrada), `PUT /api/errors/:id/mastery`, `GET/POST /api/errors/goals`, `PATCH/DELETE /api/errors/goals/:goalId` | ✅ |
@@ -298,6 +298,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Quadros padronizados** (mesma branch): todos usam `components/KanbanBoard` (arraste, rolagem na borda, volta do card se a API falhar) e `KanbanCard`: focos, "Quadro de atividades", disciplina, redações e caderno de erros. Quadro novo deve usar o mesmo componente. O caderno de erros não recebe `onMove`, porque o status vem do fluxo. No quadro do menu, soltar o card em um dia muda a data.
 - [x] **Limite de tentativas de login** (branch `feat/login-attempt-limit`): contagem no banco, para valer entre reinícios e instâncias da API (regras na seção da API).
 - [x] **Redefinir a senha encerra as sessões** (branch `feat/end-sessions-on-reset`): `User.tokenVersion` vai no token; tokens de antes dessa versão continuam valendo até a próxima redefinição.
+- [x] **Limpeza de código e medição de requisições** (branch `chore/code-cleanup`): abrir o app faz 10 pedidos (`/auth/me`, `/settings` e 8 listas, em paralelo); trocar de tela não faz nenhum, porque os dados ficam nos Providers. Cada gravação é um pedido, e voltar ao app busca só `/settings`. Na web, o navegador guarda a verificação de CORS por até 2 horas (`maxAge` em `main.ts`).
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed. Na hospedagem, definir `TRUST_PROXY_HOPS` com o número de proxies: sem isso, todos parecem vir do mesmo IP e dividem o limite de login.
@@ -305,7 +306,6 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 3. [ ] Avaliar `packages/contracts` para compartilhar tipos.
 
 **Pendências conhecidas**
-- `apps/mobile/src/features/subjects/subjectSeedData.ts` está vazio (remover ou implementar).
 - Não há testes automatizados (nem no mobile, nem na API).
 
 ## 8. Assistente (planejado)

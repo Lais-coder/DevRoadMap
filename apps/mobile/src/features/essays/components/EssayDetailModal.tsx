@@ -11,8 +11,9 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { Text } from '../../../components/AppText';
 import { AnimatedModal } from '../../../components/AnimatedModal';
+import { JiraSelectButton } from '../../../components/JiraSelectButton';
 import { useTheme } from '../../../theme/ThemeProvider';
-import { ModalPanel } from '../../errors/components/ErrorUi';
+import { formatIsoDate, ModalPanel } from '../../errors/components/ErrorUi';
 import {
   ESSAY_AREAS,
   ESSAY_AREA_MAP,
@@ -22,7 +23,6 @@ import {
   type EssayArea,
   type EssayStatus,
 } from '../essayTypes';
-import { JiraSelectButton } from './JiraSelectButton';
 
 interface EssayDetailModalProps {
   essay: Essay;
@@ -31,16 +31,6 @@ interface EssayDetailModalProps {
   onDelete: () => void;
   onChangeStatus: (status: EssayStatus) => void;
   onChangeArea: (area: EssayArea) => void;
-}
-
-function formatDateTime(iso: string) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('pt-BR', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(date);
 }
 
 export function EssayDetailModal({
@@ -218,7 +208,7 @@ export function EssayDetailModal({
                       Criada em
                     </Text>
                     <Text className="text-sm text-dev-text">
-                      {formatDateTime(essay.createdAt)}
+                      {formatIsoDate(essay.createdAt)}
                     </Text>
                   </View>
                 </View>
@@ -234,7 +224,7 @@ export function EssayDetailModal({
                       Última atualização
                     </Text>
                     <Text className="text-sm text-dev-text">
-                      {formatDateTime(essay.updatedAt)}
+                      {formatIsoDate(essay.updatedAt)}
                     </Text>
                   </View>
                 </View>

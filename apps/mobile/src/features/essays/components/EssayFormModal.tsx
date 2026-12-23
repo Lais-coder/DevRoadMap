@@ -17,7 +17,7 @@ import {
   type EssayStatus,
   type NewEssay,
 } from '../essayTypes';
-import { JiraSelectButton } from './JiraSelectButton';
+import { JiraSelectButton } from '../../../components/JiraSelectButton';
 
 interface EssayFormModalProps {
   visible: boolean;

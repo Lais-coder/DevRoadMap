@@ -2,7 +2,7 @@ import type { StudyTrack } from '../tracks/trackTypes';
 import { formatDuration } from '../week/agendaUtils';
 
 /** Limite da API para uma sessão. */
-export const MAX_SESSION_SECONDS = 24 * 60 * 60;
+const MAX_SESSION_SECONDS = 24 * 60 * 60;
 
 export interface NewStudySession {
   track: StudyTrack;

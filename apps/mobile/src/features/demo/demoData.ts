@@ -27,7 +27,7 @@ import type { StudyTrack } from '../tracks/trackTypes';
  */
 
 /** Marca os registros de exemplo, para removê-los sem tocar nos demais. */
-export const DEMO_PREFIX = 'demo-';
+const DEMO_PREFIX = 'demo-';
 
 export function isDemoItem(item: { id: string }) {
   return item.id.startsWith(DEMO_PREFIX);

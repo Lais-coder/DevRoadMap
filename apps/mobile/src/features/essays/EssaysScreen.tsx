@@ -31,6 +31,7 @@ import {
   ESSAY_AREA_MAP,
   ESSAY_STATUSES,
   ESSAY_STATUS_MAP,
+  formatEssayDate,
   type Essay,
   type EssayArea,
   type EssayStatus,
@@ -39,15 +40,6 @@ import {
 
 type EssayTab = 'board' | 'list' | 'summary';
 type ListStatusFilter = 'all' | EssayStatus;
-
-function formatDate(iso: string) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('pt-BR', {
-    day: '2-digit',
-    month: 'short',
-  }).format(date);
-}
 
 export function EssaysScreen() {
   const { colors, settings } = useTheme();
@@ -393,7 +385,7 @@ export function EssaysScreen() {
                             {essay.theme}
                           </Text>
                           <Text className="text-xs text-dev-textSecondary">
-                            {area.label} · {formatDate(essay.createdAt)}
+                            {area.label} · {formatEssayDate(essay.createdAt)}
                           </Text>
                         </View>
                       </View>

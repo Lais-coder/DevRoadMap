@@ -106,7 +106,7 @@ export function tooManyAttempts(expiresAt: Date) {
 }
 
 /** Em IPv6, uma mesma conexão tem muitos endereços: vale o prefixo /64. */
-export function toNetwork(ip: string) {
+function toNetwork(ip: string) {
   const address = ip.replace(/^::ffff:(?=\d+\.)/i, '').split('%')[0];
   if (!isIPv6(address)) return address;
   const [head, tail] = address.split('::');

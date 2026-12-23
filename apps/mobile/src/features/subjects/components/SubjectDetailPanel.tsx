@@ -20,7 +20,9 @@ import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../../../components/AppText';
 import { FadeInView } from '../../../components/FadeInView';
 import { useTheme } from '../../../theme/ThemeProvider';
+import { formatDateKey } from '../../errors/errorSchedule';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
+import { formatDuration } from '../../week/agendaUtils';
 import {
   TOPIC_PRIORITY_META,
   TOPIC_STATUS_META,
@@ -70,22 +72,6 @@ interface SubjectDetailPanelProps {
   onToggleTask: (taskId: string) => void;
   onOpenTask: (task: StudyTask) => void;
   onOpenLink: (url: string) => void;
-}
-
-function formatDuration(minutes: number) {
-  if (minutes <= 0) return '0 min';
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const remainder = minutes % 60;
-  return remainder === 0 ? `${hours} h` : `${hours} h ${remainder} min`;
-}
-
-function formatTaskDate(date: string) {
-  const [year, month, day] = date.split('-').map(Number);
-  return new Intl.DateTimeFormat('pt-BR', {
-    day: 'numeric',
-    month: 'short',
-  }).format(new Date(year, month - 1, day));
 }
 
 function getStatusBadgeClasses(status: TopicStatus) {
@@ -953,7 +939,7 @@ export function SubjectDetailPanel({
                             {task.title}
                           </Text>
                           <Text className="text-xs text-dev-textSecondary">
-                            {formatTaskDate(task.date)} · {task.startTime} ·{' '}
+                            {formatDateKey(task.date)} · {task.startTime} ·{' '}
                             {formatDuration(task.durationMinutes)}
                           </Text>
                         </View>

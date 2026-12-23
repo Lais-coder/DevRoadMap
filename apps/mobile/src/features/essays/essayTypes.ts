@@ -100,3 +100,12 @@ export const ESSAY_AREA_MAP: Record<EssayArea, EssayAreaConfig> = {
   arts_culture: ESSAY_AREAS[6],
   economy_work: ESSAY_AREAS[7],
 };
+
+export function formatEssayDate(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '—';
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: 'short',
+  }).format(date);
+}

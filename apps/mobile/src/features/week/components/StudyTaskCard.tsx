@@ -12,6 +12,7 @@ import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import type { StudyTask } from '../../tasks/taskTypes';
+import { formatDuration } from '../agendaUtils';
 
 interface StudyTaskCardProps {
   task: StudyTask;
@@ -20,15 +21,6 @@ interface StudyTaskCardProps {
   onEdit: () => void;
   onDelete: () => void;
   onOpenLink: (url: string) => void;
-}
-
-function formatDuration(minutes: number) {
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-  return remainingMinutes === 0
-    ? `${hours} h`
-    : `${hours} h ${remainingMinutes} min`;
 }
 
 export function StudyTaskCard({

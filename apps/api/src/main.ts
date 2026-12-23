@@ -32,6 +32,8 @@ async function bootstrap() {
   app.enableCors({
     origin: corsOrigin,
     credentials: true,
+    // Sem isso, o navegador repete a verificação antes de cada pedido.
+    maxAge: 7200,
   });
 
   app.setGlobalPrefix('api');

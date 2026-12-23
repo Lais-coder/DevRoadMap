@@ -16,6 +16,7 @@ import { useTheme } from '../../../theme/ThemeProvider';
 import { ModalPanel } from '../../errors/components/ErrorUi';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import type { StudyTask } from '../../tasks/taskTypes';
+import { formatDuration } from '../agendaUtils';
 
 interface StudyTaskDetailModalProps {
   task: StudyTask;
@@ -34,15 +35,6 @@ function formatTaskDate(date: string) {
     month: 'long',
     year: 'numeric',
   }).format(new Date(year, month - 1, day));
-}
-
-function formatDuration(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-
-  if (hours === 0) return `${minutes} min`;
-  if (remainingMinutes === 0) return `${hours} h`;
-  return `${hours} h ${remainingMinutes} min`;
 }
 
 export function StudyTaskDetailModal({

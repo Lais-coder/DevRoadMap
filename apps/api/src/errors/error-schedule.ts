@@ -9,7 +9,7 @@ import type {
  * `errors/errorSchedule.ts` no mobile, que as usa nos dados de exemplo.
  */
 
-export const REVIEW_STAGES: readonly { stage: ReviewStage; days: number }[] = [
+const REVIEW_STAGES: readonly { stage: ReviewStage; days: number }[] = [
   { stage: 'day_1', days: 1 },
   { stage: 'day_7', days: 7 },
   { stage: 'day_15', days: 15 },
@@ -34,7 +34,7 @@ export function addDays(key: string, amount: number) {
   return new Date(toUtc(key) + amount * DAY_MS).toISOString().slice(0, 10);
 }
 
-export function daysBetween(from: string, to: string) {
+function daysBetween(from: string, to: string) {
   return (toUtc(to) - toUtc(from)) / DAY_MS;
 }
 
