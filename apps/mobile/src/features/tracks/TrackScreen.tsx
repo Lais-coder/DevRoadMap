@@ -53,6 +53,7 @@ import { openSafeStudyLink } from '../tasks/studyLink';
 import { useTasks } from '../tasks/TasksProvider';
 import { getDateKey, type StudyTask } from '../tasks/taskTypes';
 import { StudyTaskCard } from '../week/components/StudyTaskCard';
+import { StudyTaskDetailModal } from '../week/components/StudyTaskDetailModal';
 import { TaskFormModal } from '../week/components/TaskFormModal';
 import {
   belongsToTrack,
@@ -104,6 +105,7 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
   }
   const [isChoosing, setIsChoosing] = useState(false);
   const [form, setForm] = useState<FormModal | null>(null);
+  const [viewingTaskId, setViewingTaskId] = useState<string | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<StudyTask | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -124,6 +126,8 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
     .sort((a, b) =>
       `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`),
     );
+
+  const viewingTask = tasks.find((item) => item.id === viewingTaskId);
 
   const now = new Date();
   const today = getDateKey(now);
@@ -149,6 +153,14 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
       items: tasks.filter((item) => item.completed).reverse().slice(0, 10),
     },
   ].filter((section) => section.items.length > 0);
+
+  function toggleTask(task: StudyTask) {
+    tasksState.toggleTask(task.id).catch(showActionError);
+  }
+
+  function openTaskLink(url: string) {
+    openSafeStudyLink(url).catch(showActionError);
+  }
 
   function toggleSubject(subject: Subject) {
     const { id, createdAt: _createdAt, ...data } = subject;
@@ -340,15 +352,11 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
                 </Text>
                 <StudyTaskCard
                   task={task}
-                  onView={() => setForm({ type: 'task', task })}
-                  onToggle={() => {
-                    tasksState.toggleTask(task.id).catch(showActionError);
-                  }}
+                  onView={() => setViewingTaskId(task.id)}
+                  onToggle={() => toggleTask(task)}
                   onEdit={() => setForm({ type: 'task', task })}
                   onDelete={() => setTaskToDelete(task)}
-                  onOpenLink={(url) => {
-                    openSafeStudyLink(url).catch(showActionError);
-                  }}
+                  onOpenLink={openTaskLink}
                 />
               </View>
             ))}
@@ -408,6 +416,22 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
               onSave={async (data) => {
                 await essaysState.addEssay(data);
               }}
+            />
+          ) : null}
+          {viewingTask ? (
+            <StudyTaskDetailModal
+              task={viewingTask}
+              onClose={() => setViewingTaskId(null)}
+              onEdit={() => {
+                setViewingTaskId(null);
+                setForm({ type: 'task', task: viewingTask });
+              }}
+              onDelete={() => {
+                setViewingTaskId(null);
+                setTaskToDelete(viewingTask);
+              }}
+              onToggle={() => toggleTask(viewingTask)}
+              onOpenLink={openTaskLink}
             />
           ) : null}
           {form?.type === 'task' ? (
