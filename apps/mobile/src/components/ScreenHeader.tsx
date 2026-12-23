@@ -1,13 +1,16 @@
 import { View } from 'react-native';
 
+import { useAuth } from '../features/auth/AuthProvider';
 import { Text } from './AppText';
 import { APP_TAGLINE, BrandMark, BrandName } from './Brand';
+import { useNow } from './useNow';
 
 function getGreeting(date: Date) {
   const hour = date.getHours();
 
-  if (hour < 12) return 'Bom dia';
-  if (hour < 18) return 'Boa tarde';
+  // De madrugada ainda é "Boa noite".
+  if (hour >= 5 && hour < 12) return 'Bom dia';
+  if (hour >= 12 && hour < 18) return 'Boa tarde';
   return 'Boa noite';
 }
 
@@ -22,7 +25,9 @@ function getDateLabel(date: Date) {
 }
 
 export function ScreenHeader() {
-  const today = new Date();
+  const { user } = useAuth();
+  const now = useNow();
+  const firstName = user?.name.trim().split(/\s+/)[0];
 
   return (
     <View className="gap-6">
@@ -40,10 +45,11 @@ export function ScreenHeader() {
 
       <View className="gap-1">
         <Text className="text-[27px] -tracking-[0.7px] text-dev-text">
-          {getGreeting(today)}!
+          {getGreeting(now)}
+          {firstName ? `, ${firstName}` : ''}!
         </Text>
         <Text className="text-[14px] text-dev-textSecondary">
-          {getDateLabel(today)}
+          {getDateLabel(now)}
         </Text>
       </View>
     </View>
