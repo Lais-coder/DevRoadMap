@@ -306,9 +306,10 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Concluídas somem na virada da semana** (mesma branch): listas e quadros usam `week/agendaUtils.withoutPastWeeksDone`, que considera a data planejada e `StudyTask.completedAt`. Nada é apagado: as antigas continuam no calendário, na agenda, nos totais e no quadro do menu ao voltar semanas. As atrasadas não somem.
 - [x] **Preparo da publicação** (branch `chore/deploy-render-vercel`): `render.yaml`, `apps/mobile/vercel.json` e `docs/deploy.md`. O Supabase deixou de ser o banco de produção.
 - [x] **Novo nome e nova logo** (branch `feat/rebrand-meu-foco`): "Meu Foco", com o livro e o ponto de foco. Nome, símbolo e frase ficam em `components/Brand`; os PNGs de `assets/` usam o mesmo desenho.
+- [x] **Publicado** em 23/12/2026: site na Vercel e API e banco no Render (endereços em [deploy.md](deploy.md)). O limite de login passou a ler o IP de `CF-Connecting-IP` (branch `fix/login-limit-client-ip`), porque contar proxies não funcionou no Render.
 
 **Próximos passos (em ordem sugerida)**
-1. [ ] Publicar: seguir [deploy.md](deploy.md) (levar `dev` para `main`, criar o Blueprint no Render e o projeto na Vercel) e conferir o limite de login em produção.
+1. [ ] Conferir o limite de login em produção depois de publicar o `CLIENT_IP_HEADER` (passo 4 de [deploy.md](deploy.md)).
 2. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
 3. [ ] Avaliar `packages/contracts` para compartilhar tipos.
 
