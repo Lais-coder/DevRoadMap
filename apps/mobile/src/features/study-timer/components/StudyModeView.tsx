@@ -1,6 +1,13 @@
-import { router } from 'expo-router';
-import { Check, Clock, Hash, Pause, Play, Trash2 } from 'lucide-react-native';
-import { useState } from 'react';
+import {
+  Check,
+  Clock,
+  Hash,
+  Maximize2,
+  Pause,
+  Play,
+  Trash2,
+} from 'lucide-react-native';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { Text } from '../../../components/AppText';
@@ -19,6 +26,8 @@ import { formatDateKey } from '../../errors/errorSchedule';
 import { ConfirmActionModal } from '../../subjects/components/ConfirmActionModal';
 import { getDateKey } from '../../tasks/taskTypes';
 import { STUDY_TRACK_MAP, type StudyTrack } from '../../tracks/trackTypes';
+import { enterBrowserFullscreen } from '../browserFullscreen';
+import { openStudyMode } from '../openStudyMode';
 import {
   formatStudyTime,
   sumSeconds,
@@ -26,6 +35,7 @@ import {
 } from '../studySessionTypes';
 import { useStudyTimer } from '../StudyTimerProvider';
 import { Stopwatch } from './Stopwatch';
+import { StudyFullscreen } from './StudyFullscreen';
 
 const RECENT_SESSIONS = 10;
 
@@ -60,6 +70,8 @@ export function StudyModeView({ track }: { track: StudyTrack }) {
   const [isDiscarding, setIsDiscarding] = useState(false);
   const [toDelete, setToDelete] = useState<StudySession | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const closeFullscreen = useCallback(() => setIsFullscreen(false), []);
 
   if (isLoading) {
     return (
@@ -112,36 +124,118 @@ export function StudyModeView({ track }: { track: StudyTrack }) {
     }
   }
 
+  // O ícone mostra a aparência para a qual o botão troca.
+  const viewToggle = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={
+        clockView === 'digits'
+          ? 'Mostrar cronômetro em círculo'
+          : 'Mostrar cronômetro em números'
+      }
+      onPress={() => setClockView(clockView === 'digits' ? 'circle' : 'digits')}
+      className="h-11 w-11 items-center justify-center rounded-xl border border-dev-border bg-dev-surface active:opacity-80"
+    >
+      {clockView === 'digits' ? (
+        <Clock color={colors.textSecondary} size={18} />
+      ) : (
+        <Hash color={colors.textSecondary} size={18} />
+      )}
+    </Pressable>
+  );
+
+  const status = (
+    <Text className="text-sm text-dev-textSecondary">
+      {isRunning
+        ? `Estudando ${label}`
+        : ownTimer
+          ? 'Pausado'
+          : `Pronto para estudar ${label}`}
+    </Text>
+  );
+
+  const renderControls = (withDiscard: boolean) => (
+    <View className="flex-row flex-wrap justify-center gap-3">
+      {!ownTimer ? (
+        <ActionButton
+          label="Iniciar"
+          icon={<Play color={colors.onPrimary} size={16} />}
+          onPress={() => {
+            setNotice(null);
+            setError(null);
+            start(track);
+          }}
+        />
+      ) : (
+        <>
+          <ActionButton
+            label={isRunning ? 'Pausar' : 'Continuar'}
+            variant="secondary"
+            icon={
+              isRunning ? (
+                <Pause color={colors.text} size={16} />
+              ) : (
+                <Play color={colors.text} size={16} />
+              )
+            }
+            disabled={isFinishing}
+            onPress={isRunning ? pause : resume}
+          />
+          <ActionButton
+            label={isFinishing ? 'Salvando...' : 'Concluir'}
+            icon={<Check color={colors.onPrimary} size={16} />}
+            disabled={isFinishing}
+            onPress={() => void handleFinish()}
+          />
+          {withDiscard ? (
+            <ActionButton
+              label="Descartar"
+              variant="danger"
+              disabled={isFinishing}
+              onPress={() => setIsDiscarding(true)}
+            />
+          ) : null}
+        </>
+      )}
+    </View>
+  );
+
+  const messages = (
+    <>
+      {notice ? (
+        <Text
+          accessibilityRole="alert"
+          className="text-center text-sm text-dev-success"
+        >
+          {notice}
+        </Text>
+      ) : null}
+      <FormError message={error} />
+    </>
+  );
+
   return (
     <View className="gap-5">
       <Card className="items-center">
-        {/* O ícone mostra a aparência para a qual o botão troca. */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={
-            clockView === 'digits'
-              ? 'Mostrar cronômetro em círculo'
-              : 'Mostrar cronômetro em números'
-          }
-          onPress={() =>
-            setClockView(clockView === 'digits' ? 'circle' : 'digits')
-          }
-          className="h-11 w-11 items-center justify-center rounded-xl border border-dev-border bg-dev-surface active:opacity-80"
-          style={{ position: 'absolute', top: 12, right: 12, zIndex: 1 }}
-        >
-          {clockView === 'digits' ? (
-            <Clock color={colors.textSecondary} size={18} />
-          ) : (
-            <Hash color={colors.textSecondary} size={18} />
-          )}
-        </Pressable>
-        <Text className="text-sm text-dev-textSecondary">
-          {isRunning
-            ? `Estudando ${label}`
-            : ownTimer
-              ? 'Pausado'
-              : `Pronto para estudar ${label}`}
-        </Text>
+        <View style={{ position: 'absolute', top: 12, right: 12, zIndex: 1 }}>
+          {viewToggle}
+        </View>
+        {otherTrack ? null : (
+          <View style={{ position: 'absolute', top: 12, left: 12, zIndex: 1 }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Abrir em tela cheia"
+              onPress={() => {
+                enterBrowserFullscreen();
+                setIsFullscreen(true);
+              }}
+              className="h-11 w-11 items-center justify-center rounded-xl border border-dev-border bg-dev-surface active:opacity-80"
+            >
+              <Maximize2 color={colors.textSecondary} size={18} />
+            </Pressable>
+          </View>
+        )}
+        {status}
         <Stopwatch timer={ownTimer} view={clockView} />
 
         {otherTrack ? (
@@ -152,66 +246,13 @@ export function StudyModeView({ track }: { track: StudyTrack }) {
             <ActionButton
               label={`Ir para ${otherTrack.label}`}
               variant="secondary"
-              onPress={() =>
-                router.push({
-                  pathname: otherTrack.path,
-                  params: { tab: 'study' },
-                })
-              }
+              onPress={() => openStudyMode(otherTrack.id)}
             />
           </View>
         ) : (
-          <View className="flex-row flex-wrap justify-center gap-3">
-            {!ownTimer ? (
-              <ActionButton
-                label="Iniciar"
-                icon={<Play color={colors.onPrimary} size={16} />}
-                onPress={() => {
-                  setNotice(null);
-                  setError(null);
-                  start(track);
-                }}
-              />
-            ) : (
-              <>
-                <ActionButton
-                  label={isRunning ? 'Pausar' : 'Continuar'}
-                  variant="secondary"
-                  icon={
-                    isRunning ? (
-                      <Pause color={colors.text} size={16} />
-                    ) : (
-                      <Play color={colors.text} size={16} />
-                    )
-                  }
-                  disabled={isFinishing}
-                  onPress={isRunning ? pause : resume}
-                />
-                <ActionButton
-                  label={isFinishing ? 'Salvando...' : 'Concluir'}
-                  icon={<Check color={colors.onPrimary} size={16} />}
-                  disabled={isFinishing}
-                  onPress={() => void handleFinish()}
-                />
-                <ActionButton
-                  label="Descartar"
-                  variant="danger"
-                  disabled={isFinishing}
-                  onPress={() => setIsDiscarding(true)}
-                />
-              </>
-            )}
-          </View>
+          renderControls(true)
         )}
-        {notice ? (
-          <Text
-            accessibilityRole="alert"
-            className="text-center text-sm text-dev-success"
-          >
-            {notice}
-          </Text>
-        ) : null}
-        <FormError message={error} />
+        {messages}
       </Card>
 
       {loadError ? (
@@ -277,6 +318,19 @@ export function StudyModeView({ track }: { track: StudyTrack }) {
           </Card>
         </>
       )}
+
+      {isFullscreen ? (
+        <StudyFullscreen
+          timer={ownTimer}
+          view={clockView}
+          onClosed={closeFullscreen}
+          viewToggle={viewToggle}
+          status={status}
+        >
+          {renderControls(false)}
+          {messages}
+        </StudyFullscreen>
+      ) : null}
 
       <ConfirmActionModal
         visible={isDiscarding && ownTimer !== null}

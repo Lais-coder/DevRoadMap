@@ -36,6 +36,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { LucideIcon } from 'lucide-react-native';
 import { Text } from './AppText';
 import { AccountSignOut } from '../features/auth/components/AccountSignOut';
+import { OpenTimerIndicator } from '../features/study-timer/components/OpenTimerIndicator';
+import { useStudyTimer } from '../features/study-timer/StudyTimerProvider';
 import { STUDY_TRACKS, type StudyTrack } from '../features/tracks/trackTypes';
 import { useTheme } from '../theme/ThemeProvider';
 import { AmbientBackdrop } from './AmbientBackdrop';
@@ -412,6 +414,7 @@ function TabletSidebar({
         ].join(' ')}
         showsVerticalScrollIndicator={false}
       >
+        <OpenTimerIndicator variant={collapsed ? 'icon' : 'row'} />
         <NavigationSections
           key={pathname}
           pathname={pathname}
@@ -482,6 +485,7 @@ function MobileHeader({
   onMenuPress: () => void;
 }) {
   const { colors, effectiveMode, settings, toggleLightDark } = useTheme();
+  const { timer } = useStudyTimer();
   const blurClass =
     Platform.OS === 'web' && settings.backdropBlur !== 'off'
       ? settings.backdropBlur === 'intense'
@@ -509,9 +513,12 @@ function MobileHeader({
         </Pressable>
 
         <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
-          <View className="h-8 w-8 items-center justify-center rounded-lg bg-dev-secondary">
-            <Route color={colors.primaryLight} size={17} />
-          </View>
+          {/* Dá lugar ao cronômetro, para o título caber em telas estreitas. */}
+          {timer ? null : (
+            <View className="h-8 w-8 items-center justify-center rounded-lg bg-dev-secondary">
+              <Route color={colors.primaryLight} size={17} />
+            </View>
+          )}
           <View className="min-w-0 flex-1">
             <Text
               numberOfLines={1}
@@ -527,6 +534,8 @@ function MobileHeader({
             </Text>
           </View>
         </View>
+
+        <OpenTimerIndicator variant="pill" />
 
         <Pressable
           accessibilityRole="button"
@@ -598,6 +607,7 @@ function MobileNavigationMenu({
           contentContainerClassName="gap-2 px-3 py-4"
           showsVerticalScrollIndicator={false}
         >
+          <OpenTimerIndicator variant="row" onNavigate={onClose} />
           <NavigationSections
             key={pathname}
             pathname={pathname}
