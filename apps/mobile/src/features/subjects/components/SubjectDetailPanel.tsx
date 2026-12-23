@@ -67,7 +67,6 @@ interface SubjectDetailPanelProps {
   onCycleTopicStatus: (topic: Topic) => void;
   onScheduleTopic: (topic: Topic) => void;
   onAddActivity: (status?: StudyTaskStatus) => void;
-  onMoveTaskStatus: (taskId: string, status: StudyTaskStatus) => void;
   onToggleTask: (taskId: string) => void;
   onOpenTask: (task: StudyTask) => void;
   onOpenLink: (url: string) => void;
@@ -305,7 +304,6 @@ export function SubjectDetailPanel({
   onCycleTopicStatus,
   onScheduleTopic,
   onAddActivity,
-  onMoveTaskStatus,
   onToggleTask,
   onOpenTask,
   onOpenLink,
@@ -705,12 +703,10 @@ export function SubjectDetailPanel({
 
         {activeTab === 'board' ? (
           <SubjectKanbanBoard
-            subjectColor={subject.color}
             tasks={tasks}
             topics={topics}
             onOpenTask={onOpenTask}
             onAddTask={(status) => onAddActivity(status)}
-            onMoveStatus={onMoveTaskStatus}
           />
         ) : null}
 

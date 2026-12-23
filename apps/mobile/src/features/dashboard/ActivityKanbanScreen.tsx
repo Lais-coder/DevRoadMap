@@ -17,7 +17,7 @@ import { useTheme } from '../../theme/ThemeProvider';
 import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
 import { openSafeStudyLink } from '../tasks/studyLink';
 import { useTasks } from '../tasks/TasksProvider';
-import type { NewStudyTask, StudyTask, StudyTaskStatus } from '../tasks/taskTypes';
+import type { NewStudyTask, StudyTask } from '../tasks/taskTypes';
 import { StudyTaskDetailModal } from '../week/components/StudyTaskDetailModal';
 import { TaskFormModal } from '../week/components/TaskFormModal';
 
@@ -72,35 +72,6 @@ export function ActivityKanbanScreen() {
         subjectId: task.subjectId,
         topicId: task.topicId,
         status: task.status,
-      });
-      return true;
-    } catch (error) {
-      showActionError(error);
-      return false;
-    }
-  }
-
-  async function handleUpdateTaskStatus(
-    taskId: string,
-    status: StudyTaskStatus,
-  ): Promise<boolean> {
-    const task = tasks.find((item) => item.id === taskId);
-    if (!task) {
-      showActionError(new Error('A atividade que você tentou mover não foi encontrada.'));
-      return false;
-    }
-
-    try {
-      await updateTask(taskId, {
-        title: task.title,
-        date: task.date,
-        startTime: task.startTime,
-        durationMinutes: task.durationMinutes,
-        description: task.description,
-        studyLink: task.studyLink,
-        subjectId: task.subjectId,
-        topicId: task.topicId,
-        status,
       });
       return true;
     } catch (error) {
@@ -277,10 +248,8 @@ export function ActivityKanbanScreen() {
               mode={boardMode}
               onSelectDate={setSelectedDate}
               onModeChange={setBoardMode}
-              onAddTask={openCreateForm}
               onOpenTask={(task) => setViewingTaskId(task.id)}
               onMoveTaskDate={handleMoveTaskDate}
-              onUpdateTaskStatus={handleUpdateTaskStatus}
             />
           ) : (
             <ActivityListView

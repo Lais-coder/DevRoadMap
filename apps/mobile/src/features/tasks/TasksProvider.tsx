@@ -11,7 +11,7 @@ import {
 import { useApi } from '../auth/useApi';
 import { withoutMissingLinks } from '../subjects/studyLinks';
 import { useSubjects } from '../subjects/SubjectsProvider';
-import type { NewStudyTask, StudyTask } from './taskTypes';
+import type { NewStudyTask, StudyTask, StudyTaskStatus } from './taskTypes';
 import { createTasks, fetchTasks, patchTask, removeTask } from './tasksApi';
 
 interface TasksContextValue {
@@ -23,6 +23,8 @@ interface TasksContextValue {
   updateTask: (id: string, changes: NewStudyTask) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
   toggleTask: (id: string) => Promise<void>;
+  /** Muda só o status, como ao arrastar o card no quadro. */
+  moveTask: (id: string, status: StudyTaskStatus) => Promise<void>;
 }
 
 const TasksContext = createContext<TasksContextValue | null>(null);
@@ -162,6 +164,11 @@ export function TasksProvider({ children }: React.PropsWithChildren) {
     [patch],
   );
 
+  const moveTask = useCallback(
+    (id: string, status: StudyTaskStatus) => patch(id, () => ({ status })),
+    [patch],
+  );
+
   const tasks = useMemo(
     () =>
       canCheckLinks
@@ -180,6 +187,7 @@ export function TasksProvider({ children }: React.PropsWithChildren) {
       updateTask,
       deleteTask,
       toggleTask,
+      moveTask,
     }),
     [
       tasks,
@@ -190,6 +198,7 @@ export function TasksProvider({ children }: React.PropsWithChildren) {
       updateTask,
       deleteTask,
       toggleTask,
+      moveTask,
     ],
   );
 

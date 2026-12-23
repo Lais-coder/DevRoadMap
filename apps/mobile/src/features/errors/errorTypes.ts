@@ -25,7 +25,6 @@ export type ReviewResult = 'success' | 'fail';
 export interface ErrorStatusConfig {
   id: ErrorStatus;
   label: string;
-  columnLabel: string;
   description: string;
   color: string;
 }
@@ -51,35 +50,30 @@ export const ERROR_STATUSES: readonly ErrorStatusConfig[] = [
   {
     id: 'pending',
     label: 'Pendente',
-    columnLabel: 'PENDENTE',
     description: 'Registrada, mas ainda não corrigida ou compreendida',
     color: '#E11D48',
   },
   {
     id: 'studying',
     label: 'Em estudo',
-    columnLabel: 'EM ESTUDO',
     description: 'Conteúdo em processo de revisão',
     color: '#D97706',
   },
   {
     id: 'in_review',
     label: 'Em revisão',
-    columnLabel: 'EM REVISÃO',
     description: 'Aguardando uma nova tentativa',
     color: '#0284C7',
   },
   {
     id: 'recovered',
     label: 'Recuperado',
-    columnLabel: 'RECUPERADO',
     description: 'Respondida corretamente após revisão',
     color: '#16A34A',
   },
   {
     id: 'recurrent',
     label: 'Recorrente',
-    columnLabel: 'RECORRENTE',
     description: 'Erro cometido novamente: precisa de reforço e nova correção',
     color: '#7C3AED',
   },

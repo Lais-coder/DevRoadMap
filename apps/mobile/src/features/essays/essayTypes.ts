@@ -34,50 +34,34 @@ export type NewEssay = Omit<Essay, 'id' | 'createdAt' | 'updatedAt'>;
 export interface EssayStatusConfig {
   id: EssayStatus;
   label: string;
-  columnTitle: string;
   color: string;
-  prev?: EssayStatus;
-  next?: EssayStatus;
 }
 
 export const ESSAY_STATUSES: EssayStatusConfig[] = [
   {
     id: 'start',
     label: 'Iniciar',
-    columnTitle: 'INICIAR',
     color: '#94A3B8',
-    next: 'in_progress',
   },
   {
     id: 'in_progress',
     label: 'Andamento',
-    columnTitle: 'ANDAMENTO',
     color: '#3B82F6',
-    prev: 'start',
-    next: 'finished',
   },
   {
     id: 'finished',
     label: 'Finalizado',
-    columnTitle: 'FINALIZADO',
     color: '#8B5CF6',
-    prev: 'in_progress',
-    next: 'reviewing',
   },
   {
     id: 'reviewing',
     label: 'Em correção',
-    columnTitle: 'EM CORREÇÃO',
     color: '#F59E0B',
-    prev: 'finished',
-    next: 'result',
   },
   {
     id: 'result',
     label: 'Resultado',
-    columnTitle: 'RESULTADO',
     color: '#22C55E',
-    prev: 'reviewing',
   },
 ];
 

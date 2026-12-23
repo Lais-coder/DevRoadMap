@@ -214,29 +214,6 @@ export function SubjectsScreen() {
     }
   }
 
-  async function handleMoveTaskStatus(
-    taskId: string,
-    status: StudyTaskStatus,
-  ) {
-    const task = tasks.find((item) => item.id === taskId);
-    if (!task) return;
-    try {
-      await updateTask(taskId, {
-        title: task.title,
-        date: task.date,
-        startTime: task.startTime,
-        durationMinutes: task.durationMinutes,
-        description: task.description,
-        studyLink: task.studyLink,
-        subjectId: task.subjectId,
-        topicId: task.topicId,
-        status,
-      });
-    } catch (error) {
-      showActionError(error);
-    }
-  }
-
   async function handleToggleTask(taskId: string) {
     try {
       await toggleTask(taskId);
@@ -608,9 +585,6 @@ export function SubjectsScreen() {
                   }
                   onAddActivity={(status) =>
                     openScheduleForSubject(activeSubject, { status })
-                  }
-                  onMoveTaskStatus={(taskId, status) =>
-                    void handleMoveTaskStatus(taskId, status)
                   }
                   onToggleTask={(taskId) => void handleToggleTask(taskId)}
                   onOpenTask={(task) => setViewingTaskId(task.id)}

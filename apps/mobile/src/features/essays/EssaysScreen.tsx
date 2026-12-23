@@ -287,9 +287,7 @@ export function EssaysScreen() {
             essays={essays}
             onOpenEssay={(essay) => setViewingEssayId(essay.id)}
             onAddEssay={openCreateForm}
-            onMoveStatus={(essayId, status) =>
-              void handleMoveStatus(essayId, status)
-            }
+            onMoveStatus={updateEssayStatus}
           />
         ) : activeTab === 'list' ? (
           <View className="gap-4">

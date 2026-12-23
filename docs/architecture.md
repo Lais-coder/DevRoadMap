@@ -102,6 +102,7 @@ O app usa a Plus Jakarta Sans. Importe `Text` e `TextInput` de `src/components/A
 | `@devroadmap/theme-settings/v1` | Cópia da aparência da conta (vale antes do login e sem conexão) |
 | `@devroadmap/theme-sync/v1` | De qual conta é essa cópia e se falta enviar alguma troca |
 | `@devroadmap/study-timer/v1/<userId>` | Cronômetro aberto do modo estudo (a sessão só vai para a API ao concluir) |
+| `@devroadmap/task-view/v1` | Atividades do foco em quadro ou em lista |
 | `@devroadmap/sidebar/v1` | Menu recolhido e grupos abertos ou fechados |
 | `@devroadmap/study-clock-view/v1` | Aparência do cronômetro: números ou círculo |
 
@@ -292,6 +293,8 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Links de cada foco** (branch `feat/track-links`): aba para guardar links de livros, provas e outros materiais, com busca. Só `http(s)`, com a mesma validação do link das atividades; sem nome, vale o site do link.
 - [x] **Atraso na busca** (branch `feat/search-delay`): as listas filtram 300 ms depois da última letra. Campo de busca novo usa `components/useSearchText`; filtros de toque continuam na hora.
 - [x] **Menu mantém o estado** (branch `fix/sidebar-state`): grupos recolhidos e barra lateral recolhida não voltam ao padrão ao trocar de tela nem ao recarregar (`components/useSidebarState`).
+- [x] **Quadro de atividades no foco** (branch `feat/track-task-board`): a aba Atividades alterna entre quadro e lista. No quadro (`tasks/components/TaskStatusBoard`), arrastar o card muda o status: com mouse, na hora; com o dedo, segurando antes. Dentro da coluna, a ordem é por data.
+- [x] **Quadros padronizados** (mesma branch): todos usam `components/KanbanBoard` (arraste, rolagem na borda, volta do card se a API falhar) e `KanbanCard`: focos, "Quadro de atividades", disciplina, redações e caderno de erros. Quadro novo deve usar o mesmo componente. O caderno de erros não recebe `onMove`, porque o status vem do fluxo. No quadro do menu, soltar o card em um dia muda a data.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
