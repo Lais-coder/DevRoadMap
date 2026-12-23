@@ -7,6 +7,7 @@ import { ErrorsModule } from './errors/errors.module';
 import { EssaysModule } from './essays/essays.module';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { SavedLinksModule } from './saved-links/saved-links.module';
 import { SettingsModule } from './settings/settings.module';
 import { StudiesImportModule } from './studies-import/studies-import.module';
 import { StudySessionsModule } from './study-sessions/study-sessions.module';
@@ -27,6 +28,7 @@ import { TasksModule } from './tasks/tasks.module';
     StudiesImportModule,
     StudySessionsModule,
     SettingsModule,
+    SavedLinksModule,
   ],
 })
 export class AppModule {}
