@@ -308,11 +308,11 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Novo nome e nova logo** (branch `feat/rebrand-meu-foco`): "Meu Foco", com o livro e o ponto de foco. Nome, símbolo e frase ficam em `components/Brand`; os PNGs de `assets/` usam o mesmo desenho.
 - [x] **Publicado** em 23/12/2026: site na Vercel e API e banco no Render (endereços em [deploy.md](deploy.md)). O limite de login passou a ler o IP de `CF-Connecting-IP` (branch `fix/login-limit-client-ip`), porque contar proxies não funcionou no Render.
 - [x] **Banco no Neon** (branch `chore/neon-database`): plano gratuito no lugar do Postgres pago do Render, `/api/health/live` sem consulta ao banco e cópia no computador com `npm run db:backup`.
+- [x] **Site instalável** (branch `feat/installable-web-app`): `apps/mobile/public/` tem o `manifest.json`, os ícones e o `index.html` (cópia do modelo do Expo; confira ao atualizar o SDK). Sem service worker, de propósito: o app precisa de internet, e o cache prenderia versões antigas. `theme/useBrowserThemeColor` pinta a barra do sistema com a cor do tema.
 
 **Próximos passos (em ordem sugerida)**
-1. [ ] Trocar o banco de produção para o Neon ("Trocar o banco" em [deploy.md](deploy.md)) e, com tudo conferido, apagar o `meufoco-db` do Render.
-2. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
-3. [ ] Avaliar `packages/contracts` para compartilhar tipos.
+1. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
+2. [ ] Avaliar `packages/contracts` para compartilhar tipos.
 
 **Pendências conhecidas**
 - Não há testes automatizados (nem no mobile, nem na API).
