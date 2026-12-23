@@ -8,9 +8,9 @@ Leia antes de qualquer alteração:
 
 ## Resumo em 30 segundos
 - App de organização de estudos **multiusuário e fechado**: as contas são criadas **só pelo admin** (não há cadastro público) e cada usuário vê só os próprios dados. O admin só gerencia usuários e não tem dados de estudo. Monorepo npm com `apps/mobile` (Expo/React Native/NativeWind) e `apps/api` (NestJS + Prisma + PostgreSQL no Supabase).
-- O mobile já faz **login/logout pela API** (token no `expo-secure-store`; na web, `localStorage`) e separa as áreas por papel com `Stack.Protected`. **Todos os dados de estudo ficam na API**; no aparelho ficam só o tema e a cópia antiga usada na importação.
+- O mobile já faz **login/logout pela API** (token no `expo-secure-store`; na web, `localStorage`) e separa as áreas por papel com `Stack.Protected`. **Todos os dados de estudo ficam na API**; no aparelho ficam só uma cópia da aparência, o cronômetro aberto e a cópia antiga usada na importação.
 - A área admin do mobile lista, cadastra, edita, redefine senha, ativa/desativa e exclui usuários (veja a seção 5.1 da arquitetura).
-- A API tem autenticação JWT própria (sem cadastro público), papéis `admin`/`user` com `RolesGuard`, gestão de usuários em `/api/admin/users` e CRUD de subjects/topics, tasks, essays e errors (com revisões e metas; as regras do caderno são aplicadas no servidor). Settings existe só no schema Prisma.
+- A API tem autenticação JWT própria (sem cadastro público), papéis `admin`/`user` com `RolesGuard`, gestão de usuários em `/api/admin/users` e CRUD de subjects/topics, tasks, essays, errors (com revisões e metas; as regras do caderno são aplicadas no servidor), study-sessions e settings (aparência).
 - **Não** usar Supabase Auth, RLS nem `supabase-js` no app: o Supabase é só o banco.
 
 ## Regras

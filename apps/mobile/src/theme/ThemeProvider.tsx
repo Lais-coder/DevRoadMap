@@ -39,6 +39,8 @@ interface ThemeContextValue {
   setAmbientGlow: (enabled: boolean) => Promise<void>;
   toggleLightDark: () => Promise<void>;
   resetAppearance: () => Promise<void>;
+  /** Troca tudo de uma vez, com a aparência que veio da conta. */
+  applySettings: (settings: AppearanceSettings) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -181,6 +183,14 @@ export function ThemeProvider({ children }: React.PropsWithChildren) {
     [updateSettings],
   );
 
+  const applySettings = useCallback(
+    (next: AppearanceSettings) => {
+      if (next.mode === 'auto') setAutoScheme(resolveAutoScheme());
+      updateSettings(() => next).catch(() => undefined);
+    },
+    [updateSettings],
+  );
+
   const value = useMemo<ThemeContextValue>(
     () => ({
       settings,
@@ -198,6 +208,7 @@ export function ThemeProvider({ children }: React.PropsWithChildren) {
       setAmbientGlow,
       toggleLightDark,
       resetAppearance,
+      applySettings,
     }),
     [
       settings,
@@ -211,6 +222,7 @@ export function ThemeProvider({ children }: React.PropsWithChildren) {
       setAmbientGlow,
       toggleLightDark,
       resetAppearance,
+      applySettings,
     ],
   );
 

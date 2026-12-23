@@ -500,8 +500,8 @@ export function SettingsScreen() {
                     </View>
                   </View>
                   <Text className="text-xs leading-5 text-dev-textSecondary">
-                    Seus estudos ficam na sua conta. As preferências de tema
-                    ficam só neste aparelho.
+                    Seus estudos e a aparência ficam na sua conta e acompanham
+                    você em qualquer aparelho.
                   </Text>
                 </View>
 

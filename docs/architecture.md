@@ -98,7 +98,8 @@ O app usa a Plus Jakarta Sans. Importe `Text` e `TextInput` de `src/components/A
 | `@devroadmap/notebook-import/v1` | Qual conta importou as questões, as metas e as redações do aparelho |
 | `@devroadmap/studies-import-dismissed/v2` | Quais contas dispensaram a importação |
 | `@devroadmap/study-reviews/v1` | Revisões de atividades (recurso removido): não é mais lido nem apagado |
-| `@devroadmap/theme-settings/v1` | Preferências de aparência |
+| `@devroadmap/theme-settings/v1` | Cópia da aparência da conta (vale antes do login e sem conexão) |
+| `@devroadmap/theme-sync/v1` | De qual conta é essa cópia e se falta enviar alguma troca |
 | `@devroadmap/study-timer/v1/<userId>` | Cronômetro aberto do modo estudo (a sessão só vai para a API ao concluir) |
 | `@devroadmap/study-clock-view/v1` | Aparência do cronômetro: números ou círculo |
 
@@ -112,6 +113,11 @@ Cada foco (`StudyTrack`: `uece`, `concurso`, `enem`, `ingles`) tem uma página c
 - Itens criados dentro de uma página já nascem com o foco dela.
 - O foco é obrigatório ao registrar uma questão. As que ficam sem foco próprio e sem disciplina ligada a um foco (antigas, ou após excluir a disciplina) aparecem no `UnclassifiedNotice` para serem classificadas.
 - Metas mensais têm `track`, e são criadas e excluídas só na tela "Metas de estudos", com filtro por foco. O Resumo de cada foco começa com as metas do mês dele, que podem ser marcadas ali. As antigas, sem foco, aparecem como "Geral" em qualquer filtro.
+
+### Aparência na conta
+- A conta é a fonte de verdade; o aparelho guarda uma cópia. Uma troca feita sem conexão fica pendente e vai para a conta na próxima abertura, antes de buscar.
+- Se a conta nunca salvou (`savedAt` nulo), a aparência que já estava no aparelho vai para ela. Se a cópia era de outra pessoa, volta para o padrão.
+- O admin não usa a rota: a aparência dele fica só no aparelho.
 
 ### Modo estudo (cronômetro)
 - Há **um cronômetro por vez** por conta e aparelho (`StudyTimerProvider`). Ele guarda a hora de início, não um contador: continua contando fora da tela, em segundo plano ou após recarregar, até pausar.
@@ -154,7 +160,7 @@ NestJS 11, Prisma 6 (PostgreSQL/Supabase), `class-validator`, Passport JWT, bcry
 | `essays` | `GET/POST /api/essays`, `PATCH/DELETE /api/essays/:id` | ✅ |
 | `errors` (ErrorQuestion, ErrorReview, MonthlyGoal) | `GET/POST /api/errors`, `PATCH/DELETE /api/errors/:id`, `PUT /api/errors/:id/correction`, `POST /api/errors/:id/reviews/:reviewId` (409 se já registrada), `PUT /api/errors/:id/mastery`, `GET/POST /api/errors/goals`, `PATCH/DELETE /api/errors/goals/:goalId` | ✅ |
 | `study-sessions` (StudySession) | `GET/POST /api/study-sessions`, `DELETE /api/study-sessions/:id` | ✅ |
-| `settings` (UserSettings) | — (criado automaticamente quando o usuário é cadastrado) | ⏳ |
+| `settings` (UserSettings) | `GET/PUT /api/settings` (a linha padrão é criada com o usuário; `savedAt` nulo = nunca escolheu) | ✅ |
 
 - `login` retorna `{ accessToken, user: { id, name, email, role, createdAt } }`. O payload do JWT é `{ sub, email, role }`, mas o papel válido é sempre o lido do banco.
 - `JwtStrategy` confere em cada requisição se o usuário ainda existe (`401`) e se está ativo (`403`). O decorator `@CurrentUser()` injeta `{ id, email, name, role }`.
@@ -194,7 +200,7 @@ model User {
 - `GET /api/auth/me` também retorna `role`.
 - `JwtStrategy`: rejeita usuários desativados ou removidos **a cada requisição**, para que o bloqueio valha na hora, mesmo com um token ainda válido. Passa a injetar `role` no `AuthenticatedUser`.
 - Autorização por papel: decorator `@Roles(...)` + `RolesGuard`.
-  - Rotas de estudo (`subjects`, `tasks`, `essays`, `errors`, `studies-import` e futura `settings`): `@Roles('user')`.
+  - Rotas de estudo (`subjects`, `tasks`, `essays`, `errors`, `studies-import`, `study-sessions` e `settings`): `@Roles('user')`.
   - Rotas de gestão: `@Roles('admin')`.
 - Módulo `admin` (`src/admin/`), com todas as rotas exigindo `admin`:
 
@@ -243,7 +249,7 @@ Fora do escopo por enquanto: autoatendimento de senha (troca ou recuperação pe
 Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`), `StudyTask`, `Essay`, `ErrorQuestion`, `ErrorReview`, `MonthlyGoal`. Todos têm `userId` com `onDelete: Cascade` e índices por `userId`. Datas do cronograma são `String` (`YYYY-MM-DD`, horário `HH:mm`) para bater com o mobile.
 
 > [!WARNING]
-> As migrations estão em `prisma/migrations/` (`init`, `add_user_role_and_status`, `rebuild_error_notebook`, `add_study_tracks` e `add_study_sessions`). Em desenvolvimento, use o Postgres local do `compose.yaml` (`npm run db:up`, porta 5433); o passo a passo está em `apps/api/README.md`. Em produção, o banco é o Supabase.
+> As migrations estão em `prisma/migrations/` (`init`, `add_user_role_and_status`, `rebuild_error_notebook`, `add_study_tracks`, `add_study_sessions` e `add_settings_saved_at`). Em desenvolvimento, use o Postgres local do `compose.yaml` (`npm run db:up`, porta 5433); o passo a passo está em `apps/api/README.md`. Em produção, o banco é o Supabase.
 
 ## 6. Contrato mobile ↔ API
 
@@ -278,12 +284,12 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Temas rosa e lilás** (branch `feat/mobile-pink-lilac-themes`): cada um em versão clara e escura, em `theme/themeCatalog.ts`. Tema novo precisa de contraste mínimo de 4,5:1 nos textos.
 - [x] **Modo estudo** (branch `feat/study-mode`): aba com cronômetro grande em cada foco, em números ou em círculo animado (uma volta por minuto), totais de hoje, da semana e geral e últimas sessões (regras na seção 4).
 - [x] **Aviso de cronômetro aberto e tela cheia** (branch `feat/study-timer-indicator`).
+- [x] **Aparência na conta** (branch `feat/account-settings`): `GET/PUT /api/settings` e `AccountSettingsSync`, que envia cada troca e busca a da conta ao abrir ou voltar para o app (regras na seção 4).
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
-2. [ ] `settings` na API e no mobile, para o tema acompanhar a conta (hoje fica só no aparelho).
-3. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
-4. [ ] Avaliar `packages/contracts` para compartilhar tipos.
+2. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
+3. [ ] Avaliar `packages/contracts` para compartilhar tipos.
 
 **Pendências conhecidas**
 - `apps/mobile/src/features/subjects/subjectSeedData.ts` está vazio (remover ou implementar).
