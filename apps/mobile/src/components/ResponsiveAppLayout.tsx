@@ -43,6 +43,7 @@ import { AmbientBackdrop } from './AmbientBackdrop';
 import { AnimatedModal } from './AnimatedModal';
 import { APP_NAME, APP_TAGLINE, BrandMark, BrandName } from './Brand';
 import { FadeInView } from './FadeInView';
+import { MenuLogo } from './MenuLogo';
 import {
   useSidebarState,
   type SectionId,
@@ -331,6 +332,24 @@ function NavigationSections({
   );
 }
 
+function ThemeToggle() {
+  const { colors, effectiveMode, toggleLightDark } = useTheme();
+  const isDark = effectiveMode === 'dark';
+  const Icon = isDark ? Sun : Moon;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={
+        isDark ? 'Alternar para modo claro' : 'Alternar para modo escuro'
+      }
+      onPress={() => void toggleLightDark()}
+      className="h-9 w-9 items-center justify-center rounded-xl bg-dev-secondary active:opacity-75"
+    >
+      <Icon color={colors.primaryLight} size={17} />
+    </Pressable>
+  );
+}
+
 function TabletSidebar({
   pathname,
   sidebar,
@@ -339,7 +358,7 @@ function TabletSidebar({
   sidebar: SidebarControls;
 }) {
   const { isCollapsed: collapsed, toggleCollapsed: onToggle } = sidebar;
-  const { colors, effectiveMode, settings, toggleLightDark } = useTheme();
+  const { colors, settings } = useTheme();
   const blurClass =
     Platform.OS === 'web' && settings.backdropBlur !== 'off'
       ? settings.backdropBlur === 'intense'
@@ -363,35 +382,37 @@ function TabletSidebar({
         className={[
           'border-b border-dev-border py-5',
           collapsed
-            ? 'items-center px-2'
-            : 'flex-row items-center gap-3 px-5',
+            ? 'items-center gap-3 px-2'
+            : 'flex-row items-center gap-2 px-4',
         ].join(' ')}
       >
         {collapsed ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Expandir barra lateral"
-            onPress={onToggle}
-            className="h-10 w-10 items-center justify-center rounded-xl bg-dev-secondary active:opacity-75"
-          >
-            <ChevronRight color={colors.primaryLight} size={21} />
-          </Pressable>
+          <>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Expandir barra lateral"
+              onPress={onToggle}
+              className="h-10 w-10 items-center justify-center rounded-xl bg-dev-secondary active:opacity-75"
+            >
+              <ChevronRight color={colors.primaryLight} size={21} />
+            </Pressable>
+            <ThemeToggle />
+          </>
         ) : (
           <>
-            <View className="h-10 w-10 items-center justify-center rounded-xl bg-dev-secondary">
-              <BrandMark size={21} />
-            </View>
+            <MenuLogo />
             <View className="flex-1">
               <BrandName className="text-[17px]" />
               <Text className="mt-0.5 text-[8px] tracking-[1.2px] text-dev-textSecondary">
                 {APP_TAGLINE}
               </Text>
             </View>
+            <ThemeToggle />
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Recolher barra lateral"
               onPress={onToggle}
-              className="h-10 w-10 items-center justify-center rounded-xl active:bg-dev-secondary"
+              className="h-10 w-8 items-center justify-center rounded-xl active:bg-dev-secondary"
             >
               <ChevronLeft color={colors.textSecondary} size={21} />
             </Pressable>
@@ -422,49 +443,6 @@ function TabletSidebar({
       >
         <AccountSignOut compact={collapsed} />
       </View>
-
-      {!collapsed ? (
-        <View className="flex-row items-center justify-between gap-2 border-t border-dev-border px-5 py-3.5">
-          <Text className="flex-1 text-[10px] text-dev-textSecondary">
-            Os itens “Em breve” serão liberados em próximas etapas.
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              effectiveMode === 'dark'
-                ? 'Alternar para modo claro'
-                : 'Alternar para modo escuro'
-            }
-            onPress={() => void toggleLightDark()}
-            className="h-9 w-9 items-center justify-center rounded-xl bg-dev-secondary active:opacity-75"
-          >
-            {effectiveMode === 'dark' ? (
-              <Sun color={colors.primaryLight} size={17} />
-            ) : (
-              <Moon color={colors.primaryLight} size={17} />
-            )}
-          </Pressable>
-        </View>
-      ) : (
-        <View className="items-center border-t border-dev-border py-3.5">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              effectiveMode === 'dark'
-                ? 'Alternar para modo claro'
-                : 'Alternar para modo escuro'
-            }
-            onPress={() => void toggleLightDark()}
-            className="h-9 w-9 items-center justify-center rounded-xl bg-dev-secondary active:opacity-75"
-          >
-            {effectiveMode === 'dark' ? (
-              <Sun color={colors.primaryLight} size={17} />
-            ) : (
-              <Moon color={colors.primaryLight} size={17} />
-            )}
-          </Pressable>
-        </View>
-      )}
     </SafeAreaView>
   );
 }
@@ -556,7 +534,7 @@ function MobileNavigationMenu({
   sidebar: SidebarControls;
   onClose: () => void;
 }) {
-  const { colors, effectiveMode, toggleLightDark } = useTheme();
+  const { colors } = useTheme();
   return (
     <AnimatedModal
       visible={visible}
@@ -570,9 +548,7 @@ function MobileNavigationMenu({
       >
         <View className="flex-row items-center justify-between gap-2 border-b border-dev-border px-4 py-4">
           <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
-            <View className="h-9 w-9 items-center justify-center rounded-xl bg-dev-secondary">
-              <BrandMark size={19} />
-            </View>
+            <MenuLogo />
             <View className="min-w-0 flex-1">
               <BrandName className="text-[16px]" />
               <Text className="mt-0.5 text-[8px] tracking-[1.2px] text-dev-textSecondary">
@@ -605,28 +581,6 @@ function MobileNavigationMenu({
 
         <View className="border-t border-dev-border px-4 py-3">
           <AccountSignOut />
-        </View>
-
-        <View className="flex-row items-center justify-between gap-2 border-t border-dev-border px-4 py-3.5">
-          <Text className="flex-1 text-[10px] text-dev-textSecondary">
-            Os itens “Em breve” serão liberados em próximas etapas.
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              effectiveMode === 'dark'
-                ? 'Alternar para modo claro'
-                : 'Alternar para modo escuro'
-            }
-            onPress={() => void toggleLightDark()}
-            className="h-9 w-9 items-center justify-center rounded-xl bg-dev-secondary active:opacity-75"
-          >
-            {effectiveMode === 'dark' ? (
-              <Sun color={colors.primaryLight} size={17} />
-            ) : (
-              <Moon color={colors.primaryLight} size={17} />
-            )}
-          </Pressable>
         </View>
       </SafeAreaView>
     </AnimatedModal>
