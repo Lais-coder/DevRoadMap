@@ -1,5 +1,6 @@
+import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, ChevronRight, Target, Trash2 } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Text } from '../../components/AppText';
@@ -28,6 +29,7 @@ import {
   type StudyTrack,
 } from '../tracks/trackTypes';
 import { TrackFilter } from '../week/components/TrackFilter';
+import { describeGoalProgress, GoalProgress } from './components/GoalProgress';
 
 function MonthButton({
   label,
@@ -89,6 +91,22 @@ export function GoalsScreen() {
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
+  // Ao vir da página de um foco, a tela abre no mês atual e filtrada nele.
+  const { track: requested } = useLocalSearchParams<{ track?: string }>();
+  const [lastRequested, setLastRequested] = useState<string | undefined>();
+  if (requested !== lastRequested) {
+    setLastRequested(requested);
+    const track = STUDY_TRACKS.find((item) => item.id === requested)?.id;
+    if (track) {
+      changeFilter(track);
+      setMonth(addMonths(new Date(), 0));
+    }
+  }
+  // Consome o parâmetro, para o mesmo foco poder ser pedido de novo.
+  useEffect(() => {
+    if (requested) router.setParams({ track: undefined });
+  }, [requested]);
+
   const monthKey = getDateKey(month).slice(0, 7);
   const monthTitle = formatMonthTitle(month);
   // Metas antigas, sem foco, valem para todos.
@@ -99,8 +117,6 @@ export function GoalsScreen() {
   );
   const pending = visible.filter((goal) => !goal.done);
   const done = visible.filter((goal) => goal.done);
-  const percent =
-    visible.length > 0 ? Math.round((done.length / visible.length) * 100) : 0;
 
   function changeFilter(track: StudyTrack | null) {
     setFilter(track);
@@ -162,11 +178,7 @@ export function GoalsScreen() {
           <View className="min-w-0 flex-1">
             <SectionTitle
               title={monthTitle}
-              subtitle={
-                visible.length === 0
-                  ? 'Nenhuma meta definida'
-                  : `${done.length} de ${visible.length} ${visible.length === 1 ? 'concluída' : 'concluídas'}`
-              }
+              subtitle={describeGoalProgress(visible)}
             />
           </View>
           <MonthButton
@@ -183,17 +195,7 @@ export function GoalsScreen() {
           </MonthButton>
         </View>
 
-        <View
-          accessibilityRole="progressbar"
-          accessibilityLabel={`Metas concluídas: ${percent}%`}
-          accessibilityValue={{ min: 0, max: 100, now: percent }}
-          className="h-2 overflow-hidden rounded-full bg-dev-secondary"
-        >
-          <View
-            className="h-full rounded-full bg-dev-primary"
-            style={{ width: `${percent}%` }}
-          />
-        </View>
+        <GoalProgress goals={visible} />
 
         {visible.length === 0 ? (
           <EmptyText>Adicione abaixo a primeira meta deste mês.</EmptyText>

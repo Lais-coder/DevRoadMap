@@ -42,6 +42,7 @@ import { useErrors } from '../errors/ErrorsProvider';
 import { EssayFormModal } from '../essays/components/EssayFormModal';
 import { useEssays } from '../essays/EssaysProvider';
 import { ESSAY_STATUS_MAP } from '../essays/essayTypes';
+import { TrackGoalsCard } from '../goals/components/TrackGoalsCard';
 import { SubjectFormModal } from '../subjects/components/SubjectFormModal';
 import { useSubjects } from '../subjects/SubjectsProvider';
 import type { Subject } from '../subjects/subjectTypes';
@@ -171,6 +172,8 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
 
   const summary = (
     <View className="gap-5">
+      <TrackGoalsCard track={track} />
+
       <View className="flex-row flex-wrap gap-3">
         <StatTile
           label="Conteúdos concluídos"
