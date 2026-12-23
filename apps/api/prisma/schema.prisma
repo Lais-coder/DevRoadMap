@@ -347,3 +347,17 @@ model StudySession {
   @@index([userId, track, date])
   @@map("study_sessions")
 }
+
+/// Erros de login recentes, para limitar as tentativas. Não tem ligação com
+/// `users`: e-mails sem conta também contam.
+model LoginAttempt {
+  key       String   @id
+  email     String?
+  count     Int      @default(1)
+  /// Fim da janela: depois disso, a contagem recomeça.
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([email])
+  @@index([expiresAt])
+  @@map("login_attempts")
+}

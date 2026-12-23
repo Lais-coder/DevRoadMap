@@ -54,7 +54,7 @@ npm run api:dev
 
 - **Swagger UI:** `http://localhost:3333/docs`
 - **Health check:** `GET /api/health`
-- **Autenticação:** `POST /api/auth/login`, `GET /api/auth/me`. Não há cadastro público: as contas são criadas pelo admin.
+- **Autenticação:** `POST /api/auth/login`, `GET /api/auth/me`. Não há cadastro público: as contas são criadas pelo admin. Depois de 5 erros em 15 minutos, o login responde `429`. Atrás de um proxy (hospedagem), defina `TRUST_PROXY_HOPS` no `.env`.
 - **Gestão de usuários (só admin):** `/api/admin/users`
 - **Disciplinas e conteúdos (só usuário comum):** `/api/subjects` e `/api/subjects/topics`
 - **Atividades (só usuário comum):** `/api/tasks` e `/api/tasks/batch`
