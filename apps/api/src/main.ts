@@ -26,7 +26,7 @@ async function bootstrap() {
       ? true
       : rawCorsOrigin
           .split(',')
-          .map((item) => item.trim())
+          .map((item) => item.trim().replace(/\/+$/, ''))
           .filter(Boolean);
 
   app.enableCors({

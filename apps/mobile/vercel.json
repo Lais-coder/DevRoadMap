@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "if [ -z \"$EXPO_PUBLIC_API_URL\" ]; then echo 'Defina EXPO_PUBLIC_API_URL na Vercel.'; exit 1; fi; npx expo export -p web",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "rewrites": [{ "source": "/:path*", "destination": "/" }]
+}

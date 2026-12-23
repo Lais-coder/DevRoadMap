@@ -34,9 +34,11 @@ Módulos do app:
 ```text
 apps/
   mobile/       App Expo 58 + React Native 0.88 + TypeScript + NativeWind (workspace @devroadmap/mobile)
-  api/          Backend NestJS 11 + Prisma 6 + PostgreSQL/Supabase (workspace @devroadmap/api)
+  api/          Backend NestJS 11 + Prisma 6 + PostgreSQL (workspace @devroadmap/api)
 docs/
   architecture.md   Este documento
+  deploy.md         Publicação no Render e na Vercel
+render.yaml         Banco e API no Render (o frontend usa apps/mobile/vercel.json)
 AGENTS.md           Guia rápido para agentes de IA
 ```
 
@@ -48,11 +50,11 @@ AGENTS.md           Guia rápido para agentes de IA
 ```mermaid
 flowchart LR
   M["App mobile (Expo)"] -- "HTTPS + Bearer JWT" --> A["API NestJS"]
-  A -- "Prisma" --> DB[("PostgreSQL no Supabase")]
+  A -- "Prisma" --> DB[("PostgreSQL")]
   A -. "futuro" .-> IA["Provedor de IA"]
 ```
 
-**Decisão:** o projeto usa um **backend próprio em NestJS** com autenticação própria (JWT + bcrypt). O **Supabase é usado só como PostgreSQL gerenciado**, acessado pelo Prisma.
+**Decisão:** o projeto usa um **backend próprio em NestJS** com autenticação própria (JWT + bcrypt). O banco é um **PostgreSQL gerenciado no Render**, acessado pelo Prisma. A API também fica no Render, e o frontend web, na Vercel ([deploy.md](deploy.md)).
 
 > [!IMPORTANT]
 > Esta decisão **substitui** a direção anterior deste documento, que previa o mobile acessando o Supabase diretamente com Supabase Auth (`auth.users`) e RLS. **Não** usar `supabase-js`, Supabase Auth nem RLS como mecanismo de autorização do app. A tabela `users` é própria (com `passwordHash`).
@@ -61,7 +63,7 @@ Motivos: centralizar regras de negócio e validação no servidor, manter chaves
 
 Consequências:
 - **A autorização acontece na API**: todo acesso ao banco filtra por `userId` do token (veja o padrão na seção 5).
-- Como o Prisma conecta como dono do banco, o RLS do Supabase não protege nada nesse caminho. Recomendação: **habilitar o RLS sem policies** nas tabelas `public.*` para bloquear o acesso pela API REST pública do Supabase (anon key).
+- O banco só aceita conexões da rede privada do Render (`ipAllowList: []` no `render.yaml`).
 - O mobile **nunca** fala com o banco diretamente.
 
 ## 4. Mobile (`apps/mobile`)
@@ -143,13 +145,13 @@ As revisões são **das questões do caderno**, não de atividades. **Quem aplic
 ## 5. API (`apps/api`)
 
 ### Stack
-NestJS 11, Prisma 6 (PostgreSQL/Supabase), `class-validator`, Passport JWT, bcryptjs (12 rounds), Helmet, Swagger.
+NestJS 11, Prisma 6 (PostgreSQL), `class-validator`, Passport JWT, bcryptjs (12 rounds), Helmet, Swagger.
 
 ### Configuração (`src/main.ts`)
 - Prefixo global `/api`. Swagger em `/docs`. Porta padrão `3333`.
 - `ValidationPipe` global com `whitelist`, `forbidNonWhitelisted` e `transform`.
 - CORS configurado por `CORS_ORIGIN` (lista separada por vírgula ou `*`).
-- Variáveis de ambiente: veja `apps/api/.env.example` (`PORT`, `CORS_ORIGIN`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `DATABASE_URL` com pooler na porta 6543, `DIRECT_URL` na porta 5432 para migrações, `ADMIN_NAME`/`ADMIN_EMAIL`/`ADMIN_PASSWORD` para o seed do primeiro admin).
+- Variáveis de ambiente: veja `apps/api/.env.example` (`PORT`, `CORS_ORIGIN`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `DATABASE_URL`, `DIRECT_URL` para migrações (no Render, igual à `DATABASE_URL`), `ADMIN_NAME`/`ADMIN_EMAIL`/`ADMIN_PASSWORD` para o seed do primeiro admin).
 
 ### Módulos e endpoints
 | Módulo | Endpoints | Status |
@@ -196,7 +198,7 @@ model User {
 ```
 
 #### Primeiro admin (bootstrap)
-- Criado por um **seed** (`prisma/seed.ts`, script `npm run prisma:seed`) que lê `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` do `.env`. O seed é idempotente: se o e-mail já existir, não duplica.
+- Criado por um **seed** (`prisma/seed.ts`, script `npm run prisma:seed`) que lê `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` do `.env`. Se já existir um admin, o seed não faz nada (ele roda em toda publicação).
 - Essas variáveis entram no `.env.example` com valores fictícios. Nunca commitar valores reais.
 
 #### API
@@ -300,9 +302,10 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Redefinir a senha encerra as sessões** (branch `feat/end-sessions-on-reset`): `User.tokenVersion` vai no token; tokens de antes dessa versão continuam valendo até a próxima redefinição.
 - [x] **Limpeza de código e medição de requisições** (branch `chore/code-cleanup`): abrir o app faz 10 pedidos (`/auth/me`, `/settings` e 8 listas, em paralelo); trocar de tela não faz nenhum, porque os dados ficam nos Providers. Cada gravação é um pedido, e voltar ao app busca só `/settings`. Na web, o navegador guarda a verificação de CORS por até 2 horas (`maxAge` em `main.ts`).
 - [x] **Concluídas somem na virada da semana** (mesma branch): listas e quadros usam `week/agendaUtils.withoutPastWeeksDone`, que considera a data planejada e `StudyTask.completedAt`. Nada é apagado: as antigas continuam no calendário, na agenda, nos totais e no quadro do menu ao voltar semanas. As atrasadas não somem.
+- [x] **Preparo da publicação** (branch `chore/deploy-render-vercel`): `render.yaml`, `apps/mobile/vercel.json` e `docs/deploy.md`. O Supabase deixou de ser o banco de produção.
 
 **Próximos passos (em ordem sugerida)**
-1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed. Na hospedagem, definir `TRUST_PROXY_HOPS` com o número de proxies: sem isso, todos parecem vir do mesmo IP e dividem o limite de login.
+1. [ ] Publicar: seguir [deploy.md](deploy.md) (levar `dev` para `main`, criar o Blueprint no Render e o projeto na Vercel) e conferir o limite de login em produção.
 2. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
 3. [ ] Avaliar `packages/contracts` para compartilhar tipos.
 
@@ -317,7 +320,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 
 ## 9. Decisões de segurança
 
-- Nunca incluir chaves de IA, senhas, `JWT_SECRET`, `DATABASE_URL` nem a `service_role` do Supabase no app. Variáveis `EXPO_PUBLIC_*` são embutidas no cliente.
+- Nunca incluir chaves de IA, senhas, `JWT_SECRET`, nem `DATABASE_URL` no app. Variáveis `EXPO_PUBLIC_*` são embutidas no cliente.
 - Senhas apenas como hash bcrypt. O login responde com uma mensagem genérica ("E-mail ou senha inválidos"), leva o mesmo tempo com ou sem conta e limita as tentativas.
 - Autorização por `userId` em toda operação da API e por papel (`admin`/`user`) via `RolesGuard`. Usuários desativados são bloqueados a cada requisição. Validação de UI não substitui validação no servidor.
 - As credenciais do admin inicial (`ADMIN_*`) ficam só no `.env` do servidor.
