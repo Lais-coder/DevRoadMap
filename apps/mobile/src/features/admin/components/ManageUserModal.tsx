@@ -236,8 +236,8 @@ export function ManageUserModal({
       body: (
         <Text className="text-sm leading-5 text-dev-textSecondary">
           A conta e todos os dados de estudo da pessoa serão apagados:
-          disciplinas, atividades, caderno de erros, metas e redações. Isso não
-          pode ser desfeito.
+          disciplinas, atividades, caderno de erros, metas, redações e tempo de
+          estudo. Isso não pode ser desfeito.
           {user.isActive
             ? ' Para só bloquear o acesso, desative a conta.'
             : ''}

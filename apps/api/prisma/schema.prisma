@@ -125,6 +125,7 @@ model User {
   errorQuestions ErrorQuestion[]
   errorReviews   ErrorReview[]
   monthlyGoals   MonthlyGoal[]
+  studySessions  StudySession[]
 
   @@map("users")
 }
@@ -305,4 +306,24 @@ model MonthlyGoal {
 
   @@index([userId, month])
   @@map("monthly_goals")
+}
+
+/// Tempo registrado no cronômetro do modo estudo.
+model StudySession {
+  id              String     @id @default(cuid())
+  userId          String
+  track           StudyTrack
+  /// Dia do início no fuso do aparelho, no formato YYYY-MM-DD.
+  date            String
+  startedAt       DateTime
+  /// Tempo estudado, sem as pausas.
+  durationSeconds Int
+  createdAt       DateTime   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Reenviar a mesma sessão (queda de conexão) não duplica o tempo.
+  @@unique([userId, startedAt])
+  @@index([userId, track, date])
+  @@map("study_sessions")
 }
