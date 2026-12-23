@@ -10,6 +10,7 @@ import { useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { Text, TextInput } from '../../../components/AppText';
+import { useSearchText } from '../../../components/useSearchText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import {
   ESSAY_AREAS,
@@ -57,7 +58,7 @@ export function EssayKanbanBoard({
   const columnSurfaceClass =
     settings.backdropBlur !== 'off' ? 'bg-dev-surface/75' : 'bg-dev-surface';
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = useSearchText(query).trim().toLowerCase();
   const filteredEssays = useMemo(() => {
     return essays.filter((essay) => {
       if (selectedArea && essay.area !== selectedArea) return false;

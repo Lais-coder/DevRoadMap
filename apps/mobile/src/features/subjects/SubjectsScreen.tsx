@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text, TextInput } from '../../components/AppText';
+import { useSearchText } from '../../components/useSearchText';
 import { FadeInView } from '../../components/FadeInView';
 import { useTheme } from '../../theme/ThemeProvider';
 import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
@@ -107,7 +108,8 @@ export function SubjectsScreen() {
   const [taskToDelete, setTaskToDelete] = useState<StudyTask | null>(null);
   const [isDeletingTask, setIsDeletingTask] = useState(false);
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const searchText = useSearchText(searchQuery);
+  const normalizedQuery = searchText.trim().toLowerCase();
   const filteredSubjects = useMemo(() => {
     if (!normalizedQuery) return subjects;
     return subjects.filter(
@@ -581,7 +583,7 @@ export function SubjectsScreen() {
                   </ScrollView>
                 ) : subjects.length > 0 ? (
                   <Text className="text-xs text-dev-textSecondary">
-                    Nenhuma disciplina encontrada para “{searchQuery}”.
+                    Nenhuma disciplina encontrada para “{searchText}”.
                   </Text>
                 ) : null}
               </View>

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Text } from '../../../components/AppText';
+import { useSearchText } from '../../../components/useSearchText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useSubjects } from '../../subjects/SubjectsProvider';
 import {
@@ -31,6 +32,7 @@ export function NotebookView({
   const [isBoard, setIsBoard] = useState(false);
   const [statusFilter, setStatusFilter] = useState<ErrorStatus | null>(null);
   const [query, setQuery] = useState('');
+  const searchText = useSearchText(query);
 
   const createButton = (
     <ActionButton
@@ -55,7 +57,7 @@ export function NotebookView({
     );
   }
 
-  const normalizedQuery = query.trim().toLocaleLowerCase('pt-BR');
+  const normalizedQuery = searchText.trim().toLocaleLowerCase('pt-BR');
   const listed = errors.filter((item) => {
     if (statusFilter && item.status !== statusFilter) return false;
     if (!normalizedQuery) return true;
