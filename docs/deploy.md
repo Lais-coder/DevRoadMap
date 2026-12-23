@@ -64,6 +64,14 @@ O limite usa o IP que a Cloudflare, na frente do Render, envia em `CF-Connecting
 
 Se o computador não for bloqueado ou se o celular já começar bloqueado, o IP lido está errado.
 
+## Instalar no tablet, no celular ou no computador
+
+- **Android (Chrome):** abra o site, toque no menu **⋮** e em **Instalar app** (ou **Adicionar à tela inicial > Instalar**).
+- **iPad e iPhone (Safari):** botão de compartilhar > **Adicionar à Tela de Início**.
+- **Computador (Chrome ou Edge):** ícone de instalar na barra de endereço.
+
+O app instalado usa sempre a versão publicada e precisa de internet.
+
 ## Próximas publicações
 
 - Cada merge na `main` publica de novo. O Render só refaz a API quando `apps/api`, os `package*.json` da raiz ou o `render.yaml` mudam.
