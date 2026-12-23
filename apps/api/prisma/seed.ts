@@ -1,6 +1,7 @@
 /**
  * Cria o primeiro administrador a partir de ADMIN_NAME, ADMIN_EMAIL e
- * ADMIN_PASSWORD (do .env). É idempotente: se o e-mail já existir, não duplica.
+ * ADMIN_PASSWORD (do .env). Se já houver um admin, não faz nada: roda em toda
+ * publicação, e o e-mail do admin pode ter mudado desde a primeira.
  *
  * Uso: npm run prisma:seed
  */
@@ -13,12 +14,20 @@ const prisma = new PrismaClient();
 function readRequiredEnv(name: string) {
   const value = process.env[name]?.trim();
   if (!value) {
-    throw new Error(`Defina ${name} no apps/api/.env antes de rodar o seed.`);
+    throw new Error(
+      `Defina ${name} (no apps/api/.env ou na hospedagem) antes de rodar o seed.`,
+    );
   }
   return value;
 }
 
 async function main() {
+  const admins = await prisma.user.count({ where: { role: UserRole.admin } });
+  if (admins > 0) {
+    console.log('Já existe um administrador. Nada a fazer.');
+    return;
+  }
+
   const name = readRequiredEnv('ADMIN_NAME');
   const email = normalizeEmail(readRequiredEnv('ADMIN_EMAIL'));
   const password = readRequiredEnv('ADMIN_PASSWORD');
@@ -29,18 +38,14 @@ async function main() {
 
   const existing = await prisma.user.findUnique({
     where: { email },
-    select: { role: true },
+    select: { id: true },
   });
 
   if (existing) {
-    if (existing.role !== UserRole.admin) {
-      // Não promove um usuário comum: não existe promoção a admin.
-      throw new Error(
-        `O e-mail ${email} já pertence a um usuário comum. Use outro ADMIN_EMAIL.`,
-      );
-    }
-    console.log(`Admin ${email} já existe. Nada a fazer.`);
-    return;
+    // Não promove um usuário comum: não existe promoção a admin.
+    throw new Error(
+      `O e-mail ${email} já pertence a um usuário comum. Use outro ADMIN_EMAIL.`,
+    );
   }
 
   await prisma.user.create({
@@ -51,7 +56,7 @@ async function main() {
       role: UserRole.admin,
     },
   });
-  console.log(`Admin ${email} criado.`);
+  console.log('Administrador criado.');
 }
 
 main()

@@ -1,0 +1,64 @@
+# Publicação da API e do banco no Render (New > Blueprint).
+# Passo a passo e custos: docs/deploy.md.
+databases:
+  - name: devroadmap-db
+    # Pago. O banco gratuito é APAGADO: vence em 30 dias e não tem backup.
+    plan: 0.1c-256mb
+    region: virginia
+    postgresMajorVersion: "17"
+    diskSizeGB: 1
+    databaseName: devroadmap
+    user: devroadmap
+    # Sem acesso pela internet: só a API, pela rede privada do Render.
+    ipAllowList: []
+
+services:
+  - type: web
+    name: devroadmap-api
+    runtime: node
+    # Gratuito: dorme após 15 min sem uso e leva cerca de 1 min para acordar.
+    # Para ficar sempre ligado, troque por 0.5c-512mb.
+    plan: free
+    # A mesma região do banco. Não dá para mudar depois de criado.
+    region: virginia
+    # O package-lock.json fica na raiz, então o build também roda na raiz.
+    buildCommand: >-
+      npm ci --workspace @devroadmap/api --include=dev
+      && npm run prisma:generate
+      && npm run api:build
+      && npm run prisma:deploy --workspace @devroadmap/api
+      && npm run prisma:seed
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /api/health
+    buildFilter:
+      paths:
+        - apps/api/**
+        - package.json
+        - package-lock.json
+        - render.yaml
+    envVars:
+      - key: NODE_VERSION
+        value: 24.15.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: devroadmap-db
+          property: connectionString
+      - key: DIRECT_URL
+        fromDatabase:
+          name: devroadmap-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      # sync: false = o valor é preenchido no painel do Render, nunca aqui.
+      - key: CORS_ORIGIN
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

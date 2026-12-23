@@ -1,6 +1,6 @@
 # DevRoadmap API
 
-Backend em **NestJS + Prisma + PostgreSQL (Supabase)** para o aplicativo DevRoadmap.
+Backend em **NestJS + Prisma + PostgreSQL** para o aplicativo DevRoadmap.
 
 ## Desenvolvimento local (Docker)
 
@@ -18,37 +18,11 @@ npm run api:dev          # http://localhost:3333/docs
 - `npm run db:down` para o banco; os dados continuam no volume.
 - `npm run db:reset` apaga **todos os dados locais** e sobe um banco vazio (rode as migrations e o seed de novo).
 
-## Configuração com o Supabase (produção)
+## Produção (Render)
 
-1. Copie o arquivo de exemplo de variáveis de ambiente (ou use o `.env` que você já tem):
+O banco e a API são publicados pelo `render.yaml` da raiz. O passo a passo está em [docs/deploy.md](../../docs/deploy.md).
 
-```bash
-cp apps/api/.env.example apps/api/.env
-```
-
-2. Comente as URLs do banco local e, no painel do **Supabase** (*Connect -> ORMs -> Prisma*), copie as strings de conexão e preencha no `apps/api/.env`:
-   - `DATABASE_URL`: URL do *Transaction Pooler* (`?pgbouncer=true&connection_limit=1`)
-   - `DIRECT_URL`: URL direta/sessão usada pelo Prisma para executar migrações
-   - `JWT_SECRET`: gere uma string longa e aleatória (mínimo 32 caracteres)
-   - `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD`: dados do primeiro administrador
-
-3. Crie as tabelas no banco aplicando as migrations (na raiz do repositório):
-
-```bash
-npm run prisma:migrate
-```
-
-4. Crie o primeiro administrador. O seed é idempotente: se o e-mail já existir, não duplica.
-
-```bash
-npm run prisma:seed
-```
-
-5. Inicie a API em modo desenvolvimento:
-
-```bash
-npm run api:dev
-```
+O build aplica as migrations (`prisma migrate deploy`) e roda o seed, que cria o primeiro administrador e não faz nada quando já existe um.
 
 ## Endpoints iniciais
 
