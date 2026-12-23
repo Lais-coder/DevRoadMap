@@ -20,6 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '../../components/AppText';
 import { FadeInView } from '../../components/FadeInView';
+import { canChooseMenuImage } from '../../components/menuImage';
 import {
   DARK_THEMES,
   LIGHT_THEMES,
@@ -33,6 +34,7 @@ import { useEssays } from '../essays/EssaysProvider';
 import { StudiesImportCard } from '../import/StudiesImportCard';
 import { useSubjects } from '../subjects/SubjectsProvider';
 import { useTasks } from '../tasks/TasksProvider';
+import { MenuImageCard } from './components/MenuImageCard';
 import { ThemePreviewCard } from './components/ThemePreviewCard';
 
 type SettingsSection = 'appearance' | 'system';
@@ -190,6 +192,12 @@ export function SettingsScreen() {
             <FadeInView key={activeSection} offsetY={8}>
               {activeSection === 'appearance' ? (
               <View className="gap-7">
+                {canChooseMenuImage ? (
+                  <MenuImageCard
+                    className={`gap-3 rounded-2xl border border-dev-border p-4 ${panelSurfaceClass} ${blurClass}`}
+                  />
+                ) : null}
+
                 {/* Seção Tema + Descrição */}
                 <View className="gap-1.5">
                   <Text className="text-[18px] text-dev-text">

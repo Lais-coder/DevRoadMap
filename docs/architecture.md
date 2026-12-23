@@ -309,6 +309,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Publicado** em 23/12/2026: site na Vercel e API e banco no Render (endereços em [deploy.md](deploy.md)). O limite de login passou a ler o IP de `CF-Connecting-IP` (branch `fix/login-limit-client-ip`), porque contar proxies não funcionou no Render.
 - [x] **Banco no Neon** (branch `chore/neon-database`): plano gratuito no lugar do Postgres pago do Render, `/api/health/live` sem consulta ao banco e cópia no computador com `npm run db:backup`.
 - [x] **Site instalável** (branch `feat/installable-web-app`): `apps/mobile/public/` tem o `manifest.json`, os ícones e o `index.html` (cópia do modelo do Expo; confira ao atualizar o SDK). Sem service worker, de propósito: o app precisa de internet, e o cache prenderia versões antigas. `theme/useBrowserThemeColor` pinta a barra do sistema com a cor do tema.
+- [x] **Saudação com o nome** (branch `feat/greeting-name-and-mascot`): a Visão geral cumprimenta pelo primeiro nome e acompanha a hora com o app aberto (`components/useNow`). O aviso sobre os itens “Em breve” saiu do menu, e o botão de tema passou do rodapé para o topo da barra lateral (no celular, fica só no cabeçalho). Em Configurações, dá para trocar a logo do menu por uma imagem própria (`components/menuImage`, só na web): ela fica só no aparelho, por conta, e não deve entrar no repositório.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
