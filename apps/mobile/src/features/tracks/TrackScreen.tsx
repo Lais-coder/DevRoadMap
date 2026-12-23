@@ -120,7 +120,7 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
   }
   const [isChoosing, setIsChoosing] = useState(false);
   const [form, setForm] = useState<FormModal | null>(null);
-  const [taskView, setTaskView] = useState<TaskView>('board');
+  const [taskView, setTaskView] = useState<TaskView>('list');
   useEffect(() => {
     void loadTaskView().then(setTaskView);
   }, []);
@@ -358,14 +358,14 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
       <View className="flex-row flex-wrap items-center justify-between gap-3">
         <View className="flex-row gap-2">
           <Chip
-            label="Quadro"
-            active={taskView === 'board'}
-            onPress={() => changeTaskView('board')}
-          />
-          <Chip
             label="Lista"
             active={taskView === 'list'}
             onPress={() => changeTaskView('list')}
+          />
+          <Chip
+            label="Quadro"
+            active={taskView === 'board'}
+            onPress={() => changeTaskView('board')}
           />
         </View>
         {newTaskButton}
