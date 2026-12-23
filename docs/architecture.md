@@ -102,6 +102,7 @@ O app usa a Plus Jakarta Sans. Importe `Text` e `TextInput` de `src/components/A
 | `@devroadmap/theme-settings/v1` | Cópia da aparência da conta (vale antes do login e sem conexão) |
 | `@devroadmap/theme-sync/v1` | De qual conta é essa cópia e se falta enviar alguma troca |
 | `@devroadmap/study-timer/v1/<userId>` | Cronômetro aberto do modo estudo (a sessão só vai para a API ao concluir) |
+| `@devroadmap/sidebar/v1` | Menu recolhido e grupos abertos ou fechados |
 | `@devroadmap/study-clock-view/v1` | Aparência do cronômetro: números ou círculo |
 
 **Importação dos dados antigos** (`features/import`): o app pergunta antes de levar os dados para a conta, porque o aparelho pode ter sido usado por outra pessoa. O id na API é derivado do usuário e do id local (`importId`), então repetir a importação não duplica. A importação só cria o que falta: não desfaz revisões feitas depois na conta. Quem já tinha importado a primeira parte só é perguntado sobre o caderno e as redações. Dados de exemplo só vão junto se algo da pessoa depender deles.
@@ -290,6 +291,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Visualizar atividade no foco** (branch `fix/track-task-view`): tocar no card abre o `StudyTaskDetailModal`, como na Agenda; editar fica no lápis ou dentro da janela.
 - [x] **Links de cada foco** (branch `feat/track-links`): aba para guardar links de livros, provas e outros materiais, com busca. Só `http(s)`, com a mesma validação do link das atividades; sem nome, vale o site do link.
 - [x] **Atraso na busca** (branch `feat/search-delay`): as listas filtram 300 ms depois da última letra. Campo de busca novo usa `components/useSearchText`; filtros de toque continuam na hora.
+- [x] **Menu mantém o estado** (branch `fix/sidebar-state`): grupos recolhidos e barra lateral recolhida não voltam ao padrão ao trocar de tela nem ao recarregar (`components/useSidebarState`).
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.
