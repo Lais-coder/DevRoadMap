@@ -23,6 +23,7 @@ Módulos do app:
 | Revisões | `(tabs)/reviews` | `reviews/` |
 | Caderno de erros | aba das páginas de estudo (sem rota própria) | `errors/` |
 | Modo estudo (cronômetro e tempo registrado) | aba das páginas de estudo (sem rota própria) | `study-timer/` |
+| Links salvos (livros, provas e outros materiais) | aba das páginas de estudo (sem rota própria) | `links/` |
 | Redações | `(tabs)/essays` | `essays/` |
 | Metas de estudos (mensais, de todos os focos) | `(tabs)/goals` | `goals/` (dados no `ErrorsProvider`) |
 | Configurações (aparência) | `(tabs)/settings` | `settings/` |
@@ -106,7 +107,7 @@ O app usa a Plus Jakarta Sans. Importe `Text` e `TextInput` de `src/components/A
 **Importação dos dados antigos** (`features/import`): o app pergunta antes de levar os dados para a conta, porque o aparelho pode ter sido usado por outra pessoa. O id na API é derivado do usuário e do id local (`importId`), então repetir a importação não duplica. A importação só cria o que falta: não desfaz revisões feitas depois na conta. Quem já tinha importado a primeira parte só é perguntado sobre o caderno e as redações. Dados de exemplo só vão junto se algo da pessoa depender deles.
 
 ### Páginas de estudo (focos)
-Cada foco (`StudyTrack`: `uece`, `concurso`, `enem`, `ingles`) tem uma página com resumo, modo estudo, atividades, caderno de erros (lista ou quadro) e desempenho (com a análise mensal). Não há caderno geral; "Revisões do dia" junta as questões de todos os focos.
+Cada foco (`StudyTrack`: `uece`, `concurso`, `enem`, `ingles`) tem uma página com resumo, modo estudo, atividades, links, caderno de erros (lista ou quadro) e desempenho (com a análise mensal). Não há caderno geral; "Revisões do dia" junta as questões de todos os focos.
 
 - `Subject.tracks` é uma lista: a disciplina pode aparecer em várias páginas, com o mesmo progresso.
 - Atividades, questões e redações têm um `track` opcional. Se definido, o item aparece só naquela página; sem ele, segue os focos da disciplina (redações não têm disciplina). A regra está em `belongsToTrack` (`tracks/trackTypes.ts`).
@@ -160,6 +161,7 @@ NestJS 11, Prisma 6 (PostgreSQL/Supabase), `class-validator`, Passport JWT, bcry
 | `essays` | `GET/POST /api/essays`, `PATCH/DELETE /api/essays/:id` | ✅ |
 | `errors` (ErrorQuestion, ErrorReview, MonthlyGoal) | `GET/POST /api/errors`, `PATCH/DELETE /api/errors/:id`, `PUT /api/errors/:id/correction`, `POST /api/errors/:id/reviews/:reviewId` (409 se já registrada), `PUT /api/errors/:id/mastery`, `GET/POST /api/errors/goals`, `PATCH/DELETE /api/errors/goals/:goalId` | ✅ |
 | `study-sessions` (StudySession) | `GET/POST /api/study-sessions`, `DELETE /api/study-sessions/:id` | ✅ |
+| `saved-links` (SavedLink) | `GET/POST /api/saved-links`, `PATCH/DELETE /api/saved-links/:id` | ✅ |
 | `settings` (UserSettings) | `GET/PUT /api/settings` (a linha padrão é criada com o usuário; `savedAt` nulo = nunca escolheu) | ✅ |
 
 - `login` retorna `{ accessToken, user: { id, name, email, role, createdAt } }`. O payload do JWT é `{ sub, email, role }`, mas o papel válido é sempre o lido do banco.
@@ -200,7 +202,7 @@ model User {
 - `GET /api/auth/me` também retorna `role`.
 - `JwtStrategy`: rejeita usuários desativados ou removidos **a cada requisição**, para que o bloqueio valha na hora, mesmo com um token ainda válido. Passa a injetar `role` no `AuthenticatedUser`.
 - Autorização por papel: decorator `@Roles(...)` + `RolesGuard`.
-  - Rotas de estudo (`subjects`, `tasks`, `essays`, `errors`, `studies-import`, `study-sessions` e `settings`): `@Roles('user')`.
+  - Rotas de estudo (`subjects`, `tasks`, `essays`, `errors`, `studies-import`, `study-sessions`, `saved-links` e `settings`): `@Roles('user')`.
   - Rotas de gestão: `@Roles('admin')`.
 - Módulo `admin` (`src/admin/`), com todas as rotas exigindo `admin`:
 
@@ -246,10 +248,10 @@ Fora do escopo por enquanto: autoatendimento de senha (troca ou recuperação pe
 6. Mantenha os limites de tamanho e formato iguais aos do formulário mobile correspondente.
 
 ### Banco de dados (`prisma/schema.prisma`)
-Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`), `StudyTask`, `Essay`, `ErrorQuestion`, `ErrorReview`, `MonthlyGoal`. Todos têm `userId` com `onDelete: Cascade` e índices por `userId`. Datas do cronograma são `String` (`YYYY-MM-DD`, horário `HH:mm`) para bater com o mobile.
+Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`), `StudyTask`, `Essay`, `ErrorQuestion`, `ErrorReview`, `MonthlyGoal`, `StudySession`, `SavedLink`. Todos têm `userId` com `onDelete: Cascade` e índices por `userId`. Datas do cronograma são `String` (`YYYY-MM-DD`, horário `HH:mm`) para bater com o mobile.
 
 > [!WARNING]
-> As migrations estão em `prisma/migrations/` (`init`, `add_user_role_and_status`, `rebuild_error_notebook`, `add_study_tracks`, `add_study_sessions` e `add_settings_saved_at`). Em desenvolvimento, use o Postgres local do `compose.yaml` (`npm run db:up`, porta 5433); o passo a passo está em `apps/api/README.md`. Em produção, o banco é o Supabase.
+> As migrations estão em `prisma/migrations/` (`init`, `add_user_role_and_status`, `rebuild_error_notebook`, `add_study_tracks`, `add_study_sessions`, `add_settings_saved_at` e `add_saved_links`). Em desenvolvimento, use o Postgres local do `compose.yaml` (`npm run db:up`, porta 5433); o passo a passo está em `apps/api/README.md`. Em produção, o banco é o Supabase.
 
 ## 6. Contrato mobile ↔ API
 
@@ -286,6 +288,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Aviso de cronômetro aberto e tela cheia** (branch `feat/study-timer-indicator`).
 - [x] **Aparência na conta** (branch `feat/account-settings`): `GET/PUT /api/settings` e `AccountSettingsSync`, que envia cada troca e busca a da conta ao abrir ou voltar para o app (regras na seção 4).
 - [x] **Visualizar atividade no foco** (branch `fix/track-task-view`): tocar no card abre o `StudyTaskDetailModal`, como na Agenda; editar fica no lápis ou dentro da janela.
+- [x] **Links de cada foco** (branch `feat/track-links`): aba para guardar links de livros, provas e outros materiais, com busca. Só `http(s)`, com a mesma validação do link das atividades; sem nome, vale o site do link.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Configurar o Supabase (produção): preencher o `.env`, rodar `npx prisma migrate deploy` e o seed.

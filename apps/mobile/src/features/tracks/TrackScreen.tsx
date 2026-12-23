@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ChartNoAxesColumn,
   LayoutGrid,
+  Link2,
   Plus,
   Target,
   Timer,
@@ -44,6 +45,7 @@ import { EssayFormModal } from '../essays/components/EssayFormModal';
 import { useEssays } from '../essays/EssaysProvider';
 import { ESSAY_STATUS_MAP } from '../essays/essayTypes';
 import { TrackGoalsCard } from '../goals/components/TrackGoalsCard';
+import { LinksView } from '../links/components/LinksView';
 import { StudyModeView } from '../study-timer/components/StudyModeView';
 import { SubjectFormModal } from '../subjects/components/SubjectFormModal';
 import { useSubjects } from '../subjects/SubjectsProvider';
@@ -61,12 +63,19 @@ import {
   type StudyTrack,
 } from './trackTypes';
 
-type TrackTab = 'summary' | 'study' | 'tasks' | 'notebook' | 'performance';
+type TrackTab =
+  | 'summary'
+  | 'study'
+  | 'tasks'
+  | 'links'
+  | 'notebook'
+  | 'performance';
 
 const TABS: readonly TabItem<TrackTab>[] = [
   { id: 'summary', label: 'Resumo', icon: LayoutGrid },
   { id: 'study', label: 'Modo estudo', shortLabel: 'Estudo', icon: Timer },
   { id: 'tasks', label: 'Atividades', icon: CalendarDays },
+  { id: 'links', label: 'Links', icon: Link2 },
   {
     id: 'notebook',
     label: 'Caderno de erros',
@@ -331,7 +340,7 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
 
   const taskList = (
     <View className="gap-5">
-      <View className="flex-row">{newTaskButton}</View>
+      <View className="flex-row justify-end">{newTaskButton}</View>
       {taskSections.length === 0 ? (
         <Card>
           <EmptyText>
@@ -488,6 +497,8 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
               <StudyModeView track={track} />
             ) : activeTab === 'tasks' ? (
               taskList
+            ) : activeTab === 'links' ? (
+              <LinksView track={track} />
             ) : activeTab === 'notebook' ? (
               notebook
             ) : (
