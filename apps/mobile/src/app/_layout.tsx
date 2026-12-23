@@ -7,12 +7,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../features/auth/AuthProvider';
 import { APP_FONTS } from '../theme/fonts';
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
+import { useBrowserThemeColor } from '../theme/useBrowserThemeColor';
 
 import '../../global.css';
 
 function RootNavigator() {
-  const { effectiveMode } = useTheme();
+  const { colors, effectiveMode } = useTheme();
   const { status, user } = useAuth();
+  useBrowserThemeColor(colors.background);
 
   const isSignedIn = status === 'signedIn' && user !== null;
   const isStudent = isSignedIn && user.role === 'user';
