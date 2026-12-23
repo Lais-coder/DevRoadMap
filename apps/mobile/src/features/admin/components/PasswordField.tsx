@@ -37,7 +37,7 @@ export function PasswordField({
           value={value}
           onChangeText={onChange}
           placeholder={`Mínimo de ${USER_PASSWORD_MIN} caracteres`}
-          placeholderTextColor={colors.textSecondary}
+          placeholderTextColor={colors.placeholder}
           secureTextEntry={!isShown}
           autoCapitalize="none"
           autoComplete="new-password"

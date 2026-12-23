@@ -29,7 +29,8 @@ interface ThemeContextValue {
   settings: AppearanceSettings;
   activeTheme: ThemeDefinition;
   effectiveMode: 'light' | 'dark';
-  colors: ThemeColors;
+  /** `placeholder`: mais claro, para o campo não parecer preenchido. */
+  colors: ThemeColors & { placeholder: string };
   isLoaded: boolean;
   setMode: (mode: ThemeMode) => Promise<void>;
   setDarkThemeId: (id: string) => Promise<void>;
@@ -185,7 +186,10 @@ export function ThemeProvider({ children }: React.PropsWithChildren) {
       settings,
       activeTheme,
       effectiveMode,
-      colors: activeTheme.colors,
+      colors: {
+        ...activeTheme.colors,
+        placeholder: `${activeTheme.colors.textSecondary}80`,
+      },
       isLoaded,
       setMode,
       setDarkThemeId,
