@@ -467,6 +467,16 @@ export const DEFAULT_APPEARANCE_SETTINGS: AppearanceSettings = {
   ambientGlow: true,
 };
 
+export function isSameAppearance(a: AppearanceSettings, b: AppearanceSettings) {
+  return (
+    a.mode === b.mode &&
+    a.darkThemeId === b.darkThemeId &&
+    a.lightThemeId === b.lightThemeId &&
+    a.backdropBlur === b.backdropBlur &&
+    a.ambientGlow === b.ambientGlow
+  );
+}
+
 export function getThemeById(
   id: string,
   fallbackScheme: 'dark' | 'light',

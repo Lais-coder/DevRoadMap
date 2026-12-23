@@ -138,6 +138,8 @@ model UserSettings {
   lightThemeId String            @default("devroadmap-light")
   backdropBlur BackdropBlurLevel @default(soft)
   ambientGlow  Boolean           @default(true)
+  /// Nulo enquanto a pessoa não escolher: os valores são só o padrão.
+  savedAt      DateTime?
   updatedAt    DateTime          @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
