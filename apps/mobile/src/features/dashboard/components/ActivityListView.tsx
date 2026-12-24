@@ -12,12 +12,13 @@ import { Text, TextInput } from '../../../components/AppText';
 import { useSearchText } from '../../../components/useSearchText';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { formatDateKey } from '../../errors/errorSchedule';
-import { useSubjects } from '../../subjects/SubjectsProvider';
+import type { Subject } from '../../subjects/subjectTypes';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
 import { formatDuration } from '../../week/agendaUtils';
 
 interface ActivityListViewProps {
   tasks: StudyTask[];
+  subjects: Subject[];
   isLoading: boolean;
   onToggleTask: (taskId: string) => void;
   onOpenTask: (task: StudyTask) => void;
@@ -33,12 +34,12 @@ const STATUS_META: Record<StudyTaskStatus, { label: string; color: string }> = {
 
 export function ActivityListView({
   tasks,
+  subjects,
   isLoading,
   onToggleTask,
   onOpenTask,
 }: ActivityListViewProps) {
   const { colors, settings } = useTheme();
-  const { subjects } = useSubjects();
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(
