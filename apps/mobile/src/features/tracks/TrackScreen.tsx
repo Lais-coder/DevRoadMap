@@ -5,16 +5,16 @@ import {
   ChartNoAxesColumn,
   LayoutGrid,
   Link2,
-  Plus,
   Target,
   Timer,
 } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { Text } from '../../components/AppText';
 import { FadeInView } from '../../components/FadeInView';
 import { useTheme } from '../../theme/ThemeProvider';
+import { ActivitiesPanel } from '../dashboard/components/ActivitiesPanel';
 import {
   ActionButton,
   BarRow,
@@ -34,12 +34,7 @@ import { StrategyView } from '../errors/components/StrategyView';
 import { TabBar, type TabItem } from '../errors/components/TabBar';
 import { UnclassifiedNotice } from '../errors/components/UnclassifiedNotice';
 import { getWeekRange } from '../errors/errorInsights';
-import {
-  buildAgenda,
-  describeReviewDate,
-  formatDateKey,
-  parseDateKey,
-} from '../errors/errorSchedule';
+import { buildAgenda } from '../errors/errorSchedule';
 import { useErrors } from '../errors/ErrorsProvider';
 import { EssayFormModal } from '../essays/components/EssayFormModal';
 import { useEssays } from '../essays/EssaysProvider';
@@ -50,20 +45,8 @@ import { StudyModeView } from '../study-timer/components/StudyModeView';
 import { SubjectFormModal } from '../subjects/components/SubjectFormModal';
 import { useSubjects } from '../subjects/SubjectsProvider';
 import type { Subject } from '../subjects/subjectTypes';
-import { TaskStatusBoard } from '../tasks/components/TaskStatusBoard';
-import { DeleteTaskModal } from '../tasks/components/DeleteTaskModal';
-import { openSafeStudyLink } from '../tasks/studyLink';
 import { useTasks } from '../tasks/TasksProvider';
-import { getDateKey, type StudyTask } from '../tasks/taskTypes';
-import { withoutPastWeeksDone } from '../week/agendaUtils';
-import {
-  loadTaskView,
-  saveTaskView,
-  type TaskView,
-} from '../tasks/taskViewStorage';
-import { StudyTaskCard } from '../week/components/StudyTaskCard';
-import { StudyTaskDetailModal } from '../week/components/StudyTaskDetailModal';
-import { TaskFormModal } from '../week/components/TaskFormModal';
+import { getDateKey } from '../tasks/taskTypes';
 import {
   belongsToTrack,
   STUDY_TRACK_MAP,
@@ -92,10 +75,7 @@ const TABS: readonly TabItem<TrackTab>[] = [
   { id: 'performance', label: 'Desempenho', icon: ChartNoAxesColumn },
 ];
 
-type FormModal =
-  | { type: 'subject' }
-  | { type: 'essay' }
-  | { type: 'task'; task?: StudyTask };
+type FormModal = 'subject' | 'essay';
 
 /** Página de um foco de estudo (UECE, Concurso, ENEM ou Inglês). */
 export function TrackScreen({ track }: { track: StudyTrack }) {
@@ -121,13 +101,6 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
   }
   const [isChoosing, setIsChoosing] = useState(false);
   const [form, setForm] = useState<FormModal | null>(null);
-  const [taskView, setTaskView] = useState<TaskView>('list');
-  useEffect(() => {
-    void loadTaskView().then(setTaskView);
-  }, []);
-  const [viewingTaskId, setViewingTaskId] = useState<string | null>(null);
-  const [taskToDelete, setTaskToDelete] = useState<StudyTask | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const isLoading =
     subjectsState.isLoading || tasksState.isLoading || essaysState.isLoading;
@@ -141,17 +114,10 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
   const topics = allTopics.filter((item) => subjectIds.has(item.subjectId));
   const errors = allErrors.filter(isHere);
   const essays = essaysState.essays.filter((item) => item.track === track);
-  const tasks = tasksState.tasks
-    .filter(isHere)
-    .sort((a, b) =>
-      `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`),
-    );
-
-  const viewingTask = tasks.find((item) => item.id === viewingTaskId);
+  const tasks = tasksState.tasks.filter(isHere);
 
   const now = new Date();
   const today = getDateKey(now);
-  const currentTasks = withoutPastWeeksDone(tasks, now);
   const week = getWeekRange(now);
   const weekTasks = tasks.filter(
     (item) => item.date >= week.start && item.date <= week.end,
@@ -160,34 +126,6 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
   const completedTopics = topics.filter(
     (item) => item.status === 'completed',
   ).length;
-  const taskSections = [
-    {
-      title: 'Atrasadas',
-      items: tasks.filter((item) => !item.completed && item.date < today),
-    },
-    {
-      title: 'Próximas',
-      items: tasks.filter((item) => !item.completed && item.date >= today),
-    },
-    {
-      title: 'Concluídas na semana',
-      items: currentTasks.filter((item) => item.completed).reverse(),
-    },
-  ].filter((section) => section.items.length > 0);
-
-  function changeTaskView(view: TaskView) {
-    setTaskView(view);
-    saveTaskView(view).catch(() => undefined);
-  }
-
-  function toggleTask(task: StudyTask) {
-    tasksState.toggleTask(task.id).catch(showActionError);
-  }
-
-  function openTaskLink(url: string) {
-    openSafeStudyLink(url).catch(showActionError);
-  }
-
   function toggleSubject(subject: Subject) {
     const { id, createdAt: _createdAt, ...data } = subject;
     subjectsState
@@ -199,27 +137,6 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
       })
       .catch(showActionError);
   }
-
-  async function handleDeleteTask() {
-    if (!taskToDelete) return;
-    setIsDeleting(true);
-    try {
-      await tasksState.deleteTask(taskToDelete.id);
-      setTaskToDelete(null);
-    } catch (error) {
-      showActionError(error);
-    } finally {
-      setIsDeleting(false);
-    }
-  }
-
-  const newTaskButton = (
-    <ActionButton
-      label="Nova atividade"
-      icon={<Plus color={colors.onPrimary} size={16} />}
-      onPress={() => setForm({ type: 'task' })}
-    />
-  );
 
   const summary = (
     <View className="gap-5">
@@ -306,7 +223,7 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
             <ActionButton
               label="Nova disciplina"
               variant="secondary"
-              onPress={() => setForm({ type: 'subject' })}
+              onPress={() => setForm('subject')}
             />
             {subjects.length > 0 ? (
               <ActionButton
@@ -347,67 +264,11 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
             <ActionButton
               label="Nova redação"
               variant="secondary"
-              onPress={() => setForm({ type: 'essay' })}
+              onPress={() => setForm('essay')}
             />
           </View>
         </Card>
       </View>
-    </View>
-  );
-
-  const taskList = (
-    <View className="gap-5">
-      <View className="flex-row flex-wrap items-center justify-between gap-3">
-        <View className="flex-row gap-2">
-          <Chip
-            label="Lista"
-            active={taskView === 'list'}
-            onPress={() => changeTaskView('list')}
-          />
-          <Chip
-            label="Quadro"
-            active={taskView === 'board'}
-            onPress={() => changeTaskView('board')}
-          />
-        </View>
-        {newTaskButton}
-      </View>
-      {currentTasks.length > 0 && taskView === 'board' ? (
-        <TaskStatusBoard
-          tasks={currentTasks}
-          onOpenTask={(task) => setViewingTaskId(task.id)}
-        />
-      ) : taskSections.length === 0 ? (
-        <Card>
-          <EmptyText>
-            Nenhuma atividade para {config.label}. Planeje um horário de estudo
-            ou um simulado.
-          </EmptyText>
-        </Card>
-      ) : (
-        taskSections.map((section) => (
-          <View key={section.title} className="gap-3">
-            <SectionTitle title={section.title} />
-            {section.items.map((task) => (
-              <View key={task.id} className="gap-1.5">
-                <Text className="text-xs text-dev-textSecondary">
-                  {task.completed && task.date !== today
-                    ? formatDateKey(task.date)
-                    : describeReviewDate(task.date, today)}
-                </Text>
-                <StudyTaskCard
-                  task={task}
-                  onView={() => setViewingTaskId(task.id)}
-                  onToggle={() => toggleTask(task)}
-                  onEdit={() => setForm({ type: 'task', task })}
-                  onDelete={() => setTaskToDelete(task)}
-                  onOpenLink={openTaskLink}
-                />
-              </View>
-            ))}
-          </View>
-        ))
-      )}
     </View>
   );
 
@@ -443,7 +304,7 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
       modals={
         <>
           {questionModals.modals}
-          {form?.type === 'subject' ? (
+          {form === 'subject' ? (
             <SubjectFormModal
               visible
               initialTracks={[track]}
@@ -453,7 +314,7 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
               }}
             />
           ) : null}
-          {form?.type === 'essay' ? (
+          {form === 'essay' ? (
             <EssayFormModal
               visible
               initialTrack={track}
@@ -463,44 +324,6 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
               }}
             />
           ) : null}
-          {viewingTask ? (
-            <StudyTaskDetailModal
-              task={viewingTask}
-              onClose={() => setViewingTaskId(null)}
-              onEdit={() => {
-                setViewingTaskId(null);
-                setForm({ type: 'task', task: viewingTask });
-              }}
-              onDelete={() => {
-                setViewingTaskId(null);
-                setTaskToDelete(viewingTask);
-              }}
-              onToggle={() => toggleTask(viewingTask)}
-              onOpenLink={openTaskLink}
-            />
-          ) : null}
-          {form?.type === 'task' ? (
-            <TaskFormModal
-              visible
-              task={form.task}
-              initialTrack={track}
-              selectedDate={form.task ? parseDateKey(form.task.date) : now}
-              onClose={() => setForm(null)}
-              onSave={async (items) => {
-                if (form.task) {
-                  await tasksState.updateTask(form.task.id, items[0]);
-                } else {
-                  await tasksState.addTasks(items);
-                }
-              }}
-            />
-          ) : null}
-          <DeleteTaskModal
-            task={taskToDelete}
-            isDeleting={isDeleting}
-            onCancel={() => setTaskToDelete(null)}
-            onConfirm={() => void handleDeleteTask()}
-          />
         </>
       }
     >
@@ -532,7 +355,7 @@ export function TrackScreen({ track }: { track: StudyTrack }) {
             ) : activeTab === 'study' ? (
               <StudyModeView track={track} />
             ) : activeTab === 'tasks' ? (
-              taskList
+              <ActivitiesPanel track={track} />
             ) : activeTab === 'links' ? (
               <LinksView track={track} />
             ) : activeTab === 'notebook' ? (

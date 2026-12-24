@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Sparkles } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '../../components/AppText';
@@ -20,8 +20,6 @@ import { SystemOverviewCards } from './components/SystemOverviewCards';
 
 export function DashboardScreen() {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
-  const isWideTablet = width >= 1280;
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const { tasks, isLoading, loadError, reload } = useTasks();
   const { errors } = useErrors();
@@ -49,26 +47,20 @@ export function DashboardScreen() {
           </Pressable>
         )}
         <StudiesImportCard />
-        <View className={isWideTablet ? 'flex-row items-start gap-6' : 'gap-6'}>
-          <View className={isWideTablet ? 'min-w-0 flex-1' : ''}>
-            <AgendaPanel
-              tasksByDate={tasksByDate}
-              selectedDate={selectedDate}
-              isLoading={isLoading}
-              actions={actions}
-              onSelectDate={setSelectedDate}
-              onOpenAgenda={() => router.push('/week')}
-            />
-          </View>
-          <View className={isWideTablet ? 'w-[340px]' : ''}>
-            <ProgressCard
-              completedCount={completedCount}
-              totalCount={tasks.length}
-              isLoading={isLoading}
-              hasLoadError={Boolean(loadError)}
-            />
-          </View>
-        </View>
+        <AgendaPanel
+          tasksByDate={tasksByDate}
+          selectedDate={selectedDate}
+          isLoading={isLoading}
+          actions={actions}
+          onSelectDate={setSelectedDate}
+          onOpenAgenda={() => router.push('/week')}
+        />
+        <ProgressCard
+          completedCount={completedCount}
+          totalCount={tasks.length}
+          isLoading={isLoading}
+          hasLoadError={Boolean(loadError)}
+        />
         <SystemOverviewCards />
         <QuestionQueue errors={errors} />
       </ScrollView>

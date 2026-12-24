@@ -3,12 +3,13 @@ import { ActivityIndicator, Platform, View } from 'react-native';
 
 import { Text } from '../../../components/AppText';
 import { useTheme } from '../../../theme/ThemeProvider';
-import { useSubjects } from '../../subjects/SubjectsProvider';
+import type { Subject } from '../../subjects/subjectTypes';
 import type { StudyTask, StudyTaskStatus } from '../../tasks/taskTypes';
 import { formatDuration } from '../../week/agendaUtils';
 
 interface ActivitySummaryViewProps {
   tasks: StudyTask[];
+  subjects: Subject[];
   isLoading: boolean;
 }
 
@@ -24,10 +25,10 @@ const STATUS_ROWS: {
 
 export function ActivitySummaryView({
   tasks,
+  subjects,
   isLoading,
 }: ActivitySummaryViewProps) {
   const { colors, settings } = useTheme();
-  const { subjects } = useSubjects();
 
   const blurClass =
     Platform.OS === 'web' && settings.backdropBlur !== 'off'
