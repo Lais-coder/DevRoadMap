@@ -106,7 +106,7 @@ O app usa a Plus Jakarta Sans. Importe `Text` e `TextInput` de `src/components/A
 | `@devroadmap/theme-settings/v1` | Cópia da aparência da conta (vale antes do login e sem conexão) |
 | `@devroadmap/theme-sync/v1` | De qual conta é essa cópia e se falta enviar alguma troca |
 | `@devroadmap/study-timer/v1/<userId>` | Cronômetro aberto do modo estudo (a sessão só vai para a API ao concluir) |
-| `@devroadmap/task-view/v2` | Atividades do foco em quadro ou em lista |
+| `@devroadmap/task-view/v2` | Atividades do foco em resumo, quadro ou lista (padrão) |
 | `@devroadmap/sidebar/v1` | Menu recolhido e grupos abertos ou fechados |
 | `@devroadmap/study-clock-view/v1` | Aparência do cronômetro: números ou círculo |
 
@@ -310,6 +310,7 @@ Modelos: `User`, `UserSettings`, `Subject`, `Topic` (hierárquico via `parentId`
 - [x] **Banco no Neon** (branch `chore/neon-database`): plano gratuito no lugar do Postgres pago do Render, `/api/health/live` sem consulta ao banco e cópia no computador com `npm run db:backup`.
 - [x] **Site instalável** (branch `feat/installable-web-app`): `apps/mobile/public/` tem o `manifest.json`, os ícones e o `index.html` (cópia do modelo do Expo; confira ao atualizar o SDK). Sem service worker, de propósito: o app precisa de internet, e o cache prenderia versões antigas. `theme/useBrowserThemeColor` pinta a barra do sistema com a cor do tema.
 - [x] **Saudação com o nome** (branch `feat/greeting-name-and-mascot`): a Visão geral cumprimenta pelo primeiro nome e acompanha a hora com o app aberto (`components/useNow`). O aviso sobre os itens “Em breve” saiu do menu, e o botão de tema passou do rodapé para o topo da barra lateral (no celular, fica só no cabeçalho). Em Configurações, dá para trocar a logo do menu por uma imagem própria (`components/menuImage`, só na web): ela fica só no aparelho, por conta, e não deve entrar no repositório.
+- [x] **Atividades iguais no menu e nos focos** (branch `feat/track-activities-board`): `dashboard/components/ActivitiesPanel` (resumo, quadro por dia ou semana e lista com filtros) é a mesma tela no "Quadro de atividades" e na aba Atividades. Com `track`, mostra e cria só as do foco. Mudanças em um lugar valem para os dois. Na Visão geral, o Progresso geral passou para baixo da agenda, na largura toda.
 
 **Próximos passos (em ordem sugerida)**
 1. [ ] Assistente de IA: a chamada ao provedor fica só na API, e o mobile recebe respostas estruturadas.
